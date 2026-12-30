@@ -81,10 +81,14 @@ A rendered diagram is a function of three versions together:
 3. the renderer (the etassia runtime version).
 
 The engine reports this triple with its output, and the byte-identity
-guarantee holds within one triple. A change to any member of the triple
-is a rendering change and is released as such. Consumers that require
-reproducible output pin the triple; consumers that accept improvement
-update it deliberately.
+guarantee holds within one triple on one platform: the Ruby reference and
+the Rust runtime render the same bytes for the same input on a given
+operating system, while cross-OS identity is not yet claimed — host
+`libm` `Math.*` results can move coordinates between macOS, Linux and
+Windows, so the platform is part of the pinned environment. A change to
+any member of the triple is a rendering change and is released as such.
+Consumers that require reproducible output pin the triple and the
+platform; consumers that accept improvement update it deliberately.
 
 ## 5. Examples
 
