@@ -53,23 +53,39 @@ An ELK node gains one optional member:
   (compartments, headers) are expected and are added by version bumps,
   never by side channels.
 
+Standard ELK JSON node members pass through to the layout engine too:
+`children` nests a compound node's children (laid out per level,
+coordinates relative to the parent, the parent sized from its children
+plus padding), and `ports` declares fixed connection points on the node's
+boundary (`id`, `x`, `y`, optional `width`/`height`, `side` and `index`).
+An edge endpoint may name a port id instead of a node id.
+
 ### 3.2 Edge extension
 
 An ELK edge gains two optional members:
 
-- `label` — `{"text": "..."}`, rendered beside the edge midpoint;
+- `label` — `{"text": "..."}`; the layout engine's label pass places the
+  label box at the arc-length midpoint of the edge route, stacked above
+  the line;
 - `style` — `"association" | "generalization" | "composition" |
   "dependency" | "reference"`, the semantic intent of the line. The
   renderer maps the intent to its marker and stroke vocabulary; the DIM
   does not carry pixel styling.
 
+Standard ELK `layoutOptions` on an edge are honoured, for example
+`{"edge.routing": "orthogonal"}`; a routed edge with bend points is drawn
+as a path through them.
+
 ### 3.3 Layout options
 
 Layout options are the ELK option strings on the graph's
 `layoutOptions`, including `elk.algorithm` (whose value selects the
-engine's layout crate, `layered` today). A DIM author may pin layout
-behavior, but positions themselves are computed, not carried: a DIM
-document describes what to draw, never where it lands.
+engine's layout crate, `layered` today) and `elk.direction`. Edge
+endpoints, ports, nested children and per-edge routing options are laid
+out by `elkr`, whose version and algorithm are part of the version triple
+below. A DIM author may pin layout behavior, but positions themselves are
+computed, not carried: a DIM document describes what to draw, never where
+it lands.
 
 ## 4. Version stamping and the reproducibility contract
 
