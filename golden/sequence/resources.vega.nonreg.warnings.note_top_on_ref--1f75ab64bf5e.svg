@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="banner-8.0">
   <rect fill="#FFFFCC" stroke="#FFDD88" stroke-width="3" x="3.0" y="8.0" width="188.58" height="16.64" rx="2.5" ry="2.5"/>

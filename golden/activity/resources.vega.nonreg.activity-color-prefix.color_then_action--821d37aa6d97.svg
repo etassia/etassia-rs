@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <rect fill="#FFFFCC" stroke="#FFDD88" stroke-width="3" x="14.0" y="14.0" width="544.0" height="16.6406" rx="2.5"/>
 <text fill="#000000" x="21.0" y="24.6406" text-anchor="start" font-family="monospace" font-size="10">This syntax is deprecated, you must add &lt;&lt;#F2F2F2&gt;&gt; at the end of the line, after the ';'</text>

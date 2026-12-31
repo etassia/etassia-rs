@@ -283,6 +283,7 @@ impl Document {
             ("baseProfile", Some("tiny".into())),
             ("xmlns", Some("http://www.w3.org/2000/svg".into())),
             ("overflow", self.overflow.clone()),
+            ("role", Some("img".into())),
         ];
         for (n, v) in attrs {
             if let Some(v) = v {

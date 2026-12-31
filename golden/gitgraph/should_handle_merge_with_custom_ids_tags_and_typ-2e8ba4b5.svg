@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <line fill="none" stroke="#2563eb" stroke-width="2" x1="133.876" y1="40.0" x2="183.876" y2="130.0"/>
 <path fill="none" stroke="#2563eb" stroke-width="2" d="M 133.876 40 L 233.876 40" stroke-dasharray="5,3"/>

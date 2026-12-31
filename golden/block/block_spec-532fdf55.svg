@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="block-compound-2">
   <rect fill="none" stroke="#666" stroke-width="2" x="8.0" y="8.0" width="269.27631999999994" height="43.0" stroke-dasharray="5,5"/>

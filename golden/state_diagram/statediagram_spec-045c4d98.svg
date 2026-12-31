@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="transition-start_1_to_fork_state">
   <path fill="none" stroke="#000000" stroke-width="2" d="M 65 315 L 100 55"/>

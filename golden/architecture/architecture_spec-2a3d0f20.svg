@@ -5,7 +5,12 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
+ aria-labelledby="chart-title"
+ aria-describedby="chart-desc"
 >
+<title id="chart-title">Accessibility Title</title>
+<desc id="chart-desc">Accessibility Description</desc>
 <g id="group-api">
   <rect fill="#f0f0f0" fill-opacity="0.3" stroke="#999" stroke-width="2" x="-22.5" y="-22.5" width="366.0" height="383.0" rx="8.0" ry="8.0" stroke-dasharray="5,5"/>
   <text fill="#333" x="-12.5" y="-2.5" font-size="14" font-weight="bold">API</text>

@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <circle class="actor-0" fill="#8FBC8F" stroke="#000000" cx="20.0" cy="60.0" r="7.0"/>
 <text fill="#000000" x="50.0" y="67.0" font-family="Arial, Helvetica, sans-serif" font-size="16">Cat</text>

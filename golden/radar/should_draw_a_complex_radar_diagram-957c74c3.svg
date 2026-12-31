@@ -5,7 +5,12 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
+ aria-labelledby="chart-title"
+ aria-describedby="chart-desc"
 >
+<title id="chart-title">Radar accTitle</title>
+<desc id="chart-desc">Radar accDescription</desc>
 <polygon class="radarGraticule" fill="none" stroke="#e5e7eb" stroke-width="1" points="350.0,290.0 401.9615242270663,380.0 298.0384757729337,380.0"/>
 <polygon class="radarGraticule" fill="none" stroke="#e5e7eb" stroke-width="1" points="350.0,230.0 453.92304845413264,410.0 246.07695154586736,410.0"/>
 <polygon class="radarGraticule" fill="none" stroke="#e5e7eb" stroke-width="1" points="350.0,170.0 505.88457268119896,440.0 194.11542731880104,440.0"/>

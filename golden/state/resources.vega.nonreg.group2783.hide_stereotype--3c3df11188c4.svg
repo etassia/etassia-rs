@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <rect fill="#FFFFFF" x="0.0" y="0.0" width="401.82000000000005" height="264.0"/>
 <g id="state-Target1">

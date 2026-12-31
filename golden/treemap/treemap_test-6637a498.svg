@@ -5,7 +5,12 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
+ aria-labelledby="chart-title"
+ aria-describedby="chart-desc"
 >
+<title id="chart-title">Accessible Title</title>
+<desc id="chart-desc">This is an accessible description</desc>
 <text fill="#000000" x="500.0" y="25.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold">My Treemap Diagram</text>
 <g>
   <rect fill="#8dd3c7" stroke="#000000" stroke-width="2" x="10.0" y="35.0" width="980.0" height="355.0" rx="4.0" ry="4.0"/>

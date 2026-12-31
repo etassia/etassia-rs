@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="rel-film_actor_to_film">
   <line stroke="#000000" stroke-width="2" x1="686.9466841195357" y1="525.0" x2="694.8609345517411" y2="625.0" stroke-dasharray="5,5"/>

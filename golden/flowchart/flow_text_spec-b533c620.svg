@@ -6,6 +6,7 @@
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
  overflow="hidden"
+ role="img"
 >
 <g id="edge-A_node_to_B">
   <path fill="none" stroke="#000000" stroke-width="2.0" d="M 131.1 62.0 L 131.1 112.0"/>

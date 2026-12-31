@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <text fill="#000000" x="14.0" y="28.0" text-anchor="start" font-family="sans-serif" font-size="14" font-weight="bold">Transform Matrix Test</text>
 <rect fill="#FFFFCC" stroke="#FFDD88" stroke-width="3" x="14.0" y="40.0" width="184.0" height="16.6406" rx="2.5"/>

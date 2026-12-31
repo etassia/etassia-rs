@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <line stroke="#181818" stroke-width="0.5" x1="62.49609375" y1="64.6195" x2="62.49609375" y2="113.93" stroke-dasharray="5,5"/>
 <line stroke="#181818" stroke-width="0.5" x1="150.1376953125" y1="64.6195" x2="150.1376953125" y2="113.93" stroke-dasharray="5,5"/>

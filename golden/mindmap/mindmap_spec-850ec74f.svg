@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g class="node mindmap-node">
   <rect fill="#e6f2ff" stroke="#007bff" stroke-width="2" x="10.0" y="10.0" width="433.568" height="116.0"/>
