@@ -49,7 +49,8 @@ pub fn translate(source: &str) -> Result<String, Error> {
     }
     let body = &cleaned[open + 1..close];
     let rank_re = regex::Regex::new(r"(?s)\{\s*rank\s*=\s*same\s*;?([^{}]*)\}").map_err(|e| fail(e.to_string()))?;
-    let body = rank_re.replace_all(body, "$1").into_owned();
+    let sub_re = regex::Regex::new(r#"(?s)\bsubgraph\s+(?:"[^"]*"|[A-Za-z0-9_]+)?\s*\{([^{}]*)\}"#).map_err(|e| fail(e.to_string()))?;
+    let body = sub_re.replace_all(&rank_re.replace_all(body, "$1"), "$1").into_owned();
     let mut translator = Translator::new();
     for stmt in split_statements(&body)? {
         translator.parse_statement(&stmt, directed)?;
@@ -217,6 +218,10 @@ impl Translator {
         let lower = main.to_ascii_lowercase();
         if matches!(lower.as_str(), "node" | "edge" | "graph") {
             self.parse_default(&lower, &attrs);
+            return Ok(());
+        }
+        let assign_re = regex::Regex::new(r"\A[A-Za-z_][A-Za-z0-9_]*\s*=").map_err(|e| fail(e.to_string()))?;
+        if assign_re.is_match(&main) && !main.to_ascii_lowercase().starts_with("rankdir") {
             return Ok(());
         }
         let rank_re = regex::Regex::new(RANKDIR).map_err(|e| fail(e.to_string()))?;
@@ -606,8 +611,10 @@ mod tests {
     }
 
     #[test]
-    fn rejects_subgraphs() {
-        let err = translate("digraph G { subgraph S { A -> B } }").unwrap_err();
+    fn flattens_simple_subgraphs_and_rejects_nested() {
+        let source = "digraph G {\n  subgraph cluster_0 { label=\"Group\"; A -> B; }\n}\n";
+        assert!(render(source).unwrap().starts_with("<svg"));
+        let err = translate("digraph G { subgraph S { subgraph T { A -> B } } }").unwrap_err();
         assert!(matches!(err, Error::Parse { .. }));
     }
 
