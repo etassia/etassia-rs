@@ -5,6 +5,7 @@ pub mod elk;
 pub mod link_metadata;
 pub mod error;
 pub mod parse;
+pub mod plantuml_links;
 pub mod js_math;
 pub mod render;
 pub mod svg;

@@ -215,7 +215,8 @@ fn render_inner(source: &str) -> Result<String, Error> {
         "flowchart" => flowchart::render(source),
         other => Err(Error::Unported(other.to_string())),
     }?;
-    Ok(crate::accessibility::apply(&rendered, source))
+    let rendered = crate::accessibility::apply(&rendered, source);
+    Ok(crate::plantuml_links::apply(&rendered, source))
 }
 
 #[cfg(test)]
