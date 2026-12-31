@@ -1,7 +1,8 @@
 //! Built-in themes (generated from the Ruby YAML; see `gen_theme.rb`).
 
 use super::theme_data;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 
 /// Static theme tables. Keys are `"section.name"`, e.g. `"colors.background"`.
 #[derive(Debug)]
@@ -22,6 +23,7 @@ pub struct Theme(&'static ThemeData);
 thread_local! {
     static ACTIVE_THEME: Cell<Option<Theme>> = const { Cell::new(None) };
     static ACTIVE_FONT_FAMILY: Cell<Option<&'static str>> = const { Cell::new(None) };
+    static ACTIVE_COLORS: RefCell<HashMap<String, &'static str>> = RefCell::new(HashMap::new());
 }
 
 /// Runs `f` with the current thread's selected built-in theme; restores the
@@ -30,6 +32,18 @@ pub fn with_active_theme<R>(theme: Option<Theme>, f: impl FnOnce() -> R) -> R {
     let previous = ACTIVE_THEME.with(|cell| cell.replace(theme));
     let result = f();
     ACTIVE_THEME.with(|cell| cell.set(previous));
+    result
+}
+
+/// Runs `f` with per-render color overrides for the active theme.
+pub fn with_active_colors<R>(
+    overrides: Vec<(String, &'static str)>,
+    f: impl FnOnce() -> R,
+) -> R {
+    let map: HashMap<String, &'static str> = overrides.into_iter().collect();
+    let previous = ACTIVE_COLORS.with(|cell| std::mem::replace(&mut *cell.borrow_mut(), map));
+    let result = f();
+    ACTIVE_COLORS.with(|cell| *cell.borrow_mut() = previous);
     result
 }
 
@@ -67,8 +81,12 @@ impl Theme {
         self.0.description
     }
 
-    /// A colour from `colors.*` (e.g. `"node_fill"`).
+    /// A colour from `colors.*` (e.g. `"node_fill"`), honoring per-render
+    /// themeVariables overrides.
     pub fn color(&self, key: &str) -> Option<&'static str> {
+        if let Some(value) = ACTIVE_COLORS.with(|cell| cell.borrow().get(key).copied()) {
+            return Some(value);
+        }
         self.string("colors", key)
     }
 

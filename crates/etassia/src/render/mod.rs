@@ -33,7 +33,7 @@ pub mod timing_puml;
 pub mod treemap;
 pub mod user_journey;
 pub mod xychart;
-use crate::svg::{with_active_font_family, with_active_theme, Theme};
+use crate::svg::{with_active_colors, with_active_font_family, with_active_theme, Theme};
 use crate::Error;
 
 /// Render options accepted by [`render_with_options`]. Only options the Rust
@@ -121,7 +121,9 @@ pub fn render_with_options(source: &str, options: &RenderOptions) -> Result<Stri
         ),
     };
     with_active_theme(theme, || {
-        with_active_font_family(directive_font_family(source), || render_inner(source))
+        with_active_font_family(directive_font_family(source), || {
+            with_active_colors(directive_theme_variables(source), || render_inner(source))
+        })
     })
 }
 
@@ -169,6 +171,49 @@ fn directive_font_family(source: &str) -> Option<&'static str> {
         }
     }
     selected.map(|family| &*Box::leak(family.into_boxed_str()))
+}
+
+fn map_theme_variable(name: &str) -> Option<&'static str> {
+    match name {
+        "primaryColor" | "mainBkg" => Some("node_fill"),
+        "primaryTextColor" | "textColor" => Some("label_text"),
+        "lineColor" => Some("edge_stroke"),
+        "primaryBorderColor" => Some("node_stroke"),
+        "secondaryColor" => Some("surface"),
+        "tertiaryColor" => Some("surface_variant"),
+        "background" => Some("background"),
+        "titleColor" | "titleTextColor" => Some("title_text"),
+        _ => None,
+    }
+}
+
+fn directive_theme_variables(source: &str) -> Vec<(String, &'static str)> {
+    if !source.contains("%%{") || !source.contains("themeVariables") {
+        return Vec::new();
+    }
+    let Ok(block_re) = regex::Regex::new(r#"(?is)["']?themeVariables["']?\s*:\s*\{([^}]*)\}"#) else {
+        return Vec::new();
+    };
+    let Ok(pair_re) = regex::Regex::new(r#"(?is)["']([A-Za-z0-9_]+)["']\s*:\s*["']([^"']+)["']"#) else {
+        return Vec::new();
+    };
+    let mut out: Vec<(String, &'static str)> = Vec::new();
+    for block in block_re.captures_iter(source) {
+        for pair in pair_re.captures_iter(&block[1]) {
+            let Some(key) = map_theme_variable(&pair[1]) else { continue };
+            let value = pair[2].trim();
+            if value.is_empty() {
+                continue;
+            }
+            let leaked: &'static str = &*Box::leak(value.to_string().into_boxed_str());
+            if let Some(existing) = out.iter_mut().find(|(k, _)| k == key) {
+                existing.1 = leaked;
+            } else {
+                out.push((key.to_string(), leaked));
+            }
+        }
+    }
+    out
 }
 
 fn validate_options(source: &str, options: &RenderOptions) -> Result<(), Error> {
@@ -348,5 +393,12 @@ mod option_tests {
         assert!(svg.contains("font-family=\"Courier\""));
         let plain = render("flowchart TD\n  A --> B\n").unwrap();
         assert!(!plain.contains("Courier"));
+    }
+
+    #[test]
+    fn init_directive_maps_theme_variables() {
+        let source = "%%{init: {\"themeVariables\": {\"primaryColor\": \"#ff0000\"}}}%%\nflowchart TD\n  A --> B\n";
+        let svg = render(source).unwrap();
+        assert!(svg.contains("fill=\"#ff0000\""));
     }
 }
