@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 
+- Map additional Mermaid themeVariables keys ([#102](https://github.com/etassia/etassia-rs/pull/102)) by @[object]
+- Accept DOT rank=same blocks in Rust translator ([#101](https://github.com/etassia/etassia-rs/pull/101)) by @[object]
+- Support DOT HTML labels and quoted node ports in Rust ([#100](https://github.com/etassia/etassia-rs/pull/100)) by @[object]
+- Honor frontmatter config.theme in Rust ([#99](https://github.com/etassia/etassia-rs/pull/99)) by @[object]
+- Map Mermaid 13 theme aliases to built-in themes ([#98](https://github.com/etassia/etassia-rs/pull/98)) by @[object]
+- Apply Mermaid themeVariables color overrides in Rust ([#97](https://github.com/etassia/etassia-rs/pull/97)) by @[object]
+- Honor Mermaid fontFamily init directives and strip flowchart preamble ([#96](https://github.com/etassia/etassia-rs/pull/96)) by @[object]
+- Honor Mermaid theme init directives in Rust ([#95](https://github.com/etassia/etassia-rs/pull/95)) by @[object]
+- Emit anchors for PlantUML link text elements ([#88](https://github.com/etassia/etassia-rs/pull/88)) by @[object]
+- Add Graphviz DOT notation with deterministic flowchart rendering ([#87](https://github.com/etassia/etassia-rs/pull/87)) by @[object]
+- Report the version triple through the C ABI and wasm ([#86](https://github.com/etassia/etassia-rs/pull/86)) by @[object]
+- Add render options and theme-aware native rendering ([#84](https://github.com/etassia/etassia-rs/pull/84)) by @[object]
+
+### Other
+
 - Fail golden parity on any unported non-fallback type ([#81](https://github.com/etassia/etassia-rs/pull/81)) by @[object]
 - Emit SVG anchors for Mermaid link and click URLs ([#80](https://github.com/etassia/etassia-rs/pull/80)) by @[object]
 - Mirror accessibility metadata and role="img" in Rust SVG output ([#79](https://github.com/etassia/etassia-rs/pull/79)) by @[object]
