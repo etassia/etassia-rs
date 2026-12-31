@@ -48,8 +48,10 @@ pub fn translate(source: &str) -> Result<String, Error> {
         return Err(fail("trailing text after graph body"));
     }
     let body = &cleaned[open + 1..close];
+    let rank_re = regex::Regex::new(r"(?s)\{\s*rank\s*=\s*same\s*;?([^{}]*)\}").map_err(|e| fail(e.to_string()))?;
+    let body = rank_re.replace_all(body, "$1").into_owned();
     let mut translator = Translator::new();
-    for stmt in split_statements(body)? {
+    for stmt in split_statements(&body)? {
         translator.parse_statement(&stmt, directed)?;
     }
     Ok(translator.render())
@@ -614,5 +616,11 @@ mod tests {
         let source = "digraph G {\n  A [label=<Hello <B>World</B>>];\n  \"B node\":p1 -> A;\n}\n";
         let expected = "flowchart TD\n  A[\"Hello World\"]\n  node1[\"B node\"]\n  node1 --> A";
         assert_eq!(translate(source).unwrap(), expected);
+    }
+
+    #[test]
+    fn accepts_rank_same_block() {
+        let source = "digraph G {\n  { rank=same; A; B; }\n  A -> B;\n}\n";
+        assert!(render(source).unwrap().starts_with("<svg"));
     }
 }
