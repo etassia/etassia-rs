@@ -70,6 +70,9 @@ pub fn detect(source: &str) -> Option<String> {
     if detect::detect_git(source) {
         return Some("git".to_string());
     }
+    if detect::detect_dot(source) {
+        return Some("dot".to_string());
+    }
     // The mermaid body patterns claim their own types first (a mermaid
     // gantt is a mermaid kind); the PlantUML @startgantt and @startmindmap
     // wrappers run next, before the component family lanes, whose markers
@@ -97,6 +100,11 @@ pub fn detect(source: &str) -> Option<String> {
         // The class lane is what is left: any PlantUML opener no earlier
         // family claimed (Ruby runs the class reader as its fallback).
         .or_else(|| detect::detect_class(source).then(|| "class".to_string()))
+}
+
+/// Whether the raw source claims to be a Graphviz DOT graph.
+pub fn detect_dot(source: &str) -> bool {
+    detect::detect_dot(source)
 }
 
 /// Whether the Mermaid body detector claims `source` (preamble stripped).
