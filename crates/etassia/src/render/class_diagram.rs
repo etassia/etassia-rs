@@ -187,6 +187,9 @@ struct Ent {
     stereotype: Option<String>,
     attrs: Vec<Attr>,
     meths: Vec<Meth>,
+    href: Option<String>,
+    tooltip: Option<String>,
+    target: Option<String>,
 }
 
 #[derive(Clone, Default)]
@@ -308,7 +311,38 @@ impl Model {
             }
             self.item(s)?;
         }
+        self.apply_source_links();
         Ok(())
+    }
+
+    /// Link/click statements that carry an external URL. The parse tree
+    /// validates them without preserving the action, so read the source
+    /// lines directly and attach the first matching class.
+    fn apply_source_links(&mut self) {
+        let lines: Vec<String> = self.body.lines().map(str::to_string).collect();
+        for line in lines {
+            let text = line.trim();
+            if text.is_empty() || text.starts_with("%%") {
+                continue;
+            }
+            self.apply_source_link(text);
+        }
+    }
+
+    fn apply_source_link(&mut self, text: &str) {
+        let Some((kind, rest)) = text.split_once(char::is_whitespace) else { return };
+        if kind != "link" && kind != "click" {
+            return;
+        }
+        let rest = rest.trim_start();
+        let Some((id, args)) = rest.split_once(char::is_whitespace) else { return };
+        let id = id.replace('`', "");
+        let Some(link) = crate::link_metadata::parse_action(args.trim()) else { return };
+        if let Some(ent) = self.ents.iter_mut().find(|e| e.id == id) {
+            ent.href = Some(link.href);
+            ent.tooltip = link.tooltip;
+            ent.target = link.target;
+        }
     }
 
     /// `process_namespace`: the body statements are built like top-level ones;
@@ -902,7 +936,7 @@ fn render_node(model: &Model, n: &Node, cx: &Ctx) -> Elem {
     for (i, m) in e.meths.iter().enumerate() {
         g.push(text_el(st, &m.display_text(), n.x + COMPARTMENT_PADDING, cursor + i as f64 * RENDER_LINE_HEIGHT, "monospace", cx.small_font, None, None));
     }
-    g
+    g.link_wrap(e.href.as_deref(), e.tooltip.as_deref(), e.target.as_deref())
 }
 
 fn render_namespace(b: &namespace::NsBox, cx: &Ctx) -> Elem {

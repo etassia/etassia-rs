@@ -221,7 +221,7 @@ impl Boxes {
             let m = text::measure(&title, FONT_SIZE, Face::Trebuchet);
             sub_of.insert(r.id.clone(), j);
             model.subs.push(Sub { node: model.nodes.len(), parent: None, dir: r.dir, members: vec![], label: (m.width, m.height) });
-            model.nodes.push(Node { id: r.id.clone(), lines: vec![title], icons: vec![0], shape: Shape::Rect, fill: None, stroke: None, x: 0.0, y: 0.0, w: 0.0, h: 0.0, cluster: true, collision: false });
+            model.nodes.push(Node { id: r.id.clone(), lines: vec![title], icons: vec![0], shape: Shape::Rect, fill: None, stroke: None, href: None, tooltip: None, target: None, x: 0.0, y: 0.0, w: 0.0, h: 0.0, cluster: true, collision: false });
         }
         for (j, &bi) in drawn.iter().enumerate() {
             model.subs[j].parent = self.list[bi].parent.as_ref().and_then(|p| sub_of.get(p)).copied();

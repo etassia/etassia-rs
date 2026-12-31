@@ -32,10 +32,12 @@
   <path fill="none" stroke="#000000" stroke-width="2.0" d="M 206.4 270.0 L 206.4 320.0"/>
   <polygon fill="#000000" stroke="#000000" points="206.4,320.0 210.4,312.0 202.4,312.0"/>
 </g>
-<g id="node-a_a">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="148.84" y="8.0" width="115.024" height="54.0" rx="5.0" ry="5.0"/>
-  <text fill="#000000" x="206.352" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Aftonbladet</text>
-</g>
+<a href="http://www.aftonbladet.se/" title="apa">
+  <g id="node-a_a">
+    <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="148.84" y="8.0" width="115.024" height="54.0" rx="5.0" ry="5.0"/>
+    <text fill="#000000" x="206.352" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Aftonbladet</text>
+  </g>
+</a>
 <g id="node-b_b">
   <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.0" y="216.0" width="105.24799999999999" height="54.0"/>
   <text fill="#000000" x="60.623999999999995" y="248.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">gorilla</text>

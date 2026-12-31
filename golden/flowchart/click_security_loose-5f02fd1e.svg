@@ -16,8 +16,10 @@
   <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.0" y="8.0" width="130.4" height="54.0"/>
   <text fill="#000000" x="73.2" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">1Function</text>
 </g>
-<g id="node-2URL">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="25.120000000000005" y="162.0" width="96.16" height="54.0"/>
-  <text fill="#000000" x="73.2" y="194.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">2URL</text>
-</g>
+<a href="http://localhost:9000/empty.html" title="Visit &lt;strong&gt;mermaid docs&lt;/strong&gt;">
+  <g id="node-2URL">
+    <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="25.120000000000005" y="162.0" width="96.16" height="54.0"/>
+    <text fill="#000000" x="73.2" y="194.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">2URL</text>
+  </g>
+</a>
 </svg>

@@ -2,6 +2,7 @@
 //! `Error::Unported` so callers can route to the Ruby fallback.
 pub mod accessibility;
 pub mod elk;
+pub mod link_metadata;
 pub mod error;
 pub mod parse;
 pub mod js_math;
