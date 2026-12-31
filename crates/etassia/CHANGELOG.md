@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 
+- Release v0.2.2 ([#85](https://github.com/etassia/etassia-rs/pull/85)) by @[object]
+- Decline PlantUML Python preprocessor in Rust runtime ([#104](https://github.com/etassia/etassia-rs/pull/104)) by @[object]
+- Flatten simple DOT subgraphs in Rust ([#103](https://github.com/etassia/etassia-rs/pull/103)) by @[object]
+- Map additional Mermaid themeVariables keys ([#102](https://github.com/etassia/etassia-rs/pull/102)) by @[object]
+- Accept DOT rank=same blocks in Rust translator ([#101](https://github.com/etassia/etassia-rs/pull/101)) by @[object]
+- Support DOT HTML labels and quoted node ports in Rust ([#100](https://github.com/etassia/etassia-rs/pull/100)) by @[object]
+- Honor frontmatter config.theme in Rust ([#99](https://github.com/etassia/etassia-rs/pull/99)) by @[object]
+- Map Mermaid 13 theme aliases to built-in themes ([#98](https://github.com/etassia/etassia-rs/pull/98)) by @[object]
+- Apply Mermaid themeVariables color overrides in Rust ([#97](https://github.com/etassia/etassia-rs/pull/97)) by @[object]
+- Honor Mermaid fontFamily init directives and strip flowchart preamble ([#96](https://github.com/etassia/etassia-rs/pull/96)) by @[object]
+- Honor Mermaid theme init directives in Rust ([#95](https://github.com/etassia/etassia-rs/pull/95)) by @[object]
+- Emit anchors for PlantUML link text elements ([#88](https://github.com/etassia/etassia-rs/pull/88)) by @[object]
+- Add Graphviz DOT notation with deterministic flowchart rendering ([#87](https://github.com/etassia/etassia-rs/pull/87)) by @[object]
+- Report the version triple through the C ABI and wasm ([#86](https://github.com/etassia/etassia-rs/pull/86)) by @[object]
+- Add render options and theme-aware native rendering ([#84](https://github.com/etassia/etassia-rs/pull/84)) by @[object]
+
+### Other
+
 - Map additional Mermaid themeVariables keys ([#102](https://github.com/etassia/etassia-rs/pull/102)) by @[object]
 - Accept DOT rank=same blocks in Rust translator ([#101](https://github.com/etassia/etassia-rs/pull/101)) by @[object]
 - Support DOT HTML labels and quoted node ports in Rust ([#100](https://github.com/etassia/etassia-rs/pull/100)) by @[object]
