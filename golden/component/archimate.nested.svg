@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <rect fill="none" stroke="#000000" stroke-width="1.5" x="16.0" y="142.48829999999998" width="181.2138671875" height="114.97659999999999" rx="2.5" ry="2.5"/>
 <polygon fill="#F1F1F1" stroke="#000000" stroke-width="1.5" points="16.0,142.48829999999998 88.650390625,142.48829999999998 95.650390625,164.9783 16.0,164.9783"/>

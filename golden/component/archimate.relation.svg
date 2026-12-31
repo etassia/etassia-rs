@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <line stroke="#181818" stroke-width="1" x1="63.001953125" y1="72.4883" x2="63.001953125" y2="142.48829999999998"/>
 <polygon fill="#181818" stroke="#181818" stroke-width="1" points="63.0,142.49 67.0,133.49 59.0,133.49"/>

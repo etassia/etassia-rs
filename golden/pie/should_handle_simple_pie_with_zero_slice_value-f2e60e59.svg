@@ -5,7 +5,12 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
+ aria-labelledby="chart-title"
+ aria-describedby="chart-desc"
 >
+<title id="chart-title">simple pie char demo</title>
+<desc id="chart-desc">pie chart with 3 sections: dogs, cats, rats. Most are dogs.</desc>
 <circle fill="none" stroke="#000000" stroke-width="2" cx="225.0" cy="225.0" r="186.0"/>
 <text fill="#000000" x="225.0" y="25.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="bold">Default text position: Animal adoption</text>
 <path id="slice-1" fill="#4472C4" stroke="#000000" stroke-width="2" d="M 225 225 L 225.0 40.0 A 185 185 0 1 1 225.0 410.0 A 185 185 0 1 1 225.0 40.0 Z"/>

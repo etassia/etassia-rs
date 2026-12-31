@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="rel-CUSTOMER_to_ORDER">
   <line stroke="#000000" stroke-width="2" x1="89.152" y1="179.0" x2="89.152" y2="280.0" stroke-dasharray="5,5"/>

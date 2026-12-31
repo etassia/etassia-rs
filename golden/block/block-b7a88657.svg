@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="connection-ID-D">
   <path fill="none" stroke="#000000" stroke-width="2.0" d="M 301.37784 153.0 L 301.37784 212.0"/>

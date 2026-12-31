@@ -6,7 +6,12 @@
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
  overflow="hidden"
+ role="img"
+ aria-labelledby="chart-title"
+ aria-describedby="chart-desc"
 >
+<title id="chart-title">Big decisions</title>
+<desc id="chart-desc">Flow chart of the decision making process</desc>
 <g id="edge-A_to_B">
   <path fill="none" stroke="#000000" stroke-width="2.0" d="M 102.0 87.0 L 184.4 87.0"/>
   <polygon fill="#000000" stroke="#000000" points="184.4,87.0 176.4,83.0 176.4,91.0"/>

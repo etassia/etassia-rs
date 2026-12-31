@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g class="node mindmap-node">
   <polygon fill="#e6f2ff" stroke="#007bff" stroke-width="2" points="35.2704,10.0 111.08160000000001,10.0 136.352,32.0 111.08160000000001,54.0 35.2704,54.0 10.0,32.0"/>

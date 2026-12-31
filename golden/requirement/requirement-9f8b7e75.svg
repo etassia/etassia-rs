@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="relationship-test_entity-test_req">
   <path fill="none" stroke="#666" stroke-width="2" d="M 86.8671875 120.0 C 86.8671875 144.66666666666666, 86.8671875 169.33333333333334, 86.8671875 194.0"/>

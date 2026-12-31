@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="rel-PERSON_to_POSSESSION">
   <line stroke="#000000" stroke-width="2" x1="70.256" y1="92.0" x2="70.256" y2="193.0" stroke-dasharray="5,5"/>

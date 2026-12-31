@@ -157,6 +157,7 @@ pub(super) fn node_elem(n: &Node, theme: &Theme) -> Elem {
         }
     }
     Elem::new("g").attr("id", format!("node-{}", n.id)).child(shape).child(label)
+        .link_wrap(n.href.as_deref(), n.tooltip.as_deref(), n.target.as_deref())
 }
 
 /// A subgraph box and its title (`Renderer::Flowchart#render_cluster`).

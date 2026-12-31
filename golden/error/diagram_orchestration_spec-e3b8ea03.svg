@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <rect fill="#f5f5f5" stroke="#dc3545" stroke-width="2" x="0.0" y="0.0" width="2412.0" height="512.0" rx="8.0" ry="8.0"/>
 <circle fill="#dc3545" stroke="#000000" stroke-width="2" cx="256.0" cy="256.0" r="256.0"/>

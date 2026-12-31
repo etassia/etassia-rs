@@ -6,6 +6,7 @@
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
  overflow="hidden"
+ role="img"
 >
 <g id="node-a">
   <polygon fill="#ffffff" stroke="#000000" stroke-width="2.0" points="60.184,8.0 112.368,60.184 60.184,112.368 8.0,60.184"/>

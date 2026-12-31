@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="transition-start_1_to_NewValueSelection">
   <path fill="none" stroke="#000000" stroke-width="2" d="M 174.7578125 94.5 L 174.7578125 196.5"/>

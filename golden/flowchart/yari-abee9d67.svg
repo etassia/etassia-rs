@@ -6,6 +6,7 @@
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
  overflow="hidden"
+ role="img"
 >
 <g id="edge-Start_to_Stop">
   <path fill="none" stroke="#000000" stroke-width="2.0" d="M 55.5 62.0 L 55.5 112.0"/>

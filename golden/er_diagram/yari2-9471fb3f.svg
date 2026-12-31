@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="entity-CAR">
   <rect fill="#f96" stroke="#000000" stroke-width="2" x="8.0" y="8.0" width="229.648" height="171.0"/>

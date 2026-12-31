@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <circle fill="#2563eb" stroke="#2563eb" stroke-width="2" cx="101.30799999999999" cy="40.0" r="10.0"/>
 <text class="commit-label" transform="rotate(-45.0 91.30799999999999 40.0)" fill="#000000" x="50.56970182830723" y="63.080782088211976" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">commit-1</text>

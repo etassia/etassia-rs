@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <path fill="none" stroke="#181818" stroke-width="1.0" d="M64.122,94.732 L74.122,94.732 C89.122,94.732 89.122,66.488 104.122,66.488 L114.122,66.488"/>
 <path fill="none" stroke="#181818" stroke-width="1.0" d="M141.906,66.488 L151.906,66.488 C166.906,66.488 166.906,38.244 181.906,38.244 L191.906,38.244"/>

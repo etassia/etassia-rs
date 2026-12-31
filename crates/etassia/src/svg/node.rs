@@ -79,6 +79,24 @@ impl Elem {
         self
     }
 
+    /// Wraps this element in an SVG `<a>` anchor when `href` is set.
+    /// `_self` is the default and is not written; `_blank` gets `rel`.
+    pub fn link_wrap(self, href: Option<&str>, title: Option<&str>, target: Option<&str>) -> Self {
+        let Some(href) = href.filter(|h| !h.is_empty()) else { return self };
+        let target = target.filter(|t| !t.is_empty() && *t != "_self");
+        let mut anchor = Elem::new("a").attr("href", href);
+        if let Some(t) = title.filter(|t| !t.is_empty()) {
+            anchor = anchor.attr("title", t);
+        }
+        if let Some(t) = target {
+            anchor = anchor.attr("target", t);
+            if t == "_blank" {
+                anchor = anchor.attr("rel", "noopener");
+            }
+        }
+        anchor.child(self)
+    }
+
     /// Appends a child element in place.
     pub fn push(&mut self, e: Elem) {
         self.children.push(e);
@@ -213,6 +231,15 @@ impl Elem {
                 v.push("</g>".into());
                 v
             }
+            "a" if self.children.is_empty() => vec![format!("<a{attrs}/>")],
+            "a" => {
+                let mut v = vec![format!("<a{attrs}>")];
+                for c in &self.children {
+                    v.extend(c.entries().into_iter().map(|l| format!("  {l}")));
+                }
+                v.push("</a>".into());
+                v
+            }
             "text" => {
                 let mut body = escape_text(&self.text);
                 let (mut lines, size) = (0i64, self.get("font-size").and_then(read_num).unwrap_or(16.0));
@@ -283,6 +310,7 @@ impl Document {
             ("baseProfile", Some("tiny".into())),
             ("xmlns", Some("http://www.w3.org/2000/svg".into())),
             ("overflow", self.overflow.clone()),
+            ("role", Some("img".into())),
         ];
         for (n, v) in attrs {
             if let Some(v) = v {

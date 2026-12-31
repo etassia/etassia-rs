@@ -41,7 +41,7 @@ pub fn render(source: &str) -> Result<String, Error> {
     let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
     let source = normalized.as_str();
     let ty = crate::detect(source).ok_or_else(|| Error::Unported("unknown".into()))?;
-    match ty.as_str() {
+    let rendered = match ty.as_str() {
         "component" => component::render(source, component::Family::Component),
         "usecase" => component::render(source, component::Family::Usecase),
         "timing" => timing_puml::render(source),
@@ -104,5 +104,6 @@ pub fn render(source: &str) -> Result<String, Error> {
         "class" => class_puml::render(source),
         "flowchart" => flowchart::render(source),
         other => Err(Error::Unported(other.to_string())),
-    }
+    }?;
+    Ok(crate::accessibility::apply(&rendered, source))
 }
