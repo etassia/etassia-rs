@@ -456,6 +456,25 @@ fn parse_attrs(text: &str) -> Result<HashMap<String, Option<String>>, Error> {
                 }
                 i += 1;
                 value = Some(val);
+            } else if chars[i] == '<' {
+                let start = i;
+                let mut depth = 0i32;
+                while i < chars.len() {
+                    if chars[i] == '<' {
+                        depth += 1;
+                    } else if chars[i] == '>' {
+                        depth -= 1;
+                    }
+                    i += 1;
+                    if depth == 0 {
+                        break;
+                    }
+                }
+                if depth != 0 {
+                    return Err(fail("unterminated HTML label"));
+                }
+                let raw: String = chars[start..i].iter().collect();
+                value = Some(strip_html(&raw));
             } else {
                 let start = i;
                 while i < chars.len() && !(is_space(chars[i]) || chars[i] == ',') {
@@ -473,6 +492,19 @@ fn parse_attrs(text: &str) -> Result<HashMap<String, Option<String>>, Error> {
         }
     }
     Ok(attrs)
+}
+
+fn strip_html(raw: &str) -> String {
+    let inner = if raw.len() >= 2 { &raw[1..raw.len() - 1] } else { "" };
+    let tag_re = regex::Regex::new(r"<[^>]*>").expect("html tag pattern");
+    tag_re
+        .replace_all(inner, "")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&amp;", "&")
+        .replace("&quot;", "\"")
+        .trim()
+        .to_string()
 }
 
 fn split_chain(main: &str) -> Result<(Vec<String>, Vec<String>), Error> {
@@ -523,20 +555,30 @@ fn parse_node_id(text: &str) -> Result<String, Error> {
     }
     if s.starts_with('"') {
         let chars: Vec<char> = s.chars().collect();
-        if chars.len() < 2 || *chars.last().unwrap() != '"' {
-            return Err(fail("malformed quoted node id"));
-        }
         let mut out = String::new();
         let mut i = 1;
-        while i < chars.len() - 1 {
-            if chars[i] == '\\' && i + 1 < chars.len() - 1 {
+        let mut closed = false;
+        while i < chars.len() {
+            if chars[i] == '\\' && i + 1 < chars.len() {
                 out.push(chars[i + 1]);
                 i += 2;
             } else if chars[i] == '"' {
-                return Err(fail("malformed quoted node id"));
+                i += 1;
+                closed = true;
+                break;
             } else {
                 out.push(chars[i]);
                 i += 1;
+            }
+        }
+        if !closed {
+            return Err(fail("malformed quoted node id"));
+        }
+        let rest: String = chars[i..].iter().collect();
+        if !rest.is_empty() {
+            let port_re = regex::Regex::new(r"\A\s*:\s*[A-Za-z0-9_.-]+\z").map_err(|e| fail(e.to_string()))?;
+            if !port_re.is_match(&rest) {
+                return Err(fail("malformed quoted node id"));
             }
         }
         return Ok(out);
@@ -565,5 +607,12 @@ mod tests {
     fn rejects_subgraphs() {
         let err = translate("digraph G { subgraph S { A -> B } }").unwrap_err();
         assert!(matches!(err, Error::Parse { .. }));
+    }
+
+    #[test]
+    fn supports_html_labels_and_ports() {
+        let source = "digraph G {\n  A [label=<Hello <B>World</B>>];\n  \"B node\":p1 -> A;\n}\n";
+        let expected = "flowchart TD\n  A[\"Hello World\"]\n  node1[\"B node\"]\n  node1 --> A";
+        assert_eq!(translate(source).unwrap(), expected);
     }
 }
