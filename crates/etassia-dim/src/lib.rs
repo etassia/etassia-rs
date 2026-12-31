@@ -56,6 +56,30 @@ pub fn version_triple_json(runtime: &str, renderer_version: &str) -> String {
     version_triple(runtime, renderer_version).to_string()
 }
 
+/// Inject the opt-in `data-etassia-svg-sha256` and
+/// `data-etassia-version-triple` attributes into the root `<svg>` element.
+/// The hash covers the SVG bytes before the attributes are injected.
+pub fn inject_metadata(svg: &str, runtime: &str, renderer_version: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let digest = Sha256::digest(svg.as_bytes());
+    let hash: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+    let triple = escape_attr(&version_triple_json(runtime, renderer_version));
+    let attrs = format!(
+        " data-etassia-svg-sha256=\"{hash}\" data-etassia-version-triple=\"{triple}\""
+    );
+    match svg.find('>') {
+        Some(pos) => format!("{}{}{}", &svg[..pos], attrs, &svg[pos..]),
+        None => svg.to_string(),
+    }
+}
+
+fn escape_attr(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
 #[derive(Debug)]
 pub enum DimError {
     Json(String),

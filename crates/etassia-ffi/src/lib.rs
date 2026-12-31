@@ -79,7 +79,16 @@ pub unsafe extern "C" fn etassia_render(
     into_buf(
         src(src_ptr, len)
             .and_then(|source| options(opts_json).map(|opts| (source, opts)))
-            .and_then(|(source, opts)| etassia::render_with_options(source, &opts)),
+            .and_then(|(source, opts)| {
+                let metadata = opts.metadata;
+                etassia::render_with_options(source, &opts).map(|svg| {
+                    if metadata {
+                        etassia_dim::inject_metadata(&svg, "rust", etassia::VERSION)
+                    } else {
+                        svg
+                    }
+                })
+            }),
     )
 }
 
@@ -211,6 +220,28 @@ mod tests {
         assert_eq!(unported.status, 1);
         let unported_body = body(unported);
         assert!(unported_body.contains("Unported"));
+    }
+
+    #[test]
+    fn metadata_option_injects_hash_and_triple() {
+        let source = "flowchart TD\n  A --> B\n";
+        let opts = std::ffi::CString::new(r#"{"metadata":true}"#).unwrap();
+        let default = unsafe { etassia_render(source.as_ptr() as *const c_char, source.len(), std::ptr::null()) };
+        let meta = unsafe { etassia_render(source.as_ptr() as *const c_char, source.len(), opts.as_ptr()) };
+        assert_eq!(default.status, 0);
+        assert_eq!(meta.status, 0);
+        let body = |buf: EtassiaBuf| unsafe {
+            let text = std::str::from_utf8(std::slice::from_raw_parts(buf.ptr, buf.len)).unwrap().to_string();
+            etassia_free(buf);
+            text
+        };
+        let plain = body(default);
+        let with_meta = body(meta);
+        assert!(!plain.contains("data-etassia-svg-sha256"));
+        assert!(with_meta.contains("data-etassia-svg-sha256=\""));
+        assert!(with_meta.contains("data-etassia-version-triple=\""));
+        assert!(with_meta.contains("data-etassia-version-triple=\"{&quot;document&quot;:&quot;0.1&quot;"));
+        assert!(with_meta[with_meta.find("data-etassia-svg-sha256").unwrap()..].len() > 64);
     }
 
     #[test]

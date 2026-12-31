@@ -93,7 +93,16 @@ pub unsafe extern "C" fn etassia_render_options(
     store(
         src(ptr, len)
             .and_then(|source| opts.map(|options| (source, options)))
-            .and_then(|(source, options)| etassia::render_with_options(source, &options)),
+            .and_then(|(source, options)| {
+                let metadata = options.metadata;
+                etassia::render_with_options(source, &options).map(|svg| {
+                    if metadata {
+                        etassia_dim::inject_metadata(&svg, "rust", etassia::VERSION)
+                    } else {
+                        svg
+                    }
+                })
+            }),
     )
 }
 
@@ -145,3 +154,31 @@ pub extern "C" fn etassia_result_len() -> usize {
     RESULT.with(|b| b.borrow().len())
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn metadata_option_injects_attributes() {
+        let src = b"flowchart TD\n  A --> B\n";
+        let opts = br#"{"metadata":true}"#;
+        let plain = unsafe { etassia_render(src.as_ptr(), src.len()) };
+        assert_eq!(plain, 0);
+        let plain_body = result_text();
+        let status = unsafe {
+            etassia_render_options(src.as_ptr(), src.len(), opts.as_ptr(), opts.len())
+        };
+        assert_eq!(status, 0);
+        let body = result_text();
+        assert!(!plain_body.contains("data-etassia-svg-sha256"));
+        assert!(body.contains("data-etassia-svg-sha256=\""));
+        assert!(body.contains("data-etassia-version-triple=\""));
+    }
+
+    fn result_text() -> String {
+        let ptr = etassia_result_ptr();
+        let len = etassia_result_len();
+        let bytes = unsafe { std::slice::from_raw_parts(ptr, len) };
+        String::from_utf8(bytes.to_vec()).unwrap()
+    }
+}
