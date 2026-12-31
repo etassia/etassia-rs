@@ -13,6 +13,48 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 pub const DIM_VERSION: &str = "0.1";
+/// The layout engine crate and algorithm named in the version triple.
+pub const ELKR_VERSION: &str = "0.2.0";
+pub const ELKR_ALGORITHM: &str = "layered";
+
+/// The version triple a drawing is reproducible within: the DIM document
+/// version, the elkr layout engine version and algorithm, and the renderer
+/// runtime version (DIM SPEC §4).
+pub fn version_triple(runtime: &str, renderer_version: &str) -> serde_json::Value {
+    let layout = serde_json::json!({
+        "name": "elkr",
+        "version": ELKR_VERSION,
+        "algorithm": ELKR_ALGORITHM,
+    });
+    let renderer = serde_json::json!({
+        "name": "etassia",
+        "version": renderer_version,
+        "runtime": runtime,
+    });
+    serde_json::json!({
+        "document": DIM_VERSION,
+        "dim": DIM_VERSION,
+        "dim_version": DIM_VERSION,
+        "layout_engine": "elkr",
+        "layout_engine_name": "elkr",
+        "layout_engine_version": ELKR_VERSION,
+        "algorithm": ELKR_ALGORITHM,
+        "renderer": "etassia",
+        "renderer_name": "etassia",
+        "renderer_version": renderer_version,
+        "runtime": runtime,
+        "triple": {
+            "document": DIM_VERSION,
+            "layout_engine": layout,
+            "renderer": renderer,
+        },
+    })
+}
+
+/// The version triple as the compact JSON string reported by the ABI and wasm.
+pub fn version_triple_json(runtime: &str, renderer_version: &str) -> String {
+    version_triple(runtime, renderer_version).to_string()
+}
 
 #[derive(Debug)]
 pub enum DimError {

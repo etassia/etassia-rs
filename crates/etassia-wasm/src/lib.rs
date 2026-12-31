@@ -97,6 +97,18 @@ pub unsafe extern "C" fn etassia_render_options(
     )
 }
 
+/// Report the version triple as a JSON object in the result buffer.
+#[no_mangle]
+pub extern "C" fn etassia_version() -> i32 {
+    store(Ok(etassia_dim::version_triple_json("rust", etassia::VERSION)))
+}
+
+/// Alias of `etassia_version` for callers naming the triple explicitly.
+#[no_mangle]
+pub extern "C" fn etassia_version_triple() -> i32 {
+    etassia_version()
+}
+
 /// Detect the diagram type. Returns the status.
 ///
 /// # Safety

@@ -10,6 +10,8 @@ typedef struct { uint8_t *ptr; size_t len; int status; } EtassiaBuf;
 
 EtassiaBuf etassia_render(const char *src, size_t len, const char *opts_json); // opts_json: JSON object or NULL
 EtassiaBuf etassia_detect(const char *src, size_t len);
+EtassiaBuf etassia_version(void);
+EtassiaBuf etassia_version_triple(void);  // alias of etassia_version
 void      etassia_free(EtassiaBuf buf);  // release each returned buffer exactly once
 ```
 
@@ -19,6 +21,10 @@ void      etassia_free(EtassiaBuf buf);  // release each returned buffer exactly
   name), `layout_engine` (`"grid"`), `today` (ISO date), and `verbose`.
   Values the Rust renderer cannot reproduce byte-identically return an
   `Unported` error so the Ruby fallback keeps the call.
+- `etassia_version` / `etassia_version_triple` report the DIM SPEC §4
+  version triple as compact JSON: `document`/`dim` (`"0.1"`), `layout_engine`
+  (`"elkr"`), `layout_engine_version`, `algorithm` (`"layered"`), `renderer`
+  (`"etassia"`), `renderer_version`, `runtime`, and a nested `triple` object.
 - Each call returns a heap buffer. Read `len` bytes from `ptr`, then call
   `etassia_free` on the same struct. Do not free twice; do not free with `free()`.
 - `ptr` holds `len` bytes plus a trailing NUL, so C strings are safe too.
