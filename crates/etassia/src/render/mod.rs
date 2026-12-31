@@ -127,32 +127,45 @@ pub fn render_with_options(source: &str, options: &RenderOptions) -> Result<Stri
     })
 }
 
-/// Reads a Mermaid init directive's theme setting; an explicit render option
-/// overrides it. Unknown names are ignored and leave the default theme.
+fn mapped_theme_name(name: &str) -> Option<Theme> {
+    let mapped = match name.to_ascii_lowercase().as_str() {
+        "default" | "base" | "neo" | "classic" | "neutral"
+        | "redux" | "redux-color" | "auto" => Some("default"),
+        "dark" | "neo-dark" | "classic-dark" | "redux-dark" => Some("dark"),
+        "light" | "forest" | "redux-neutral" => Some("light"),
+        "high_contrast" => Some("high_contrast"),
+        _ => None,
+    };
+    mapped.and_then(Theme::get)
+}
+
+/// Reads a Mermaid init directive or frontmatter config theme setting; an
+/// explicit render option overrides it. Unknown names are ignored.
 fn directive_theme(source: &str) -> Option<Theme> {
-    if !source.contains("%%{") {
-        return None;
-    }
-    let directive_re = regex::Regex::new(r"(?s)%%\{(.*?)\}%%").ok()?;
-    let theme_re = regex::Regex::new(r#"(?i)["']?theme["']?\s*:\s*["']?([A-Za-z_]+)"#).ok()?;
     let mut selected = None;
-    for directive in directive_re.captures_iter(source) {
-        if let Some(caps) = theme_re.captures(&directive[1]) {
-            let name = caps[1].to_ascii_lowercase();
-            let mapped = match name.as_str() {
-                "default" | "base" | "neo" | "classic" | "neutral"
-                | "redux" | "redux-color" | "auto" => Some("default"),
-                "dark" | "neo-dark" | "classic-dark" | "redux-dark" => Some("dark"),
-                "light" | "forest" | "redux-neutral" => Some("light"),
-                "high_contrast" => Some("high_contrast"),
-                _ => None,
-            };
-            if let Some(theme) = mapped.and_then(Theme::get) {
-                selected = Some(theme);
+    if source.contains("%%{") {
+        if let (Ok(directive_re), Ok(theme_re)) = (
+            regex::Regex::new(r"(?s)%%\{(.*?)\}%%"),
+            regex::Regex::new(r#"(?i)["']?theme["']?\s*:\s*["']?([A-Za-z_-]+)"#),
+        ) {
+            for directive in directive_re.captures_iter(source) {
+                if let Some(caps) = theme_re.captures(&directive[1]) {
+                    if let Some(theme) = mapped_theme_name(&caps[1]) {
+                        selected = Some(theme);
+                    }
+                }
             }
         }
     }
-    selected
+    selected.or_else(|| frontmatter_theme(source))
+}
+
+fn frontmatter_theme(source: &str) -> Option<Theme> {
+    let block_re = regex::Regex::new(r"(?ms)\A\s*---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\z)").ok()?;
+    let theme_re = regex::Regex::new(r#"(?m)^\s*theme\s*:\s*["']?([A-Za-z_-]+)"#).ok()?;
+    let block = block_re.captures(source)?;
+    let name = theme_re.captures(&block[1])?;
+    mapped_theme_name(&name[1])
 }
 
 /// Reads a Mermaid init directive's fontFamily (top-level or under config).
