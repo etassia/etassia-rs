@@ -25,4 +25,4 @@ pub use node::{serialize, Document, Elem};
 pub use number::{fmt_num, read_num, round4, ruby_float, write_num};
 pub use path_geometry::{Anchor, PathGeometry};
 pub use style::Style;
-pub use theme::{with_active_font_family, with_active_theme, Theme};
+pub use theme::{with_active_colors, with_active_font_family, with_active_theme, Theme};
