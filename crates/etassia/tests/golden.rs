@@ -1,44 +1,15 @@
 //! Golden runner: renders every golden/<type>/<case>.mmd and compares bytes to
-//! the Ruby-generated .svg. Prints per-type counts. Types in `REQUIRED` must be
-//! byte-identical; others are reported (unported -> Ruby fallback).
+//! the Ruby-generated .svg. Prints per-type counts. Every type except the
+//! fallback buckets must be byte-identical; only fallback buckets may be unported.
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-/// Types that must match byte-for-byte (grows as stages land).
-const REQUIRED: &[&str] = &[
-    "component",
-    "ditaa",
-    "git",
-    "info",
-    "pie",
-    "state",
-    "timing",
-    "usecase",
-    "activity",
-    "packet",
-    "timeline",
-    "treemap",
-    "quadrant",
-    "radar",
-    "xychart",
-    "user_journey",
-    "kanban",
-    "mindmap",
-    "gantt",
-    "gitgraph",
-    "er_diagram",
-    "requirement",
-    "c4",
-    "block",
-    "architecture",
-    "sequence",
-    "state_diagram",
-    "flowchart",
-    "class_diagram",
-    "class",
-];
+/// The corpus's fallback buckets: only these may raise Unported. Every other
+/// type in the manifest must match byte-for-byte, including any type added
+/// later without touching this list.
+const FALLBACK_TYPES: &[&str] = &["error", "unknown", "sankey"];
 
 fn golden_dir() -> PathBuf {
     match std::env::var_os("ETASSIA_GOLDEN_DIR") {
@@ -116,7 +87,7 @@ fn golden_byte_match() {
         if let Some(d) = first.get(ty) {
             println!("    first diff: {d}");
         }
-        if REQUIRED.contains(&ty.as_str()) && (*bad > 0 || *unp > 0) {
+        if !FALLBACK_TYPES.contains(&ty.as_str()) && (*bad > 0 || *unp > 0) {
             failed.push(ty.clone());
         }
     }
