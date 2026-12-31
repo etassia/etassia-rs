@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 
+- Release v0.2.1 ([#68](https://github.com/etassia/etassia-rs/pull/68)) by @[object]
+- Fail golden parity on any unported non-fallback type ([#81](https://github.com/etassia/etassia-rs/pull/81)) by @[object]
+- Emit SVG anchors for Mermaid link and click URLs ([#80](https://github.com/etassia/etassia-rs/pull/80)) by @[object]
+- Mirror accessibility metadata and role="img" in Rust SVG output ([#79](https://github.com/etassia/etassia-rs/pull/79)) by @[object]
+- Sync ER and class lollipop grammar artifact ([#78](https://github.com/etassia/etassia-rs/pull/78)) by @[object]
+- Sync the radar ID grammar fix into the Mermaid artifact ([#77](https://github.com/etassia/etassia-rs/pull/77)) by @[object]
+- Move to parsanol 1.8.37 and re-sync the PARG artifacts ([#74](https://github.com/etassia/etassia-rs/pull/74)) by @[object]
+
+### Other
+
 - Fail golden parity on any unported non-fallback type ([#81](https://github.com/etassia/etassia-rs/pull/81)) by @[object]
 - Emit SVG anchors for Mermaid link and click URLs ([#80](https://github.com/etassia/etassia-rs/pull/80)) by @[object]
 - Mirror accessibility metadata and role="img" in Rust SVG output ([#79](https://github.com/etassia/etassia-rs/pull/79)) by @[object]
