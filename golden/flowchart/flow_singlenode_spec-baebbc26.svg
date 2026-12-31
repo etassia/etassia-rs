@@ -6,6 +6,7 @@
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
  overflow="hidden"
+ role="img"
 >
 <g id="node-a">
   <circle fill="#ffffff" stroke="#000000" stroke-width="2.0" cx="33.684" cy="33.684" r="25.683999999999997"/>

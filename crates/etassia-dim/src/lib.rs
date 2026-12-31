@@ -253,7 +253,7 @@ fn render_svg(doc: &DimDocument, laid: &elkr::ElkGraph) -> Result<String, DimErr
     s.push_str(&f(width));
     s.push(' ');
     s.push_str(&f(height));
-    s.push_str("\"\n version=\"1.2\"\n baseProfile=\"tiny\"\n xmlns=\"http://www.w3.org/2000/svg\"\n overflow=\"hidden\"\n>\n");
+    s.push_str("\"\n version=\"1.2\"\n baseProfile=\"tiny\"\n xmlns=\"http://www.w3.org/2000/svg\"\n overflow=\"hidden\"\n role=\"img\"\n>\n");
 
     // marker vocabulary: one marker per edge style that appears
     let used_styles: BTreeMap<&str, &str> = doc

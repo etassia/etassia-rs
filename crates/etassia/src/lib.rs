@@ -1,5 +1,6 @@
 //! etassia: Rust runtime for Etassia. Unported types return
 //! `Error::Unported` so callers can route to the Ruby fallback.
+pub mod accessibility;
 pub mod elk;
 pub mod error;
 pub mod parse;

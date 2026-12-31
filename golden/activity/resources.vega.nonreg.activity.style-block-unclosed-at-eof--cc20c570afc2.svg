@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <path fill="none" stroke="#008000" stroke-width="1.0" d="M52.54,48.13 L52.54,89.42"/>
 <polygon fill="#008000" stroke="#008000" stroke-width="1" points="52.54,89.42 49.04,80.42 56.04,80.42"/>

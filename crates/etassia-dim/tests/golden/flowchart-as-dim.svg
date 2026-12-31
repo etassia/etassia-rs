@@ -6,6 +6,7 @@
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
  overflow="hidden"
+ role="img"
 >
 <defs>
 <marker id="arr-filled" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path fill="#000000" stroke="#000000" d="M 1 1 L 9 5 L 1 9 Z"/></marker>

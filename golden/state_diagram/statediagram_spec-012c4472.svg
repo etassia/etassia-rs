@@ -5,7 +5,10 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
+ aria-labelledby="chart-title"
 >
+<title id="chart-title">a simple title of the diagram</title>
 <g id="transition-start_1_to_State1">
   <path fill="none" stroke="#000000" stroke-width="2" d="M 65 565 L 381.8671875 70"/>
   <polygon fill="#000000" points="381.8672,70.0 380.923,78.8943 374.1852,74.5812"/>

@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="box-16.0">
   <rect fill="#DDDDDD" stroke="#181818" stroke-width="0.5" x="16.0" y="20.0" width="47.81201171875" height="165.5976"/>

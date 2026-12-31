@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <line fill="none" stroke="#2563eb" stroke-width="2" x1="61.331999999999994" y1="350.0" x2="61.331999999999994" y2="300.0"/>
 <line fill="none" stroke="#2563eb" stroke-width="2" x1="61.331999999999994" y1="300.0" x2="167.3176" y2="250.0"/>

@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <line fill="none" stroke="#7c3aed" stroke-width="2" x1="86.172" y1="130.0" x2="136.172" y2="130.0"/>
 <circle fill="#7c3aed" stroke="#7c3aed" stroke-width="2" cx="86.172" cy="130.0" r="10.0"/>

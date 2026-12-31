@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="box-0">
   <rect class="box" fill="rgb(34, 56, 0)" stroke="#000000" stroke-opacity="0.5" x="30.0" y="5.0" width="430.0" height="171.0"/>

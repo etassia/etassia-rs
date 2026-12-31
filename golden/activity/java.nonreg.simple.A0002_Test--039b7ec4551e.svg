@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <rect fill="none" stroke="#181818" stroke-width="0.5" x="14.0" y="28.000000000000014" width="784.93505859375" height="220.2648"/>
 <path fill="none" stroke="#000000" stroke-width="1.5" d="M14,28 L14,248.26"/>

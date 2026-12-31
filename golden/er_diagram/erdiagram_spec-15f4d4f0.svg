@@ -5,6 +5,7 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
 >
 <g id="entity-BOOK">
   <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="8.0" y="8.0" width="233.696" height="213.75"/>

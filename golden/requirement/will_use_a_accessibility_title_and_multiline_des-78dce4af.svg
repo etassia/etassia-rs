@@ -5,7 +5,13 @@
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
+ role="img"
+ aria-labelledby="chart-title"
+ aria-describedby="chart-desc"
 >
+<title id="chart-title">test title</title>
+<desc id="chart-desc">my chart description
+line 2</desc>
 <g id="element-test_name">
   <polygon fill="#ffffff" stroke="#00796b" stroke-width="2" points="8.0,8 150.28125,8 150.28125,144 8.0,144"/>
   <text fill="#000" x="79.140625" y="31.85" text-anchor="middle" font-size="11.0">&lt;&lt;Element&gt;&gt;</text>
