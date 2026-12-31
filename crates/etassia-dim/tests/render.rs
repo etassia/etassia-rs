@@ -53,10 +53,45 @@ fn wrong_version_is_unsupported() {
 }
 
 #[test]
-fn hierarchical_documents_are_rejected_in_this_release() {
-    let doc = r#"{"dim":"0.1","notation":"g","graph":{"id":"r","children":[{"id":"p","children":[{"id":"q"}]}]}}"#;
-    let err = etassia_dim::parse(doc).expect_err("hierarchy must fail");
-    assert!(err.to_string().contains("hierarchical"));
+fn hierarchical_documents_lay_out_their_children() {
+    let doc = r#"{"dim":"0.1","notation":"g","graph":{"id":"r","layoutOptions":{"elk.algorithm":"layered","elk.direction":"RIGHT"},"children":[{"id":"p","children":[{"id":"q","width":40,"height":40}]},{"id":"s","width":40,"height":40}],"edges":[{"id":"ps","sources":["p"],"targets":["s"]}]}}"#;
+    let parsed = etassia_dim::parse(doc).expect("hierarchy must parse");
+    assert_eq!(parsed.graph.children[0].children.len(), 1);
+    let svg = etassia_dim::render(doc).expect("render");
+    // the compound sizes from its child (40 + 12 padding on each side)
+    assert!(svg.contains("width=\"64.0\" height=\"64.0\""), "{svg}");
+    // the child is drawn inside the parent group
+    let p_at = svg.find("<g id=\"p\">").expect("parent group");
+    let q_at = svg.find("<g id=\"q\">").expect("child group");
+    assert!(q_at > p_at, "the child group must follow the parent");
+    assert!(svg[p_at..].contains("</g>\n</g>"), "the child nests in its parent");
+}
+
+#[test]
+fn ports_anchor_the_edge_sections() {
+    let doc = r#"{"dim":"0.1","notation":"g","graph":{"id":"r","layoutOptions":{"elk.algorithm":"layered","elk.direction":"RIGHT"},"children":[{"id":"a","width":60,"height":40,"ports":[{"id":"out","x":60,"y":20,"side":"EAST"}]},{"id":"b","width":60,"height":40,"ports":[{"id":"in","x":0,"y":20,"side":"WEST"}]}],"edges":[{"id":"ab","sources":["out"],"targets":["in"]}]}}"#;
+    let svg = etassia_dim::render(doc).expect("render");
+    // a's EAST port to b's WEST port, not the node centers
+    assert!(
+        svg.contains("<line fill=\"none\" stroke=\"#000000\" stroke-width=\"2.0\" x1=\"60.0\" y1=\"20.0\" x2=\"120.0\" y2=\"20.0\""),
+        "{svg}"
+    );
+}
+
+#[test]
+fn orthogonal_edge_routing_draws_the_bends() {
+    let doc = r#"{"dim":"0.1","notation":"g","graph":{"id":"r","layoutOptions":{"elk.algorithm":"layered","elk.direction":"RIGHT"},"children":[{"id":"a","width":40,"height":40},{"id":"b","width":40,"height":60}],"edges":[{"id":"ab","sources":["a"],"targets":["b"],"layoutOptions":{"edge.routing":"orthogonal"}}]}}"#;
+    let svg = etassia_dim::render(doc).expect("render");
+    assert!(svg.contains("<path fill=\"none\" stroke=\"#000000\" stroke-width=\"2.0\" d=\"M "), "{svg}");
+    let d = svg
+        .split("stroke-width=\"2.0\" d=\"")
+        .nth(1)
+        .unwrap()
+        .split('"')
+        .next()
+        .unwrap();
+    // start, two bends at the midpoint, end
+    assert_eq!(d.matches(" L ").count(), 3, "{d}");
 }
 
 #[test]
@@ -68,3 +103,4 @@ fn estimated_size_from_content() {
     assert_eq!(w, 225.6);
     assert_eq!(h, 34.0);
 }
+
