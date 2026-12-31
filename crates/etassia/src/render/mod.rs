@@ -46,6 +46,7 @@ pub struct RenderOptions {
     pub layout_engine: Option<String>,
     pub today: Option<String>,
     pub verbose: bool,
+    pub metadata: bool,
 }
 
 impl RenderOptions {
@@ -75,6 +76,13 @@ impl RenderOptions {
                         serde_json::Value::Null => false,
                         serde_json::Value::Bool(flag) => *flag,
                         _ => return Err(invalid("verbose must be a boolean")),
+                    };
+                }
+                "metadata" => {
+                    options.metadata = match value {
+                        serde_json::Value::Null => false,
+                        serde_json::Value::Bool(flag) => *flag,
+                        _ => return Err(invalid("metadata must be a boolean")),
                     };
                 }
                 other => return Err(Error::Unported(format!("option:{other}"))),
