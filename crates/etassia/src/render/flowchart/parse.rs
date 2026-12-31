@@ -247,7 +247,7 @@ pub(super) fn read_node<'a>(s: &'a str, model: &mut Model, index: &mut HashMap<S
         }
         None => {
             let ((lines, icons), shape) = explicit.map(|(l, sh): (Option<Label>, Shape)| (l.unwrap_or_else(|| (vec![id.to_string()], vec![0])), sh)).unwrap_or(((vec![id.to_string()], vec![0]), Shape::Rect));
-            model.nodes.push(Node { id: id.to_string(), lines, icons, shape, fill: None, stroke: None, x: 0.0, y: 0.0, w: 0.0, h: 0.0, cluster: false, collision: false });
+            model.nodes.push(Node { id: id.to_string(), lines, icons, shape, fill: None, stroke: None, href: None, tooltip: None, target: None, x: 0.0, y: 0.0, w: 0.0, h: 0.0, cluster: false, collision: false });
             index.insert(id.to_string(), model.nodes.len() - 1);
             model.nodes.len() - 1
         }
@@ -453,6 +453,18 @@ pub(super) fn click_ok(args: &str, index: &HashMap<String, usize>) -> Result<(),
     Ok(())
 }
 
+fn apply_click(args: &str, model: &mut Model, index: &HashMap<String, usize>) {
+    let mut parts = args.splitn(2, [' ', '\t']);
+    let id = parts.next().unwrap_or("");
+    let action = parts.next().unwrap_or("").trim_start_matches([' ', '\t']);
+    let Some(link) = crate::link_metadata::parse_action(action) else { return };
+    if let Some(&i) = index.get(id) {
+        model.nodes[i].href = Some(link.href);
+        model.nodes[i].tooltip = link.tooltip;
+        model.nodes[i].target = link.target;
+    }
+}
+
 pub(super) fn parse(source: &str) -> Result<Model, Error> {
     if source.contains('\r') {
         return Err(unported("carriage return"));
@@ -516,6 +528,7 @@ pub(super) fn parse(source: &str) -> Result<Model, Error> {
         }
         if let Some(args) = stmt.strip_prefix("click ") {
             click_ok(args, &index)?;
+            apply_click(args, &mut model, &index);
             continue;
         }
         if let Some(args) = keyword_args(stmt, "classDef") {
@@ -805,7 +818,7 @@ fn style_statement(args: &str, model: &mut Model, index: &mut HashMap<String, us
     let i = match index.get(id) {
         Some(&i) => i,
         None => {
-            model.nodes.push(Node { id: id.to_string(), lines: vec![id.to_string()], icons: vec![0], shape: Shape::Rect, fill: None, stroke: None, x: 0.0, y: 0.0, w: 0.0, h: 0.0, cluster: false, collision: false });
+            model.nodes.push(Node { id: id.to_string(), lines: vec![id.to_string()], icons: vec![0], shape: Shape::Rect, fill: None, stroke: None, href: None, tooltip: None, target: None, x: 0.0, y: 0.0, w: 0.0, h: 0.0, cluster: false, collision: false });
             index.insert(id.to_string(), model.nodes.len() - 1);
             model.nodes.len() - 1
         }

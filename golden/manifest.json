@@ -2115,49 +2115,49 @@
     {
       "case": "class_diagram/click_security_loose-00ed112a.mmd",
       "source_sha256": "d4a67f0c12f234efff0587256a36634771603fb8850c7b37951128be62f0cae1",
-      "svg_sha256": "35d48dc722bfb95392ab1f030458b08f2ba817295c7dae177332b29553f404a2",
+      "svg_sha256": "229c8df747b74ed867f2baac7b8d2f3aa1b5fde38edd73421c77a8aabe81adce",
       "type": "class_diagram"
     },
     {
       "case": "class_diagram/click_security_loose-3a5de316.mmd",
       "source_sha256": "13963b0c9344876484b8391bdccdee900e51fab379f585b686dc8f15926dc53c",
-      "svg_sha256": "5b41d4b4f19f767029e202ba427a9d498d1aed1899ff17fb03b33b6d0ab26e76",
+      "svg_sha256": "927580bacb40c49e2ce396e6e3cb494b06cfd1644967b58038818e91a511df85",
       "type": "class_diagram"
     },
     {
       "case": "class_diagram/click_security_loose-805813e6.mmd",
       "source_sha256": "13963b0c9344876484b8391bdccdee900e51fab379f585b686dc8f15926dc53c",
-      "svg_sha256": "5b41d4b4f19f767029e202ba427a9d498d1aed1899ff17fb03b33b6d0ab26e76",
+      "svg_sha256": "927580bacb40c49e2ce396e6e3cb494b06cfd1644967b58038818e91a511df85",
       "type": "class_diagram"
     },
     {
       "case": "class_diagram/click_security_loose-a4179337.mmd",
       "source_sha256": "b7ecbbc6a8823bb7c7efb8686bb68144926fe38a7648770a23c2da9751e2985b",
-      "svg_sha256": "5b41d4b4f19f767029e202ba427a9d498d1aed1899ff17fb03b33b6d0ab26e76",
+      "svg_sha256": "927580bacb40c49e2ce396e6e3cb494b06cfd1644967b58038818e91a511df85",
       "type": "class_diagram"
     },
     {
       "case": "class_diagram/click_security_loose-b0b4e4dc.mmd",
       "source_sha256": "82adc5198dffa63c34fc5dd4f38bfc214183e2d122be167389e78813b67c73fb",
-      "svg_sha256": "35d48dc722bfb95392ab1f030458b08f2ba817295c7dae177332b29553f404a2",
+      "svg_sha256": "229c8df747b74ed867f2baac7b8d2f3aa1b5fde38edd73421c77a8aabe81adce",
       "type": "class_diagram"
     },
     {
       "case": "class_diagram/click_security_loose-b83afcbe.mmd",
       "source_sha256": "82adc5198dffa63c34fc5dd4f38bfc214183e2d122be167389e78813b67c73fb",
-      "svg_sha256": "35d48dc722bfb95392ab1f030458b08f2ba817295c7dae177332b29553f404a2",
+      "svg_sha256": "229c8df747b74ed867f2baac7b8d2f3aa1b5fde38edd73421c77a8aabe81adce",
       "type": "class_diagram"
     },
     {
       "case": "class_diagram/click_security_loose-bf8c0c3b.mmd",
       "source_sha256": "d4a67f0c12f234efff0587256a36634771603fb8850c7b37951128be62f0cae1",
-      "svg_sha256": "35d48dc722bfb95392ab1f030458b08f2ba817295c7dae177332b29553f404a2",
+      "svg_sha256": "229c8df747b74ed867f2baac7b8d2f3aa1b5fde38edd73421c77a8aabe81adce",
       "type": "class_diagram"
     },
     {
       "case": "class_diagram/click_security_loose-f1b6a1c7.mmd",
       "source_sha256": "b7ecbbc6a8823bb7c7efb8686bb68144926fe38a7648770a23c2da9751e2985b",
-      "svg_sha256": "5b41d4b4f19f767029e202ba427a9d498d1aed1899ff17fb03b33b6d0ab26e76",
+      "svg_sha256": "927580bacb40c49e2ce396e6e3cb494b06cfd1644967b58038818e91a511df85",
       "type": "class_diagram"
     },
     {
@@ -2847,7 +2847,7 @@
     {
       "case": "class_diagram/yari-39779cee.mmd",
       "source_sha256": "87e684be72dfb6dd7f6b6a2d97fd5192c3023ec4f26068d779753668f2409eb4",
-      "svg_sha256": "5767b19db94e5e070c4f00e766818402de543231bbb8261530bfb8e2b7673a18",
+      "svg_sha256": "252aec1c97327df700012b831192943527198d51defaa291b69db1879d9e68f3",
       "type": "class_diagram"
     },
     {
@@ -2883,7 +2883,7 @@
     {
       "case": "class_diagram/yari-775fffe7.mmd",
       "source_sha256": "dec51e8c3dc453d56a1ac084b3e80a2c99c85b6656bc9199686ed5d8c4ba94c1",
-      "svg_sha256": "5767b19db94e5e070c4f00e766818402de543231bbb8261530bfb8e2b7673a18",
+      "svg_sha256": "252aec1c97327df700012b831192943527198d51defaa291b69db1879d9e68f3",
       "type": "class_diagram"
     },
     {
@@ -2949,7 +2949,7 @@
     {
       "case": "class_diagram/yari-b4c8a3b9.mmd",
       "source_sha256": "dec51e8c3dc453d56a1ac084b3e80a2c99c85b6656bc9199686ed5d8c4ba94c1",
-      "svg_sha256": "5767b19db94e5e070c4f00e766818402de543231bbb8261530bfb8e2b7673a18",
+      "svg_sha256": "252aec1c97327df700012b831192943527198d51defaa291b69db1879d9e68f3",
       "type": "class_diagram"
     },
     {
@@ -2985,7 +2985,7 @@
     {
       "case": "class_diagram/yari-db0e5178.mmd",
       "source_sha256": "87e684be72dfb6dd7f6b6a2d97fd5192c3023ec4f26068d779753668f2409eb4",
-      "svg_sha256": "5767b19db94e5e070c4f00e766818402de543231bbb8261530bfb8e2b7673a18",
+      "svg_sha256": "252aec1c97327df700012b831192943527198d51defaa291b69db1879d9e68f3",
       "type": "class_diagram"
     },
     {
@@ -3987,73 +3987,73 @@
     {
       "case": "flowchart/click_security_loose-0efe7d83.mmd",
       "source_sha256": "e326d54d9e43407fc27714aa671b4d2724dd6af84e42d3a43e4238e2c7a6a318",
-      "svg_sha256": "329423b5c2a838d311f392b7d8ab06731a20ff795fb04c04c34340671d72083f",
+      "svg_sha256": "8f105c1a6fd125860a1761255c7737e28f93e57dc4dc95c196134c765a91880c",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-16f3fdaa.mmd",
       "source_sha256": "e326d54d9e43407fc27714aa671b4d2724dd6af84e42d3a43e4238e2c7a6a318",
-      "svg_sha256": "329423b5c2a838d311f392b7d8ab06731a20ff795fb04c04c34340671d72083f",
+      "svg_sha256": "8f105c1a6fd125860a1761255c7737e28f93e57dc4dc95c196134c765a91880c",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-1a21f9de.mmd",
       "source_sha256": "a1195a0a875e9d031275f635d277fb7cfb6a541e803f07d74bd8f01dcd86d538",
-      "svg_sha256": "2bff2403edb92f1cde2586bd474155d9f35f8f5594c02cb8c9da7cccb8c6c2a4",
+      "svg_sha256": "6336564cb904d2850c4671e4ccdf76fb5ce077dd94c7263f393ee168b3f2b003",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-1d618623.mmd",
       "source_sha256": "561ddcb2d0f28f8f4a32b71e8d9952a2578c6cf4f2666b756290d6a7ca98419b",
-      "svg_sha256": "42d54fe913dff8fd782a05a2382970ee138415c62c6f8787cbb60170aeb92148",
+      "svg_sha256": "fad60a6f1e47ef675111370d55d2aa37e244e4876c25769416a7b32d7a0003cd",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-38aef9f1.mmd",
       "source_sha256": "96a2b624b50563c0eae175b9f8282d61d7a0b72424e039e5981a577e9c223dfe",
-      "svg_sha256": "b8c93e04dd8b2a8ea33716e4751837577d508df5548d34cfe131b7f715588541",
+      "svg_sha256": "8a5a65e8526a0433c98cca2d9b693d107d304098515e808aae170f25fbad1eb7",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-3cd63a53.mmd",
       "source_sha256": "7bb15f5e728fcb6f706b12c00da3d683ff13aca070dabfbf7e22dab808a94ab8",
-      "svg_sha256": "4cf2853b632813ca8aaeed0cb607e857b56982e6f2acb3bc43b3cc6c198e04ac",
+      "svg_sha256": "be841ce1daa070ff072631055514c9fe45c054d7bf81cbb7968ee505cd77954e",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-42a7af77.mmd",
       "source_sha256": "96a2b624b50563c0eae175b9f8282d61d7a0b72424e039e5981a577e9c223dfe",
-      "svg_sha256": "b8c93e04dd8b2a8ea33716e4751837577d508df5548d34cfe131b7f715588541",
+      "svg_sha256": "8a5a65e8526a0433c98cca2d9b693d107d304098515e808aae170f25fbad1eb7",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-5f02fd1e.mmd",
       "source_sha256": "561ddcb2d0f28f8f4a32b71e8d9952a2578c6cf4f2666b756290d6a7ca98419b",
-      "svg_sha256": "42d54fe913dff8fd782a05a2382970ee138415c62c6f8787cbb60170aeb92148",
+      "svg_sha256": "fad60a6f1e47ef675111370d55d2aa37e244e4876c25769416a7b32d7a0003cd",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-6b891d4b.mmd",
       "source_sha256": "04a0b4a5368f4b73fe147f91f42274b18ea02a86c52f190d50acf3560f0f73dd",
-      "svg_sha256": "7ef9826d4b60b1d1f5214171c7b498960c03fa5908ad7336a24866255d390291",
+      "svg_sha256": "4955439289f95033abd84a3091159103f7e0b4c6ffeb3de07f65d8bdab64378e",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-744f1fd0.mmd",
       "source_sha256": "7bb15f5e728fcb6f706b12c00da3d683ff13aca070dabfbf7e22dab808a94ab8",
-      "svg_sha256": "4cf2853b632813ca8aaeed0cb607e857b56982e6f2acb3bc43b3cc6c198e04ac",
+      "svg_sha256": "be841ce1daa070ff072631055514c9fe45c054d7bf81cbb7968ee505cd77954e",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-d7a426f3.mmd",
       "source_sha256": "a1195a0a875e9d031275f635d277fb7cfb6a541e803f07d74bd8f01dcd86d538",
-      "svg_sha256": "2bff2403edb92f1cde2586bd474155d9f35f8f5594c02cb8c9da7cccb8c6c2a4",
+      "svg_sha256": "6336564cb904d2850c4671e4ccdf76fb5ce077dd94c7263f393ee168b3f2b003",
       "type": "flowchart"
     },
     {
       "case": "flowchart/click_security_loose-fb100883.mmd",
       "source_sha256": "04a0b4a5368f4b73fe147f91f42274b18ea02a86c52f190d50acf3560f0f73dd",
-      "svg_sha256": "7ef9826d4b60b1d1f5214171c7b498960c03fa5908ad7336a24866255d390291",
+      "svg_sha256": "4955439289f95033abd84a3091159103f7e0b4c6ffeb3de07f65d8bdab64378e",
       "type": "flowchart"
     },
     {
@@ -4095,7 +4095,7 @@
     {
       "case": "flowchart/flow-1d737c39.mmd",
       "source_sha256": "f0ec7880ea121fd35e67dbf0d6273715cbfb98c4c25c0c74bc8197bab4d94a04",
-      "svg_sha256": "33213033df4608e3f557024da95dba13a04ec0f8d475bfe8bc1f16b9ac38b43b",
+      "svg_sha256": "df4df4750ec31cbcf6e8cb2dbc32f5fb1620336db85c7836c5f83015ac7feb09",
       "type": "flowchart"
     },
     {
@@ -4125,13 +4125,13 @@
     {
       "case": "flowchart/flow-e63d7d87.mmd",
       "source_sha256": "f0ec7880ea121fd35e67dbf0d6273715cbfb98c4c25c0c74bc8197bab4d94a04",
-      "svg_sha256": "33213033df4608e3f557024da95dba13a04ec0f8d475bfe8bc1f16b9ac38b43b",
+      "svg_sha256": "df4df4750ec31cbcf6e8cb2dbc32f5fb1620336db85c7836c5f83015ac7feb09",
       "type": "flowchart"
     },
     {
       "case": "flowchart/flow2-3a318458.mmd",
       "source_sha256": "f0ec7880ea121fd35e67dbf0d6273715cbfb98c4c25c0c74bc8197bab4d94a04",
-      "svg_sha256": "33213033df4608e3f557024da95dba13a04ec0f8d475bfe8bc1f16b9ac38b43b",
+      "svg_sha256": "df4df4750ec31cbcf6e8cb2dbc32f5fb1620336db85c7836c5f83015ac7feb09",
       "type": "flowchart"
     },
     {
@@ -4155,7 +4155,7 @@
     {
       "case": "flowchart/flow2-69c316b7.mmd",
       "source_sha256": "f0ec7880ea121fd35e67dbf0d6273715cbfb98c4c25c0c74bc8197bab4d94a04",
-      "svg_sha256": "33213033df4608e3f557024da95dba13a04ec0f8d475bfe8bc1f16b9ac38b43b",
+      "svg_sha256": "df4df4750ec31cbcf6e8cb2dbc32f5fb1620336db85c7836c5f83015ac7feb09",
       "type": "flowchart"
     },
     {
