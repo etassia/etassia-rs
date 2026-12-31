@@ -71,6 +71,32 @@ pub unsafe extern "C" fn etassia_render(ptr: *const u8, len: usize) -> i32 {
     store(src(ptr, len).and_then(etassia::render))
 }
 
+/// Render with a UTF-8 JSON options object at `opts_ptr`/`opts_len`.
+/// Unsupported option values return an `Unported` error for the Ruby fallback.
+///
+/// # Safety
+/// `ptr` and `opts_ptr` must point to their respective readable byte lengths.
+#[no_mangle]
+pub unsafe extern "C" fn etassia_render_options(
+    ptr: *const u8,
+    len: usize,
+    opts_ptr: *const u8,
+    opts_len: usize,
+) -> i32 {
+    let opts = if opts_ptr.is_null() || opts_len == 0 {
+        Ok(etassia::RenderOptions::default())
+    } else {
+        std::str::from_utf8(std::slice::from_raw_parts(opts_ptr, opts_len))
+            .map_err(|e| parse_err("InvalidEncoding", e.to_string()))
+            .and_then(etassia::RenderOptions::from_json)
+    };
+    store(
+        src(ptr, len)
+            .and_then(|source| opts.map(|options| (source, options)))
+            .and_then(|(source, options)| etassia::render_with_options(source, &options)),
+    )
+}
+
 /// Detect the diagram type. Returns the status.
 ///
 /// # Safety

@@ -1,7 +1,15 @@
 //! Flowchart node sizing and boundary geometry.
 use super::*;
+use crate::svg::Theme;
 
-pub(super) const FONT_SIZE: f64 = 16.0;
+/// The flowchart font size: the active theme's `flowchart_font_size`,
+/// falling back to the 16px default when absent or unusable.
+pub(super) fn font_size() -> f64 {
+    Theme::default_theme()
+        .number("typography", "flowchart_font_size")
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .unwrap_or(16.0)
+}
 pub(super) const NODE_LINE_HEIGHT: f64 = 1.5;
 pub(super) const ROUNDED_CORNER: f64 = 5.0;
 
@@ -9,8 +17,8 @@ pub(super) const ICON_ADVANCE_EMS: f64 = 1.3;
 
 /// The widest line and the stacked line height of a label.
 pub(super) fn label_dims(lines: &[String], icons: &[usize]) -> (f64, f64) {
-    let lw = lines.iter().zip(icons).map(|(l, i)| text::width(l, FONT_SIZE, Face::Trebuchet) + *i as f64 * FONT_SIZE * ICON_ADVANCE_EMS).fold(f64::NEG_INFINITY, f64::max);
-    (lw, FONT_SIZE * NODE_LINE_HEIGHT * lines.len() as f64)
+    let lw = lines.iter().zip(icons).map(|(l, i)| text::width(l, font_size(), Face::Trebuchet) + *i as f64 * font_size() * ICON_ADVANCE_EMS).fold(f64::NEG_INFINITY, f64::max);
+    (lw, font_size() * NODE_LINE_HEIGHT * lines.len() as f64)
 }
 
 pub(super) fn size_of(lines: &[String], icons: &[usize], shape: Shape) -> (f64, f64) {
@@ -31,7 +39,7 @@ pub(super) fn size_of(lines: &[String], icons: &[usize], shape: Shape) -> (f64, 
         Shape::Rounded => (lw + 30.0, lh + 30.0),
         Shape::Asymmetric => (lw + 24.75, lh + 15.0),
         Shape::Skewed => (lw + 60.0, lh + 15.0),
-        Shape::Hexagon => (lw + (45.0 + 0.118 * (lh - FONT_SIZE * NODE_LINE_HEIGHT)), lh + 15.0),
+        Shape::Hexagon => (lw + (45.0 + 0.118 * (lh - font_size() * NODE_LINE_HEIGHT)), lh + 15.0),
         Shape::Rect | Shape::Stadium => (lw + 60.0, lh + 30.0),
     }
 }
@@ -119,5 +127,5 @@ pub(super) fn unit_towards(tx: f64, ty: f64, fx: f64, fy: f64) -> (f64, f64) {
 
 /// An edge label's measured width (Trebuchet, one line; wider ones wrap in mmdc).
 pub(super) fn label_width(text: &str) -> f64 {
-    text::width(text, FONT_SIZE, Face::Trebuchet)
+    text::width(text, font_size(), Face::Trebuchet)
 }

@@ -4,7 +4,8 @@
 //! `status` (out) is 0 on success (buffer = SVG / type name), 1 on error
 //! (buffer = JSON `{class,message,line,col}`; class "Unported" means use the
 //! Ruby fallback). `out_len` receives the byte length (buffer is also NUL-terminated).
-use etassia::Error;
+use etassia::{Error, RenderOptions};
+use std::ffi::CStr;
 use std::os::raw::{c_char, c_int};
 
 #[repr(C)]
@@ -48,7 +49,24 @@ unsafe fn src<'a>(ptr: *const c_char, len: usize) -> Result<&'a str, Error> {
     })
 }
 
-/// Render `src` (UTF-8, `len` bytes). `opts_json` is reserved (may be NULL).
+fn options(opts_json: *const c_char) -> Result<RenderOptions, Error> {
+    if opts_json.is_null() {
+        return Ok(RenderOptions::default());
+    }
+    let text = unsafe { CStr::from_ptr(opts_json) }.to_str().map_err(|e| Error::Parse {
+        class: "InvalidEncoding".into(),
+        message: e.to_string(),
+        line: 0,
+        col: 0,
+    })?;
+    RenderOptions::from_json(text)
+}
+
+/// Render `src` (UTF-8, `len` bytes) with optional JSON render options.
+///
+/// `opts_json` may be NULL, or a NUL-terminated JSON object with `notation`,
+/// `theme`, `layout_engine`, `today`, and `verbose` fields. Unsupported
+/// options return an `Unported` error for the Ruby fallback.
 ///
 /// # Safety
 /// `src_ptr` must point to `len` readable bytes; `opts_json` NULL or NUL-terminated.
@@ -56,9 +74,13 @@ unsafe fn src<'a>(ptr: *const c_char, len: usize) -> Result<&'a str, Error> {
 pub unsafe extern "C" fn etassia_render(
     src_ptr: *const c_char,
     len: usize,
-    _opts_json: *const c_char,
+    opts_json: *const c_char,
 ) -> EtassiaBuf {
-    into_buf(src(src_ptr, len).and_then(etassia::render))
+    into_buf(
+        src(src_ptr, len)
+            .and_then(|source| options(opts_json).map(|opts| (source, opts)))
+            .and_then(|(source, opts)| etassia::render_with_options(source, &opts)),
+    )
 }
 
 /// Detect the diagram type name of `src`.
@@ -147,6 +169,35 @@ mod tests {
             assert!(v["class"].is_string());
         }
         unsafe { etassia_free(buf) };
+    }
+
+    #[test]
+    fn render_options_theme_and_invalid_json() {
+        let source = "flowchart TD\n  A --> B\n";
+        let opts = std::ffi::CString::new(r#"{"theme":"dark"}"#).unwrap();
+        let default = unsafe { etassia_render(source.as_ptr() as *const c_char, source.len(), std::ptr::null()) };
+        let dark = unsafe { etassia_render(source.as_ptr() as *const c_char, source.len(), opts.as_ptr()) };
+        assert_eq!(default.status, 0);
+        assert_eq!(dark.status, 0);
+        let body = |buf: EtassiaBuf| unsafe {
+            let text = std::str::from_utf8(std::slice::from_raw_parts(buf.ptr, buf.len)).unwrap().to_string();
+            etassia_free(buf);
+            text
+        };
+        let default_svg = body(default);
+        let dark_svg = body(dark);
+        assert_ne!(default_svg, dark_svg);
+        assert!(dark_svg.contains("#2d2d30"));
+        let bad = std::ffi::CString::new("{bad").unwrap();
+        let err = unsafe { etassia_render(source.as_ptr() as *const c_char, source.len(), bad.as_ptr()) };
+        assert_eq!(err.status, 1);
+        let err_body = body(err);
+        assert!(err_body.contains("InvalidArgument"));
+        let unsupported = std::ffi::CString::new(r#"{"layout_engine":"elk"}"#).unwrap();
+        let unported = unsafe { etassia_render(source.as_ptr() as *const c_char, source.len(), unsupported.as_ptr()) };
+        assert_eq!(unported.status, 1);
+        let unported_body = body(unported);
+        assert!(unported_body.contains("Unported"));
     }
 
     #[test]

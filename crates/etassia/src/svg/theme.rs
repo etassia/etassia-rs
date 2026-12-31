@@ -1,6 +1,7 @@
 //! Built-in themes (generated from the Ruby YAML; see `gen_theme.rb`).
 
 use super::theme_data;
+use std::cell::Cell;
 
 /// Static theme tables. Keys are `"section.name"`, e.g. `"colors.background"`.
 #[derive(Debug)]
@@ -18,15 +19,33 @@ pub struct ThemeData {
 #[derive(Debug, Clone, Copy)]
 pub struct Theme(&'static ThemeData);
 
+thread_local! {
+    static ACTIVE_THEME: Cell<Option<Theme>> = const { Cell::new(None) };
+}
+
+/// Runs `f` with the current thread's selected built-in theme; restores the
+/// previous selection afterwards so concurrent renders stay isolated.
+pub fn with_active_theme<R>(theme: Option<Theme>, f: impl FnOnce() -> R) -> R {
+    let previous = ACTIVE_THEME.with(|cell| cell.replace(theme));
+    let result = f();
+    ACTIVE_THEME.with(|cell| cell.set(previous));
+    result
+}
+
 impl Theme {
     /// Looks up a built-in theme (`default`, `light`, `dark`, `high_contrast`).
     pub fn get(name: &str) -> Option<Theme> {
         theme_data::ALL.iter().find(|t| t.name == name).map(|t| Theme(t))
     }
 
-    /// The `default` theme (what Ruby uses when no theme is given).
+    /// The `default` theme, or the theme selected for the current
+    /// `render_with_options` call on this thread.
     pub fn default_theme() -> Theme {
-        Theme::get("default").expect("builtin default theme")
+        ACTIVE_THEME.with(|cell| {
+            cell.get()
+                .or_else(|| Theme::get("default"))
+                .expect("builtin default theme")
+        })
     }
 
     /// Theme name.

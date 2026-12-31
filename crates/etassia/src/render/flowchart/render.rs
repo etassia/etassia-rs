@@ -43,8 +43,8 @@ pub(super) fn label_elems(text: &str, dim: (f64, f64), route: (f64, f64, f64, f6
     let (sx, sy, tx, ty) = route;
     let (x, y) = ((sx + tx) / 2.0, ((sy + ty) / 2.0) - EDGE_LABEL_LIFT);
     let (width, height) = dim;
-    let pad = FONT_SIZE / 8.0;
-    let top = y - (height / 2.0) - (MIDDLE_BASELINE_EMS * FONT_SIZE);
+    let pad = font_size() / 8.0;
+    let top = y - (height / 2.0) - (MIDDLE_BASELINE_EMS * font_size());
     let backdrop = Elem::new("rect")
         .attr("fill", theme.color("background").unwrap_or(""))
         .attr("stroke", "none")
@@ -58,7 +58,7 @@ pub(super) fn label_elems(text: &str, dim: (f64, f64), route: (f64, f64, f64, f6
         .num("y", y)
         .attr("text-anchor", "middle")
         .attr("font-family", theme.string("typography", "font_family").unwrap_or(""))
-        .attr("font-size", ruby_float(FONT_SIZE))
+        .attr("font-size", ruby_float(font_size()))
         .content(text);
     vec![backdrop, label]
 }
@@ -135,17 +135,17 @@ pub(super) fn node_elem(n: &Node, theme: &Theme) -> Elem {
     if n.lines.len() == 1 {
         label = label.num("y", cy).attr("text-anchor", "middle").attr("dominant-baseline", "middle");
     } else {
-        let lh = FONT_SIZE * NODE_LINE_HEIGHT * n.lines.len() as f64;
+        let lh = font_size() * NODE_LINE_HEIGHT * n.lines.len() as f64;
         let pitch = lh / n.lines.len() as f64;
-        let first = cy - (pitch * (n.lines.len() - 1) as f64 / 2.0) + MIDDLE_BASELINE_EMS * FONT_SIZE;
+        let first = cy - (pitch * (n.lines.len() - 1) as f64 / 2.0) + MIDDLE_BASELINE_EMS * font_size();
         label = label.num("y", first).attr("text-anchor", "middle");
     }
-    label = label.attr("font-family", theme.string("typography", "font_family").unwrap_or("")).attr("font-size", ruby_float(FONT_SIZE));
+    label = label.attr("font-family", theme.string("typography", "font_family").unwrap_or("")).attr("font-size", ruby_float(font_size()));
     if n.lines.len() == 1 {
         label = label.content(&n.lines[0]);
     } else {
-        let pitch = FONT_SIZE * NODE_LINE_HEIGHT;
-        let first = cy - (pitch * (n.lines.len() - 1) as f64 / 2.0) + MIDDLE_BASELINE_EMS * FONT_SIZE;
+        let pitch = font_size() * NODE_LINE_HEIGHT;
+        let first = cy - (pitch * (n.lines.len() - 1) as f64 / 2.0) + MIDDLE_BASELINE_EMS * font_size();
         let last = n.lines.len() - 1;
         for (row, line) in n.lines.iter().enumerate() {
             let content = if row < last { format!("{line} ") } else { line.clone() };
@@ -186,7 +186,7 @@ fn cluster_elem(n: &Node, sub: &Sub, header: f64, theme: &Theme) -> Elem {
         .attr("text-anchor", "middle")
         .attr("dominant-baseline", "middle")
         .attr("font-family", theme.string("typography", "font_family").unwrap_or(""))
-        .attr("font-size", ruby_float(FONT_SIZE))
+        .attr("font-size", ruby_float(font_size()))
         .content(&n.lines[0]);
     Elem::new("g").attr("id", format!("cluster-{}", n.id)).child(rect).child(title)
 }

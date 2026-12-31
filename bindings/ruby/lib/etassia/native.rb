@@ -64,9 +64,10 @@ module Etassia
         end
       end
 
-      def render(source)
+      def render(source, options = nil)
         ptr, len = input(source)
-        take(@lib.etassia_render(ptr, len, nil))
+        opts_ptr = options && !options.empty? ? FFI::MemoryPointer.from_string(JSON.generate(options)) : nil
+        take(@lib.etassia_render(ptr, len, opts_ptr))
       end
 
       def render_dim(source)
@@ -128,11 +129,11 @@ module Etassia
 
       # SVG for `source`. Uses the native library, or the fallback when it is
       # missing or reports Unported. Other native errors raise RenderError.
-      def render(source, fallback: self.fallback)
+      def render(source, options: nil, fallback: self.fallback)
         lib = library
         return fallback.call(source) if lib.nil?
 
-        lib.render(source)
+        lib.render(source, options)
       rescue Unported
         fallback.call(source)
       end
