@@ -62,6 +62,15 @@ class NativeLoadedLibTest < Minitest::Test
     assert_includes svg, "#2d2d30"
   end
 
+  def test_version_reports_the_triple
+    info = JSON.parse(Etassia::Native.version)
+
+    assert_equal "0.1", info["document"]
+    assert_equal "elkr", info["layout_engine"]
+    assert_equal "layered", info["algorithm"]
+    assert_equal "etassia", info["renderer"]
+  end
+
   def test_detect_reports_diagram_type
     assert_equal "pie", Etassia::Native.detect(File.read(NativeSpecSupport::PIE_SOURCE))
   end

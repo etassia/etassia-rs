@@ -83,6 +83,19 @@ pub unsafe extern "C" fn etassia_render(
     )
 }
 
+/// Report the version triple (DIM document version, elkr layout engine
+/// version and algorithm, and renderer runtime version) as a JSON object.
+#[no_mangle]
+pub extern "C" fn etassia_version() -> EtassiaBuf {
+    into_buf(Ok(etassia_dim::version_triple_json("rust", etassia::VERSION)))
+}
+
+/// Alias of `etassia_version` for callers naming the triple explicitly.
+#[no_mangle]
+pub extern "C" fn etassia_version_triple() -> EtassiaBuf {
+    etassia_version()
+}
+
 /// Detect the diagram type name of `src`.
 ///
 /// # Safety
@@ -122,7 +135,7 @@ pub unsafe extern "C" fn etassia_render_dim(src_ptr: *const c_char, len: usize) 
 /// Release a buffer returned by this library.
 ///
 /// # Safety
-/// `buf` must come from `etassia_render`/`etassia_detect`/`etassia_render_dim`, freed at most once.
+/// `buf` must come from an `etassia_*` export returning `EtassiaBuf`, freed at most once.
 #[no_mangle]
 pub unsafe extern "C" fn etassia_free(buf: EtassiaBuf) {
     if !buf.ptr.is_null() {
@@ -198,6 +211,26 @@ mod tests {
         assert_eq!(unported.status, 1);
         let unported_body = body(unported);
         assert!(unported_body.contains("Unported"));
+    }
+
+    #[test]
+    fn version_reports_the_documented_triple() {
+        let buf = etassia_version();
+        assert_eq!(buf.status, 0);
+        let body = unsafe {
+            let text = std::str::from_utf8(std::slice::from_raw_parts(buf.ptr, buf.len)).unwrap().to_string();
+            etassia_free(buf);
+            text
+        };
+        let v: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(v["document"], "0.1");
+        assert_eq!(v["layout_engine"], "elkr");
+        assert_eq!(v["layout_engine_version"], etassia_dim::ELKR_VERSION);
+        assert_eq!(v["algorithm"], "layered");
+        assert_eq!(v["renderer"], "etassia");
+        assert_eq!(v["renderer_version"], etassia::VERSION);
+        assert_eq!(v["triple"]["layout_engine"]["name"], "elkr");
+        assert_eq!(v["triple"]["renderer"]["version"], etassia::VERSION);
     }
 
     #[test]

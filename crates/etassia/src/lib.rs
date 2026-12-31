@@ -10,6 +10,9 @@ pub mod render;
 pub mod svg;
 pub mod text;
 
+/// The Rust runtime (renderer) version from the workspace manifest.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 pub use error::Error;
 pub use parse::detect;
 pub use render::{render, render_with_options, RenderOptions};

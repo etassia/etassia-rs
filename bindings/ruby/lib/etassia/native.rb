@@ -62,6 +62,20 @@ module Etassia
           attach_function :etassia_detect, %i[pointer size_t], buf.by_value
           attach_function :etassia_free, [buf.by_value], :void
         end
+        attach_version_functions(buf)
+      end
+
+      # The version triple JSON reported by the library.
+      def version
+        raise Unavailable, "etassia-native does not export etassia_version" unless @has_version
+
+        take(@lib.etassia_version)
+      rescue FFI::NotFoundError
+        raise Unavailable, "etassia-native does not export etassia_version"
+      end
+
+      def version_triple
+        version
       end
 
       def render(source, options = nil)
@@ -81,6 +95,14 @@ module Etassia
       end
 
       private
+
+      def attach_version_functions(buf)
+        @lib.attach_function(:etassia_version, [], buf.by_value)
+        @lib.attach_function(:etassia_version_triple, [], buf.by_value)
+        @has_version = true
+      rescue FFI::NotFoundError
+        @has_version = false
+      end
 
       def input(source)
         bytes = source.to_s.encode(Encoding::UTF_8).b
@@ -136,6 +158,18 @@ module Etassia
         lib.render(source, options)
       rescue Unported
         fallback.call(source)
+      end
+
+      # Version triple JSON. Native only; raises Unavailable without the export.
+      def version
+        lib = library or raise Unavailable,
+                               "#{LIBRARY_ENV} not set and no #{library_filename} in the gem or under target/"
+
+        lib.version
+      end
+
+      def version_triple
+        version
       end
 
       # Diagram type name for `source`. Native only; raises Unavailable without a library.
