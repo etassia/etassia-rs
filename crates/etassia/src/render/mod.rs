@@ -197,6 +197,11 @@ fn map_theme_variable(name: &str) -> Option<&'static str> {
         "tertiaryColor" => Some("surface_variant"),
         "background" => Some("background"),
         "titleColor" | "titleTextColor" => Some("title_text"),
+        "nodeBorder" => Some("node_stroke"),
+        "edgeLabelBackground" => Some("background"),
+        "noteBkgColor" => Some("note_fill"),
+        "clusterBkg" => Some("group_background"),
+        "clusterBorder" => Some("border"),
         _ => None,
     }
 }
