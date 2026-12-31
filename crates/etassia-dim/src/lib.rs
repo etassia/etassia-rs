@@ -80,6 +80,35 @@ pub struct DimNode {
     pub content: Vec<ContentBlock>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub children: Vec<DimNode>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ports: Vec<DimPort>,
+}
+
+/// A fixed connection point on a node's boundary (ELK JSON `ports`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct DimPort {
+    pub id: String,
+    #[serde(default)]
+    pub x: f64,
+    #[serde(default)]
+    pub y: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub width: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub height: Option<f64>,
+    #[serde(default = "default_port_side")]
+    pub side: String,
+    #[serde(default = "default_port_index")]
+    pub index: i64,
+}
+
+fn default_port_side() -> String {
+    "UNDEFINED".into()
+}
+
+fn default_port_index() -> i64 {
+    -1
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -96,7 +125,7 @@ fn default_role() -> String {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DimEdge {
     pub id: String,
     pub sources: Vec<String>,
@@ -107,6 +136,8 @@ pub struct DimEdge {
     pub style: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sections: Vec<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub layout_options: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -123,14 +154,6 @@ pub fn parse(input: &str) -> Result<DimDocument, DimError> {
             "DIM version {} is not supported; this engine speaks {DIM_VERSION}",
             doc.dim
         )));
-    }
-    for n in &doc.graph.children {
-        if !n.children.is_empty() {
-            return Err(DimError::Unsupported(format!(
-                "node {} is hierarchical; this release lays out flat documents",
-                n.id
-            )));
-        }
     }
     Ok(doc)
 }
@@ -164,8 +187,52 @@ fn dim_node_to_elk(node: &DimNode) -> elkr::ElkNode {
         y: None,
         width: Some(w),
         height: Some(h),
-        children: Vec::new(),
+        children: node.children.iter().map(dim_node_to_elk).collect(),
         labels: Vec::new(),
+        ports: node.ports.iter().map(dim_port_to_elk).collect(),
+    }
+}
+
+fn dim_port_to_elk(port: &DimPort) -> elkr::elk::ElkPort {
+    elkr::elk::ElkPort {
+        id: port.id.clone(),
+        x: port.x,
+        y: port.y,
+        width: port.width,
+        height: port.height,
+        side: port.side.clone(),
+        index: port.index,
+    }
+}
+
+/// The box the renderer draws for an edge label, and the box the elkr
+/// label pass places on the route (7.2 units per character, 20 high).
+fn edge_label_size(text: &str) -> (f64, f64) {
+    (text.chars().count() as f64 * 7.2 + 8.0, 20.0)
+}
+
+fn dim_edge_to_elk(e: &DimEdge) -> elkr::ElkEdge {
+    let labels = e
+        .label
+        .iter()
+        .map(|label| {
+            let (w, h) = edge_label_size(&label.text);
+            elkr::elk::ElkLabel {
+                text: label.text.clone(),
+                x: None,
+                y: None,
+                width: Some(w),
+                height: Some(h),
+            }
+        })
+        .collect();
+    elkr::ElkEdge {
+        id: e.id.clone(),
+        sources: e.sources.clone(),
+        targets: e.targets.clone(),
+        sections: Vec::new(),
+        labels,
+        layout_options: elkr::LayoutOptions(e.layout_options.clone()),
     }
 }
 
@@ -173,17 +240,7 @@ fn to_elk_graph(doc: &DimDocument) -> elkr::ElkGraph {
     elkr::ElkGraph {
         id: doc.graph.id.clone(),
         children: doc.graph.children.iter().map(dim_node_to_elk).collect(),
-        edges: doc
-            .graph
-            .edges
-            .iter()
-            .map(|e| elkr::ElkEdge {
-                id: e.id.clone(),
-                sources: e.sources.clone(),
-                targets: e.targets.clone(),
-                sections: Vec::new(),
-            })
-            .collect(),
+        edges: doc.graph.edges.iter().map(dim_edge_to_elk).collect(),
         layout_options: elkr::LayoutOptions(doc.graph.layout_options.clone()),
     }
 }
@@ -227,22 +284,68 @@ fn marker_ref(style: &str) -> &'static str {
         .unwrap_or(&"arr-filled")
 }
 
-fn render_svg(doc: &DimDocument, laid: &elkr::ElkGraph) -> Result<String, DimError> {
-    let find = |id: &str| {
-        laid.find_node(id)
-            .ok_or_else(|| DimError::Layout(format!("node {id} missing after layout")))
-    };
+/// The drawing surface: every laid-out node (children are local to their
+/// compound parent, so offsets accumulate) and every placed edge label,
+/// with a one-unit margin for strokes. Offsets move negative label tops
+/// back into the viewBox.
+struct Bounds {
+    min_x: f64,
+    min_y: f64,
+    max_x: f64,
+    max_y: f64,
+}
 
-    // bounds from laid-out nodes plus a margin for strokes
-    let mut max_x = 0.0f64;
-    let mut max_y = 0.0f64;
-    for n in &laid.children {
-        let (w, h) = (n.width.unwrap_or(40.0), n.height.unwrap_or(40.0));
-        max_x = max_x.max(n.x.unwrap_or(0.0) + w);
-        max_y = max_y.max(n.y.unwrap_or(0.0) + h);
+impl Bounds {
+    fn new() -> Self {
+        Bounds {
+            min_x: 0.0,
+            min_y: 0.0,
+            max_x: 0.0,
+            max_y: 0.0,
+        }
     }
-    let width = max_x + 1.0;
-    let height = max_y + 1.0;
+
+    fn add(&mut self, x0: f64, y0: f64, x1: f64, y1: f64) {
+        self.min_x = self.min_x.min(x0);
+        self.min_y = self.min_y.min(y0);
+        self.max_x = self.max_x.max(x1);
+        self.max_y = self.max_y.max(y1);
+    }
+
+    fn add_nodes(&mut self, nodes: &[elkr::ElkNode], ox: f64, oy: f64) {
+        for n in nodes {
+            let x = ox + n.x.unwrap_or(0.0);
+            let y = oy + n.y.unwrap_or(0.0);
+            let w = n.width.unwrap_or(40.0);
+            let h = n.height.unwrap_or(40.0);
+            self.add(x, y, x + w, y + h);
+            self.add_nodes(&n.children, x, y);
+        }
+    }
+
+    fn add_labels(&mut self, laid: &elkr::ElkGraph) {
+        for e in &laid.edges {
+            for label in &e.labels {
+                let (w, h) = (label.width.unwrap_or(0.0), label.height.unwrap_or(0.0));
+                if let (Some(x), Some(y)) = (label.x, label.y) {
+                    self.add(x - w / 2.0, y, x + w / 2.0, y + h);
+                }
+            }
+        }
+    }
+}
+
+/// (offset_x, offset_y, width, height) of the SVG canvas.
+fn canvas_bounds(laid: &elkr::ElkGraph) -> (f64, f64, f64, f64) {
+    let mut b = Bounds::new();
+    b.add_nodes(&laid.children, 0.0, 0.0);
+    b.add_labels(laid);
+    (b.min_x, b.min_y, b.max_x - b.min_x + 1.0, b.max_y - b.min_y + 1.0)
+}
+
+fn render_svg(doc: &DimDocument, laid: &elkr::ElkGraph) -> Result<String, DimError> {
+    let (min_x, min_y, width, height) = canvas_bounds(laid);
+    let (ox, oy) = (-min_x, -min_y);
 
     let mut s = String::new();
     s.push_str("<svg\n width=\"");
@@ -254,7 +357,14 @@ fn render_svg(doc: &DimDocument, laid: &elkr::ElkGraph) -> Result<String, DimErr
     s.push(' ');
     s.push_str(&f(height));
     s.push_str("\"\n version=\"1.2\"\n baseProfile=\"tiny\"\n xmlns=\"http://www.w3.org/2000/svg\"\n overflow=\"hidden\"\n role=\"img\"\n>\n");
+    push_markers(&mut s, doc);
+    render_edges(&mut s, doc, laid, ox, oy)?;
+    render_nodes(&mut s, &doc.graph.children, &laid.children, ox, oy)?;
+    s.push_str("</svg>");
+    Ok(s)
+}
 
+fn push_markers(s: &mut String, doc: &DimDocument) {
     // marker vocabulary: one marker per edge style that appears
     let used_styles: BTreeMap<&str, &str> = doc
         .graph
@@ -262,79 +372,138 @@ fn render_svg(doc: &DimDocument, laid: &elkr::ElkGraph) -> Result<String, DimErr
         .iter()
         .filter_map(|e| e.style.as_deref().map(|st| (st, marker_ref(st))))
         .collect();
-    if !used_styles.is_empty() {
-        s.push_str("<defs>\n");
-        for (style, id) in &used_styles {
-            match *id {
-                "arr-open-triangle" => {
-                    s.push_str(&format!(
-                        "<marker id=\"{id}\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"10\" markerHeight=\"10\" orient=\"auto\"><path fill=\"none\" stroke=\"#000000\" stroke-width=\"1.5\" d=\"M 1 1 L 9 5 L 1 9\"/></marker>\n"
-                    ));
-                }
-                "arr-open" => {
-                    s.push_str(&format!(
-                        "<marker id=\"{id}\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"10\" markerHeight=\"10\" orient=\"auto\"><path fill=\"none\" stroke=\"#000000\" stroke-width=\"1.5\" d=\"M 1 1 L 9 5 L 1 9\"/></marker>\n"
-                    ));
-                }
-                "diamond" => {
-                    s.push_str(&format!(
-                        "<marker id=\"{id}\" viewBox=\"0 0 12 8\" refX=\"10\" refY=\"4\" markerWidth=\"12\" markerHeight=\"8\" orient=\"auto\"><path fill=\"#000000\" stroke=\"#000000\" d=\"M 0 4 L 4 0 L 8 4 L 4 8 Z\"/></marker>\n"
-                    ));
-                }
-                _ => {
-                    let _ = style;
-                    s.push_str(
-                        "<marker id=\"arr-filled\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"10\" markerHeight=\"10\" orient=\"auto\"><path fill=\"#000000\" stroke=\"#000000\" d=\"M 1 1 L 9 5 L 1 9 Z\"/></marker>\n",
-                    );
-                }
+    if used_styles.is_empty() {
+        return;
+    }
+    s.push_str("<defs>\n");
+    for (style, id) in &used_styles {
+        match *id {
+            "arr-open-triangle" | "arr-open" => {
+                s.push_str(&format!(
+                    "<marker id=\"{id}\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"10\" markerHeight=\"10\" orient=\"auto\"><path fill=\"none\" stroke=\"#000000\" stroke-width=\"1.5\" d=\"M 1 1 L 9 5 L 1 9\"/></marker>\n"
+                ));
+            }
+            "diamond" => {
+                s.push_str(&format!(
+                    "<marker id=\"{id}\" viewBox=\"0 0 12 8\" refX=\"10\" refY=\"4\" markerWidth=\"12\" markerHeight=\"8\" orient=\"auto\"><path fill=\"#000000\" stroke=\"#000000\" d=\"M 0 4 L 4 0 L 8 4 L 4 8 Z\"/></marker>\n"
+                ));
+            }
+            _ => {
+                let _ = style;
+                s.push_str(
+                    "<marker id=\"arr-filled\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"10\" markerHeight=\"10\" orient=\"auto\"><path fill=\"#000000\" stroke=\"#000000\" d=\"M 1 1 L 9 5 L 1 9 Z\"/></marker>\n",
+                );
             }
         }
-        s.push_str("</defs>\n");
     }
+    s.push_str("</defs>\n");
+}
 
-    // edges first, nodes on top
+fn render_edges(
+    s: &mut String,
+    doc: &DimDocument,
+    laid: &elkr::ElkGraph,
+    ox: f64,
+    oy: f64,
+) -> Result<(), DimError> {
     for e in &doc.graph.edges {
-        let section = laid
+        let laid_edge = laid
             .edges
             .iter()
             .find(|l| l.id == e.id)
-            .and_then(|l| l.sections.first())
+            .ok_or_else(|| DimError::Layout(format!("edge {} was not routed", e.id)))?;
+        let section = laid_edge
+            .sections
+            .first()
             .ok_or_else(|| DimError::Layout(format!("edge {} was not routed", e.id)))?;
         let style = e.style.as_deref().unwrap_or("reference");
-        s.push_str(&format!(
-            "<g id=\"{}\">\n  <line fill=\"none\" stroke=\"#000000\" stroke-width=\"2.0\" x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" marker-end=\"url(#{})\"/>\n",
-            e.id,
-            f(section.start_point.x),
-            f(section.start_point.y),
-            f(section.end_point.x),
-            f(section.end_point.y),
-            marker_ref(style),
-        ));
+        s.push_str(&format!("<g id=\"{}\">\n", e.id));
+        push_edge_route(s, section, marker_ref(style), ox, oy);
         if let Some(label) = &e.label {
-            let mx = (section.start_point.x + section.end_point.x) / 2.0;
-            let my = (section.start_point.y + section.end_point.y) / 2.0;
-            let tw = label.text.chars().count() as f64 * 7.2 + 8.0;
-            s.push_str(&format!(
-                "  <rect fill=\"#ffffff\" stroke=\"none\" x=\"{}\" y=\"{}\" width=\"{}\" height=\"20.0\"/>\n",
-                f(mx - tw / 2.0),
-                f(my - 10.0),
-                f(tw),
-            ));
-            s.push_str(&format!(
-                "  <text fill=\"#000000\" x=\"{}\" y=\"{}\" text-anchor=\"middle\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14.0\">{}</text>\n",
-                f(mx),
-                f(my + 5.0),
-                xml_escape(&label.text),
-            ));
+            push_edge_label(s, label, laid_edge, section, ox, oy);
         }
         s.push_str("</g>\n");
     }
+    Ok(())
+}
 
-    for n in &doc.graph.children {
-        let laid_n = find(&n.id)?;
-        let (w, h) = estimated_size(n);
-        let x = laid_n.x.unwrap_or(0.0);
-        let y = laid_n.y.unwrap_or(0.0);
+/// A straight section stays a `<line>`; a routed section with bends is a
+/// `<path>` through its bend points.
+fn push_edge_route(s: &mut String, section: &elkr::EdgeSection, marker: &str, ox: f64, oy: f64) {
+    let start = (ox + section.start_point.x, oy + section.start_point.y);
+    let end = (ox + section.end_point.x, oy + section.end_point.y);
+    if section.bend_points.is_empty() {
+        s.push_str(&format!(
+            "  <line fill=\"none\" stroke=\"#000000\" stroke-width=\"2.0\" x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" marker-end=\"url(#{marker})\"/>\n",
+            f(start.0),
+            f(start.1),
+            f(end.0),
+            f(end.1),
+        ));
+        return;
+    }
+    let mut d = format!("M {} {}", f(start.0), f(start.1));
+    for p in &section.bend_points {
+        d.push_str(&format!(" L {} {}", f(ox + p.x), f(oy + p.y)));
+    }
+    d.push_str(&format!(" L {} {}", f(end.0), f(end.1)));
+    s.push_str(&format!(
+        "  <path fill=\"none\" stroke=\"#000000\" stroke-width=\"2.0\" d=\"{d}\" marker-end=\"url(#{marker})\"/>\n"
+    ));
+}
+
+/// The elkr label pass places the label box: x is its center, y its top.
+fn push_edge_label(
+    s: &mut String,
+    label: &EdgeLabel,
+    laid_edge: &elkr::ElkEdge,
+    section: &elkr::EdgeSection,
+    ox: f64,
+    oy: f64,
+) {
+    let (tw, th) = edge_label_size(&label.text);
+    let placed = laid_edge
+        .labels
+        .first()
+        .and_then(|l| l.x.zip(l.y));
+    let (cx, top) = placed.unwrap_or_else(|| {
+        let my = (section.start_point.y + section.end_point.y) / 2.0;
+        ((section.start_point.x + section.end_point.x) / 2.0, my - th / 2.0)
+    });
+    s.push_str(&format!(
+        "  <rect fill=\"#ffffff\" stroke=\"none\" x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\"/>\n",
+        f(ox + cx - tw / 2.0),
+        f(oy + top),
+        f(tw),
+        f(th),
+    ));
+    s.push_str(&format!(
+        "  <text fill=\"#000000\" x=\"{}\" y=\"{}\" text-anchor=\"middle\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14.0\">{}</text>\n",
+        f(ox + cx),
+        f(oy + top + th - 5.0),
+        xml_escape(&label.text),
+    ));
+}
+
+fn render_nodes(
+    s: &mut String,
+    nodes: &[DimNode],
+    laid: &[elkr::ElkNode],
+    ox: f64,
+    oy: f64,
+) -> Result<(), DimError> {
+    for n in nodes {
+        let laid_n = laid
+            .iter()
+            .find(|l| l.id == n.id)
+            .ok_or_else(|| DimError::Layout(format!("node {} missing after layout", n.id)))?;
+        let (ew, eh) = estimated_size(n);
+        let (w, h) = (
+            laid_n.width.unwrap_or(ew),
+            laid_n.height.unwrap_or(eh),
+        );
+        let x = ox + laid_n.x.unwrap_or(0.0);
+        let y = oy + laid_n.y.unwrap_or(0.0);
         s.push_str(&format!(
             "<g id=\"{}\">\n  <rect fill=\"#ffffff\" stroke=\"#000000\" stroke-width=\"1.0\" x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\"/>\n",
             n.id,
@@ -360,11 +529,12 @@ fn render_svg(doc: &DimDocument, laid: &elkr::ElkGraph) -> Result<String, DimErr
                 xml_escape(&block.text),
             ));
         }
+        if !n.children.is_empty() {
+            render_nodes(s, &n.children, &laid_n.children, x, y)?;
+        }
         s.push_str("</g>\n");
     }
-
-    s.push_str("</svg>");
-    Ok(s)
+    Ok(())
 }
 
 fn xml_escape(t: &str) -> String {

@@ -133,9 +133,9 @@ dependencies = [
 
 [[package]]
 name = "elkr"
-version = "0.1.2"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b38d72c1b7ff97c5c65473d91c274d2c0cb9caf85e65770e2deee221590df61"
+checksum = "be054d5e944a5c214546c2539402a8d5d5b952546b1e3ab7103ef6686bf86773"
 dependencies = [
  "serde",
  "serde_json",
@@ -324,9 +324,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "parsanol"
-version = "1.5.17"
+version = "1.8.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "75bdc4e8f6efa318ceafe7bf155d3ae39a19e87f6a85476e325b88e36866fd30"
+checksum = "63797b18f1870fad0245e34de8c9f59296d5d4f6cf61af2d883220d43342b150"
 dependencies = [
  "ahash",
  "getrandom 0.3.4",
@@ -336,6 +336,7 @@ dependencies = [
  "regex",
  "regex-automata",
  "regex-syntax",
+ "rmp-serde",
  "serde",
  "serde_json",
  "sha2 0.11.0",
@@ -343,9 +344,9 @@ dependencies = [
 
 [[package]]
 name = "parsanol-derive"
-version = "1.5.17"
+version = "1.8.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd4d13357486ea0d37ea2c09c1122c786c822074901a73ce99a745af72ab3465"
+checksum = "25e649c68ecb9314aa01a2e20a7e22ec2496cad919517ccb0d2a0dbf46a4dd4b"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -410,6 +411,25 @@ name = "regex-syntax"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+
+[[package]]
+name = "rmp"
+version = "0.8.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4ba8be72d372b2c9b35542551678538b562e7cf86c3315773cae48dfbfe7790c"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
+name = "rmp-serde"
+version = "1.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72f81bee8c8ef9b577d1681a70ebbc962c232461e397b22c208c43c04b67a155"
+dependencies = [
+ "rmp",
+ "serde",
+]
 
 [[package]]
 name = "rustversion"
