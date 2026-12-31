@@ -636,3 +636,14 @@ pub fn detect_body(body: &str) -> Option<&'static str> {
         .find(|(_, re)| re.is_match(body))
         .map(|(name, _)| *name)
 }
+
+
+/// Whether the raw source claims to be a Graphviz DOT graph (header with `{`).
+pub fn detect_dot(source: &str) -> bool {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    let re = CELL.get_or_init(|| {
+        Regex::new(r#"(?s)\A\s*(?:strict\s+)?(?:di)?graph(?:\s+(?:"(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_]*))?\s*\{"#)
+            .expect("dot detect pattern")
+    });
+    re.is_match(source)
+}
