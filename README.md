@@ -20,3 +20,11 @@ and TypeScript ([etassia/etassia-ts](https://github.com/etassia/etassia-ts)).
 `.github/workflows/ci.yml` generates the goldens with Ruby on each runner OS
 (the corpus follows `Math.*` semantics, so Rust matches Ruby on the same
 machine) and runs `cargo test --workspace` against them.
+
+The byte-identity contract is therefore pinned per operating system: on one
+OS, Rust and Ruby produce the same bytes for the same input and version
+triple. Cross-OS byte identity is not currently claimed, because host `libm`
+rounding of `Math.*` can move coordinates between macOS, Linux and Windows;
+the DIM specification (`docs/dim/SPEC.md` §4) names the platform as part of
+the pinned environment. Replacing the host-dependent arithmetic with a shared
+implementation so one golden set serves every OS is tracked in etassia-rs#72.
