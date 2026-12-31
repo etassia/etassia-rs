@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 
+- Fail golden parity on any unported non-fallback type ([#81](https://github.com/etassia/etassia-rs/pull/81)) by @[object]
+- Emit SVG anchors for Mermaid link and click URLs ([#80](https://github.com/etassia/etassia-rs/pull/80)) by @[object]
+- Mirror accessibility metadata and role="img" in Rust SVG output ([#79](https://github.com/etassia/etassia-rs/pull/79)) by @[object]
+- Sync ER and class lollipop grammar artifact ([#78](https://github.com/etassia/etassia-rs/pull/78)) by @[object]
+- Sync the radar ID grammar fix into the Mermaid artifact ([#77](https://github.com/etassia/etassia-rs/pull/77)) by @[object]
+- Move to parsanol 1.8.37 and re-sync the PARG artifacts ([#74](https://github.com/etassia/etassia-rs/pull/74)) by @[object]
+
+### Other
+
 - Separate the sequence lane's class check from the class lane's by @[object]
 - Recentre right edge, edge activation direction, nested picture splice by @[object]
 - Route Mermaid sequence bodies first; add 95 PlantUML sequence goldens by @[object]
