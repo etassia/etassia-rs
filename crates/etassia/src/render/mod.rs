@@ -114,13 +114,40 @@ pub fn render(source: &str) -> Result<String, Error> {
 pub fn render_with_options(source: &str, options: &RenderOptions) -> Result<String, Error> {
     validate_options(source, options)?;
     let theme = match options.theme.as_deref() {
-        None => None,
+        None => directive_theme(source),
         Some(name) => Some(
             Theme::get(name)
                 .ok_or_else(|| Error::Unported(format!("theme:{name}")))?,
         ),
     };
     with_active_theme(theme, || render_inner(source))
+}
+
+/// Reads a Mermaid init directive's theme setting; an explicit render option
+/// overrides it. Unknown names are ignored and leave the default theme.
+fn directive_theme(source: &str) -> Option<Theme> {
+    if !source.contains("%%{") {
+        return None;
+    }
+    let directive_re = regex::Regex::new(r"(?s)%%\{(.*?)\}%%").ok()?;
+    let theme_re = regex::Regex::new(r#"(?i)["']?theme["']?\s*:\s*["']?([A-Za-z_]+)"#).ok()?;
+    let mut selected = None;
+    for directive in directive_re.captures_iter(source) {
+        if let Some(caps) = theme_re.captures(&directive[1]) {
+            let name = caps[1].to_ascii_lowercase();
+            let mapped = match name.as_str() {
+                "default" | "base" => Some("default"),
+                "dark" => Some("dark"),
+                "light" => Some("light"),
+                "high_contrast" => Some("high_contrast"),
+                _ => None,
+            };
+            if let Some(theme) = mapped.and_then(Theme::get) {
+                selected = Some(theme);
+            }
+        }
+    }
+    selected
 }
 
 fn validate_options(source: &str, options: &RenderOptions) -> Result<(), Error> {
@@ -279,5 +306,17 @@ mod option_tests {
             &RenderOptions { notation: Some("plantuml".into()), ..RenderOptions::default() },
         )
         .is_ok());
+    }
+
+    #[test]
+    fn init_directive_selects_a_builtin_theme() {
+        let plain = "sequenceDiagram\n  Alice->>Bob: Hello\n";
+        let dark = "%%{init:{'theme':'dark'}}%%\nsequenceDiagram\n  Alice->>Bob: Hello\n";
+        let default_svg = render(plain).unwrap();
+        let dark_svg = render(dark).unwrap();
+        assert_ne!(default_svg, dark_svg);
+        assert!(dark_svg.contains("#2d2d30"));
+        let base = "%%{init:{'theme':'base'}}%%\nsequenceDiagram\n  Alice->>Bob: Hello\n";
+        assert_eq!(render(base).unwrap(), default_svg);
     }
 }
