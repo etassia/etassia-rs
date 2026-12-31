@@ -261,6 +261,11 @@ fn validate_options(source: &str, options: &RenderOptions) -> Result<(), Error> 
 fn render_inner(source: &str) -> Result<String, Error> {
     let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
     let source = normalized.as_str();
+    if source.contains("@start")
+        && (source.contains("!python") || source.contains("!{"))
+    {
+        return Err(Error::Unported("plantuml:python-preprocessor".into()));
+    }
     let ty = crate::detect(source).ok_or_else(|| Error::Unported("unknown".into()))?;
     let rendered = match ty.as_str() {
         "component" => component::render(source, component::Family::Component),
