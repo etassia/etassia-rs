@@ -8943,7 +8943,7 @@
     {
       "case": "sequence/sequencediagram_spec-6921f1a6.mmd",
       "source_sha256": "b5836cf479f51f635fd9f575afccb9f8c483e10fb8682df21f7e4a204fe86e14",
-      "svg_sha256": "f6145696f663dc267173747d9ff6a670156b835f5e590313a9aea55c7d553cdf",
+      "svg_sha256": "79c89cd10a43c1cd1683ea1c8b28a12fe5e6d12dd04df68c1fb08761d65940d5",
       "type": "sequence"
     },
     {
@@ -9027,7 +9027,7 @@
     {
       "case": "sequence/sequencediagram_spec-8b63e6aa.mmd",
       "source_sha256": "92ed97c559b1a87a647fbbbcd4539ba4798afedbb76409bf29d917dcec1552ba",
-      "svg_sha256": "f6145696f663dc267173747d9ff6a670156b835f5e590313a9aea55c7d553cdf",
+      "svg_sha256": "79c89cd10a43c1cd1683ea1c8b28a12fe5e6d12dd04df68c1fb08761d65940d5",
       "type": "sequence"
     },
     {
@@ -9117,7 +9117,7 @@
     {
       "case": "sequence/sequencediagram_spec-b5015731.mmd",
       "source_sha256": "9a7b31bf65a70c00de503a704ee2807457eb677af686c6a7d3555a24bfeeb528",
-      "svg_sha256": "f6145696f663dc267173747d9ff6a670156b835f5e590313a9aea55c7d553cdf",
+      "svg_sha256": "79c89cd10a43c1cd1683ea1c8b28a12fe5e6d12dd04df68c1fb08761d65940d5",
       "type": "sequence"
     },
     {
@@ -11313,7 +11313,7 @@
     {
       "case": "unknown/theme_directives-d90ffc73.mmd",
       "source_sha256": "df194a270971fb4e977f12c22cfa5540093eab89c2d86cfdf86ff856de3f3c8d",
-      "svg_sha256": "50d6d58b321a45ea292d1852407a985849adb14c3283248cbf64f42e891ee550",
+      "svg_sha256": "1e83bc763d5426bd7c6c4f07d01a0b70886eb59486afbfa3680766b72b81d1b4",
       "type": "unknown"
     },
     {
