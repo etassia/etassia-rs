@@ -1013,7 +1013,7 @@ fn wrapped_lines(text: &str) -> usize {
 
 pub(super) fn edge_label_dim(text: &str) -> (f64, f64) {
     let n = wrapped_lines(text);
-    if n > 1 { (200.0, FONT_SIZE * n as f64) } else { (label_width(text), FONT_SIZE) }
+    if n > 1 { (200.0, font_size() * n as f64) } else { (label_width(text), font_size()) }
 }
 
 

@@ -12,4 +12,4 @@ pub mod text;
 
 pub use error::Error;
 pub use parse::detect;
-pub use render::render;
+pub use render::{render, render_with_options, RenderOptions};

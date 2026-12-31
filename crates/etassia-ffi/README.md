@@ -8,12 +8,17 @@ exposing three functions over `etassia-core`. Build with `cargo build -p etassia
 ```c
 typedef struct { uint8_t *ptr; size_t len; int status; } EtassiaBuf;
 
-EtassiaBuf etassia_render(const char *src, size_t len, const char *opts_json); // opts_json: reserved, may be NULL
+EtassiaBuf etassia_render(const char *src, size_t len, const char *opts_json); // opts_json: JSON object or NULL
 EtassiaBuf etassia_detect(const char *src, size_t len);
 void      etassia_free(EtassiaBuf buf);  // release each returned buffer exactly once
 ```
 
 - `src` is UTF-8 with `len` bytes. It need not be NUL-terminated.
+- `opts_json` is NULL or a NUL-terminated UTF-8 JSON object carrying render
+  options: `notation` (`"mermaid"`/`"plantuml"`), `theme` (built-in theme
+  name), `layout_engine` (`"grid"`), `today` (ISO date), and `verbose`.
+  Values the Rust renderer cannot reproduce byte-identically return an
+  `Unported` error so the Ruby fallback keeps the call.
 - Each call returns a heap buffer. Read `len` bytes from `ptr`, then call
   `etassia_free` on the same struct. Do not free twice; do not free with `free()`.
 - `ptr` holds `len` bytes plus a trailing NUL, so C strings are safe too.
@@ -31,7 +36,7 @@ Error classes seen by callers:
 |---|---|---|
 | `Unported` | The Rust core does not yet port this diagram or construct (`message` names it, e.g. `"sankey"`). | Fall back to the Ruby renderer. |
 | `DiagramTypeError` | `etassia_detect` found no diagram type. | Report an error. |
-| `InvalidArgument` | `src` is NULL. | Report an error. |
+| `InvalidArgument` | `src` is NULL or `opts_json` is malformed. | Report an error. |
 | `InvalidEncoding` | `src` is not valid UTF-8. | Report an error. |
 | `ParseError` | Source is malformed. `line`/`col` are 1-based. | Report an error. |
 

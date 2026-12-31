@@ -32,12 +32,118 @@ pub mod timing_puml;
 pub mod treemap;
 pub mod user_journey;
 pub mod xychart;
+use crate::svg::{with_active_theme, Theme};
 use crate::Error;
+
+/// Render options accepted by [`render_with_options`]. Only options the Rust
+/// renderers can reproduce byte-identically are accepted; anything else is
+/// reported as `Unported` so the Ruby pipeline keeps the call.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct RenderOptions {
+    pub notation: Option<String>,
+    pub theme: Option<String>,
+    pub layout_engine: Option<String>,
+    pub today: Option<String>,
+    pub verbose: bool,
+}
+
+impl RenderOptions {
+    /// Parse the JSON options object used by the FFI and wasm bindings.
+    pub fn from_json(json: &str) -> Result<Self, Error> {
+        if json.trim().is_empty() {
+            return Ok(Self::default());
+        }
+        let value: serde_json::Value = serde_json::from_str(json).map_err(|e| {
+            Error::Parse {
+                class: "InvalidArgument".into(),
+                message: e.to_string(),
+                line: 0,
+                col: 0,
+            }
+        })?;
+        let object = value.as_object().ok_or_else(|| invalid("options must be a JSON object"))?;
+        let mut options = Self::default();
+        for (key, value) in object {
+            match key.as_str() {
+                "notation" => options.notation = optional_string(value, key)?,
+                "theme" => options.theme = optional_string(value, key)?,
+                "layout_engine" => options.layout_engine = optional_string(value, key)?,
+                "today" => options.today = optional_string(value, key)?,
+                "verbose" => {
+                    options.verbose = match value {
+                        serde_json::Value::Null => false,
+                        serde_json::Value::Bool(flag) => *flag,
+                        _ => return Err(invalid("verbose must be a boolean")),
+                    };
+                }
+                other => return Err(Error::Unported(format!("option:{other}"))),
+            }
+        }
+        Ok(options)
+    }
+}
+
+fn invalid(message: &str) -> Error {
+    Error::Parse {
+        class: "InvalidArgument".into(),
+        message: message.into(),
+        line: 0,
+        col: 0,
+    }
+}
+
+fn optional_string(value: &serde_json::Value, key: &str) -> Result<Option<String>, Error> {
+    match value {
+        serde_json::Value::Null => Ok(None),
+        serde_json::Value::String(text) => Ok(Some(text.clone())),
+        _ => Err(invalid(&format!("{key} must be a string"))),
+    }
+}
+
 /// Render `source` to SVG, or Err(Unported) when the type has no Rust renderer.
 ///
 /// Ruby's `Source.normalize` turns every `\r\n` and lone `\r` into `\n` before any
 /// type sees the source, so the renderers below only ever read LF input.
 pub fn render(source: &str) -> Result<String, Error> {
+    render_with_options(source, &RenderOptions::default())
+}
+
+/// Render with engine options. Unsupported option values return `Unported`
+/// so callers can fall back to the Ruby pipeline.
+pub fn render_with_options(source: &str, options: &RenderOptions) -> Result<String, Error> {
+    validate_options(source, options)?;
+    let theme = match options.theme.as_deref() {
+        None => None,
+        Some(name) => Some(
+            Theme::get(name)
+                .ok_or_else(|| Error::Unported(format!("theme:{name}")))?,
+        ),
+    };
+    with_active_theme(theme, || render_inner(source))
+}
+
+fn validate_options(source: &str, options: &RenderOptions) -> Result<(), Error> {
+    if let Some(engine) = options.layout_engine.as_deref() {
+        if engine != "grid" {
+            return Err(Error::Unported(format!("layout_engine:{engine}")));
+        }
+    }
+    let mermaid = crate::parse::detect_mermaid_body(source).is_some();
+    let plantuml = !mermaid && crate::detect(source).is_some();
+    if let Some(notation) = options.notation.as_deref() {
+        match notation {
+            "mermaid" if mermaid => {}
+            "plantuml" if plantuml => {}
+            other => return Err(Error::Unported(format!("notation:{other}"))),
+        }
+    }
+    if plantuml && options.theme.as_deref().is_some_and(|name| name != "default") {
+        return Err(Error::Unported("theme:plantuml".into()));
+    }
+    Ok(())
+}
+
+fn render_inner(source: &str) -> Result<String, Error> {
     let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
     let source = normalized.as_str();
     let ty = crate::detect(source).ok_or_else(|| Error::Unported("unknown".into()))?;
@@ -106,4 +212,67 @@ pub fn render(source: &str) -> Result<String, Error> {
         other => Err(Error::Unported(other.to_string())),
     }?;
     Ok(crate::accessibility::apply(&rendered, source))
+}
+
+#[cfg(test)]
+mod option_tests {
+    use super::*;
+
+    #[test]
+    fn parses_render_options_json() {
+        let opts = RenderOptions::from_json(
+            r#"{"notation":"plantuml","theme":"dark","layout_engine":"grid","today":"2026-01-02","verbose":true}"#,
+        )
+        .unwrap();
+        assert_eq!(opts.notation.as_deref(), Some("plantuml"));
+        assert_eq!(opts.theme.as_deref(), Some("dark"));
+        assert_eq!(opts.layout_engine.as_deref(), Some("grid"));
+        assert_eq!(opts.today.as_deref(), Some("2026-01-02"));
+        assert!(opts.verbose);
+        assert!(RenderOptions::from_json("").unwrap().theme.is_none());
+        assert!(RenderOptions::from_json("[]").is_err());
+        assert!(RenderOptions::from_json(r#"{"verbose":"yes"}"#).is_err());
+    }
+
+    #[test]
+    fn theme_option_changes_rendered_colours() {
+        let source = "flowchart TD\n  A --> B\n";
+        let default = render(source).unwrap();
+        let dark = render_with_options(
+            source,
+            &RenderOptions { theme: Some("dark".into()), ..RenderOptions::default() },
+        )
+        .unwrap();
+        assert_ne!(default, dark);
+        let node_fill = Theme::get("dark").unwrap().color("node_fill").unwrap();
+        assert!(dark.contains(node_fill), "dark node fill {node_fill} missing");
+    }
+
+    #[test]
+    fn unsupported_option_values_are_unported() {
+        let source = "flowchart TD\n  A --> B\n";
+        for options in [
+            RenderOptions { layout_engine: Some("elk".into()), ..RenderOptions::default() },
+            RenderOptions { theme: Some("missing".into()), ..RenderOptions::default() },
+            RenderOptions { notation: Some("plantuml".into()), ..RenderOptions::default() },
+        ] {
+            assert!(matches!(render_with_options(source, &options), Err(Error::Unported(_))));
+        }
+    }
+
+    #[test]
+    fn notation_option_matches_the_source() {
+        let mermaid = "flowchart TD\n  A --> B\n";
+        assert!(render_with_options(
+            mermaid,
+            &RenderOptions { notation: Some("mermaid".into()), ..RenderOptions::default() },
+        )
+        .is_ok());
+        let plantuml = "@startuml\nAlice -> Bob : hello\n@enduml\n";
+        assert!(render_with_options(
+            plantuml,
+            &RenderOptions { notation: Some("plantuml".into()), ..RenderOptions::default() },
+        )
+        .is_ok());
+    }
 }

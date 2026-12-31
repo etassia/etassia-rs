@@ -54,6 +54,14 @@ class NativeLoadedLibTest < Minitest::Test
     assert_equal File.read(NativeSpecSupport::PIE_SVG), svg
   end
 
+  def test_render_with_a_builtin_theme_option
+    svg = Etassia::Native.library.render(
+      "flowchart TD\n  A --> B\n", { theme: "dark" }
+    )
+
+    assert_includes svg, "#2d2d30"
+  end
+
   def test_detect_reports_diagram_type
     assert_equal "pie", Etassia::Native.detect(File.read(NativeSpecSupport::PIE_SOURCE))
   end

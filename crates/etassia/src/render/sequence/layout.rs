@@ -3,10 +3,34 @@ use super::frames::{BoxShape, FrameShape, Frames, NoteSlots, BOX_BOTTOM_PAD};
 use super::model::{Diagram, Message, Note, Participant};
 use super::num::{fl, i, nsum, N};
 use super::text;
-use crate::svg::{Document, Elem, Theme};
+use crate::svg::{ruby_float, Document, Elem, Theme};
 use std::collections::HashMap;
 
-const FONT: f64 = 16.0;
+/// The sequence text font size from the active theme's
+/// `sequence_font_size`, defaulting to 16.
+fn font_size() -> f64 {
+    Theme::default_theme()
+        .number("typography", "sequence_font_size")
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .unwrap_or(16.0)
+}
+
+fn line_advance() -> i64 {
+    (font_size() * 1.09).round() as i64
+}
+
+fn line_pitch() -> i64 {
+    (font_size() * 1.2).round() as i64
+}
+
+fn font_size_attr() -> String {
+    let size = font_size();
+    if size.fract() == 0.0 {
+        format!("{}", size as i64)
+    } else {
+        ruby_float(size)
+    }
+}
 const ACTOR_WIDTH: i64 = 150;
 const ACTOR_HEIGHT: i64 = 65;
 const DIAGRAM_MARGIN_X: i64 = 50;
@@ -25,8 +49,6 @@ const SELF_LOOP_HEIGHT: i64 = 20;
 const ACTOR_LABEL_OFFSET: i64 = 55;
 const TEXT_PADDING: i64 = 10;
 const WRAP_LIMIT: f64 = (ACTOR_WIDTH - 2 * TEXT_PADDING) as f64;
-const LINE_ADVANCE: i64 = 17; // (16 * 1.09).round
-const LINE_PITCH: i64 = 19; // (16 * 1.2).round
 const ACTIVATION_EDGE: i64 = 2;
 const HEAD_INSET: i64 = 3;
 const ROW_PADDING: i64 = 20;
@@ -46,7 +68,7 @@ struct Pos {
 
 fn participant_width(p: &Participant) -> N {
     let lines = text::split_breaks(&p.label);
-    let padded = (text::widest(&lines, FONT) + LABEL_PADDING) as f64;
+    let padded = (text::widest(&lines, font_size()) + LABEL_PADDING) as f64;
     i(ACTOR_WIDTH).max(fl(padded))
 }
 
@@ -58,11 +80,11 @@ fn neighbour(len: usize, at: usize, step: i64) -> Option<usize> {
 fn claim_width(source: &str, wrap: bool) -> i64 {
     let body = text::body(source);
     let lines = if text::wrapped(source, wrap) {
-        text::wrap_lines(&body, WRAP_LIMIT, FONT)
+        text::wrap_lines(&body, WRAP_LIMIT, font_size())
     } else {
         text::split_breaks(&body)
     };
-    text::widest(&lines, FONT) + 2 * TEXT_PADDING
+    text::widest(&lines, font_size()) + 2 * TEXT_PADDING
 }
 
 /// The participants a `create` statement declares: the row of the
@@ -193,7 +215,7 @@ impl Rows {
     fn edge_lines(wrap: bool, m: &Message, cx: &HashMap<&str, N>) -> Vec<String> {
         let body = text::body(&m.text);
         let raw = if text::wrapped(&m.text, wrap) {
-            text::wrap_lines(&body, Self::limit(m, cx).f(), FONT)
+            text::wrap_lines(&body, Self::limit(m, cx).f(), font_size())
         } else {
             text::split_breaks(&body)
         };
@@ -230,7 +252,7 @@ impl Rows {
         if self.lines(index).iter().all(|l| crate::render::pie::strip(l).is_empty()) {
             return -EMPTY_DROP;
         }
-        (self.lines(index).len() as i64 - 1).max(0) * LINE_ADVANCE
+        (self.lines(index).len() as i64 - 1).max(0) * line_advance()
     }
 
     fn self_drop(&self, index: usize) -> i64 {
@@ -279,7 +301,7 @@ fn note_box(note: &Note, centers: &[N], wrap: bool, actor_width: N) -> NoteBox {
     let body = text::body(&note.text);
     let wrapped = !body.is_empty() && text::wrapped(&note.text, wrap);
     let plain = text::split_breaks(&body);
-    let widest = |lines: &[String]| fl(text::widest(lines, FONT) as f64);
+    let widest = |lines: &[String]| fl(text::widest(lines, font_size()) as f64);
     let unwrapped_width = || (widest(&plain) + NOTE_PADDING).max(i(ACTOR_WIDTH));
     let min_width = i(ACTOR_WIDTH);
     let (width, left) = match note.position {
@@ -288,7 +310,7 @@ fn note_box(note: &Note, centers: &[N], wrap: bool, actor_width: N) -> NoteBox {
             let wide = if !wrapped {
                 unwrapped_width()
             } else {
-                let text_w = widest(&text::wrap_lines(&body, ACTOR_WIDTH as f64, FONT));
+                let text_w = widest(&text::wrap_lines(&body, ACTOR_WIDTH as f64, font_size()));
                 (text_w + if side < 0 { NOTE_PADDING } else { 0 }).max(min_width)
             };
             if side > 0 {
@@ -312,7 +334,7 @@ fn note_box(note: &Note, centers: &[N], wrap: bool, actor_width: N) -> NoteBox {
         }
     };
     let lines = if wrapped && !centers.is_empty() {
-        text::wrap_lines(&body, (width - NOTE_PADDING).f(), FONT)
+        text::wrap_lines(&body, (width - NOTE_PADDING).f(), font_size())
     } else {
         plain
     };
@@ -347,7 +369,7 @@ impl Placement {
                 (b, centers)
             })
             .collect();
-        let height = |lines: usize| lines as i64 * LINE_PITCH + NOTE_PADDING;
+        let height = |lines: usize| lines as i64 * line_pitch() + NOTE_PADDING;
         let slots: Vec<i64> = boxes.iter().map(|(b, _)| height(b.lines.len()) + NOTE_MARGIN).collect();
         let mut notes = vec![];
         for (index, (b, centers)) in boxes.iter().enumerate() {
@@ -368,7 +390,7 @@ impl Placement {
                 .iter()
                 .enumerate()
                 .map(|(row, line)| {
-                    let y = top + (NOTE_PADDING / 2) + fl(LINE_PITCH as f64 * (row as f64 + 0.5));
+                    let y = top + (NOTE_PADDING / 2) + fl(line_pitch() as f64 * (row as f64 + 0.5));
                     (line.clone(), center, y)
                 })
                 .collect();
@@ -721,7 +743,7 @@ fn build_message(m: &Message, index: usize, s: N, t: N, vertical: N, rows: &Rows
         let top = (vertical - 10 - rows.extra(index)).f();
         let drawn = rows.lines(index);
         let runs = if drawn.len() > 1 {
-            drawn.iter().enumerate().map(|(row, l)| (top + (row as i64 * LINE_PITCH) as f64, l.clone())).collect()
+            drawn.iter().enumerate().map(|(row, l)| (top + (row as i64 * line_pitch()) as f64, l.clone())).collect()
         } else {
             vec![]
         };
@@ -761,7 +783,7 @@ fn text_elem(c: &Colors, x: f64, y: f64, content: &str) -> Elem {
         .content(content)
         .attr("text-anchor", "middle")
         .attr("font-family", "Arial, sans-serif")
-        .attr("font-size", "16")
+        .attr("font-size", font_size_attr())
 }
 
 fn circle(c: &Colors, cx: f64, cy: f64, r: f64, fill: &str) -> Elem {
@@ -913,7 +935,7 @@ fn note_group(n: &NoteGeom) -> Elem {
                 .num("x", x.f())
                 .num("y", y.f())
                 .content(line)
-                .attr("font-size", "16")
+                .attr("font-size", font_size_attr())
                 .attr("fill", "#000000")
                 .attr("font-family", "Arial, sans-serif")
                 .attr("text-anchor", "middle")

@@ -99,6 +99,11 @@ pub fn detect(source: &str) -> Option<String> {
         .or_else(|| detect::detect_class(source).then(|| "class".to_string()))
 }
 
+/// Whether the Mermaid body detector claims `source` (preamble stripped).
+pub fn detect_mermaid_body(source: &str) -> Option<&'static str> {
+    detect::detect_body(&source::body(source))
+}
+
 /// Whether the raw source opens with the PlantUML gantt wrapper: the
 /// gantt type names both mermaid's gantt DSL and this wrapper, and the
 /// artifact, entry and renderer pick on it.
