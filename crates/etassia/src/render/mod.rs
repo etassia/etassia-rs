@@ -33,7 +33,7 @@ pub mod timing_puml;
 pub mod treemap;
 pub mod user_journey;
 pub mod xychart;
-use crate::svg::{with_active_theme, Theme};
+use crate::svg::{with_active_font_family, with_active_theme, Theme};
 use crate::Error;
 
 /// Render options accepted by [`render_with_options`]. Only options the Rust
@@ -120,7 +120,9 @@ pub fn render_with_options(source: &str, options: &RenderOptions) -> Result<Stri
                 .ok_or_else(|| Error::Unported(format!("theme:{name}")))?,
         ),
     };
-    with_active_theme(theme, || render_inner(source))
+    with_active_theme(theme, || {
+        with_active_font_family(directive_font_family(source), || render_inner(source))
+    })
 }
 
 /// Reads a Mermaid init directive's theme setting; an explicit render option
@@ -148,6 +150,25 @@ fn directive_theme(source: &str) -> Option<Theme> {
         }
     }
     selected
+}
+
+/// Reads a Mermaid init directive's fontFamily (top-level or under config).
+fn directive_font_family(source: &str) -> Option<&'static str> {
+    if !source.contains("%%{") {
+        return None;
+    }
+    let directive_re = regex::Regex::new(r"(?s)%%\{(.*?)\}%%").ok()?;
+    let family_re = regex::Regex::new(r#"(?i)["']?fontFamily["']?\s*:\s*["']([^"']+)["']"#).ok()?;
+    let mut selected: Option<String> = None;
+    for directive in directive_re.captures_iter(source) {
+        if let Some(caps) = family_re.captures(&directive[1]) {
+            let value = caps[1].trim();
+            if !value.is_empty() {
+                selected = Some(value.to_string());
+            }
+        }
+    }
+    selected.map(|family| &*Box::leak(family.into_boxed_str()))
 }
 
 fn validate_options(source: &str, options: &RenderOptions) -> Result<(), Error> {
@@ -239,7 +260,7 @@ fn render_inner(source: &str) -> Result<String, Error> {
         // The PlantUML class lane: any PlantUML opener no earlier family
         // claimed (Ruby reads the class reader as its fallback).
         "class" => class_puml::render(source),
-        "flowchart" => flowchart::render(source),
+        "flowchart" => flowchart::render(&crate::parse::body(source)),
         other => Err(Error::Unported(other.to_string())),
     }?;
     let rendered = crate::accessibility::apply(&rendered, source);
@@ -318,5 +339,14 @@ mod option_tests {
         assert!(dark_svg.contains("#2d2d30"));
         let base = "%%{init:{'theme':'base'}}%%\nsequenceDiagram\n  Alice->>Bob: Hello\n";
         assert_eq!(render(base).unwrap(), default_svg);
+    }
+
+    #[test]
+    fn init_directive_selects_a_font_family_for_flowchart() {
+        let source = "%%{init: {\"fontFamily\": \"Courier\"}}%%\nflowchart TD\n  A --> B\n";
+        let svg = render(source).unwrap();
+        assert!(svg.contains("font-family=\"Courier\""));
+        let plain = render("flowchart TD\n  A --> B\n").unwrap();
+        assert!(!plain.contains("Courier"));
     }
 }
