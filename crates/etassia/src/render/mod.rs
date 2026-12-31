@@ -140,9 +140,10 @@ fn directive_theme(source: &str) -> Option<Theme> {
         if let Some(caps) = theme_re.captures(&directive[1]) {
             let name = caps[1].to_ascii_lowercase();
             let mapped = match name.as_str() {
-                "default" | "base" => Some("default"),
-                "dark" => Some("dark"),
-                "light" => Some("light"),
+                "default" | "base" | "neo" | "classic" | "neutral"
+                | "redux" | "redux-color" | "auto" => Some("default"),
+                "dark" | "neo-dark" | "classic-dark" | "redux-dark" => Some("dark"),
+                "light" | "forest" | "redux-neutral" => Some("light"),
                 "high_contrast" => Some("high_contrast"),
                 _ => None,
             };
