@@ -21,6 +21,7 @@ pub struct Theme(&'static ThemeData);
 
 thread_local! {
     static ACTIVE_THEME: Cell<Option<Theme>> = const { Cell::new(None) };
+    static ACTIVE_FONT_FAMILY: Cell<Option<&'static str>> = const { Cell::new(None) };
 }
 
 /// Runs `f` with the current thread's selected built-in theme; restores the
@@ -29,6 +30,14 @@ pub fn with_active_theme<R>(theme: Option<Theme>, f: impl FnOnce() -> R) -> R {
     let previous = ACTIVE_THEME.with(|cell| cell.replace(theme));
     let result = f();
     ACTIVE_THEME.with(|cell| cell.set(previous));
+    result
+}
+
+/// Runs `f` with a per-render font-family override for the active theme.
+pub fn with_active_font_family<R>(family: Option<&'static str>, f: impl FnOnce() -> R) -> R {
+    let previous = ACTIVE_FONT_FAMILY.with(|cell| cell.replace(family));
+    let result = f();
+    ACTIVE_FONT_FAMILY.with(|cell| cell.set(previous));
     result
 }
 
@@ -65,6 +74,11 @@ impl Theme {
 
     /// A string value from any section (`typography.font_family`, `shapes.dash_pattern_dashed`, ...).
     pub fn string(&self, section: &str, key: &str) -> Option<&'static str> {
+        if section == "typography" && key == "font_family" {
+            if let Some(family) = ACTIVE_FONT_FAMILY.with(|cell| cell.get()) {
+                return Some(family);
+            }
+        }
         let full = format!("{section}.{key}");
         self.0.strings.iter().find(|(k, _)| *k == full).map(|(_, v)| *v)
     }
