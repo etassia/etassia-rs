@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 
+- Port real font advances, kerning and bold/italic faces to Rust by @[object]
+
+### Other
+
 - Add DOT fidelity goldens, cluster/HTML/edge-label support and flowchart label parity by @[object]
 - Skip PARG parse assertion for DOT notation goldens by @[object]
 - Render ER entity css_styles from style statements by @[object]
