@@ -1,0 +1,33 @@
+<svg
+ width="130.176"
+ height="302.0"
+ viewBox="0 0 130.176 302.0"
+ version="1.2"
+ baseProfile="tiny"
+ xmlns="http://www.w3.org/2000/svg"
+ overflow="hidden"
+ role="img"
+>
+<g id="edge-Alpha_to_Beta">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 65.1 240.0 L 65.1 166.0"/>
+  <polygon fill="#000000" stroke="#000000" points="65.1,166.0 61.1,174.0 69.1,174.0"/>
+  <rect fill="#ffffff" stroke="none" x="33.403999999999996" y="182.4" width="63.392" height="20.0"/>
+  <text fill="#000000" x="65.1" y="198.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">depends</text>
+</g>
+<g id="edge-Beta_to_Gamma">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 65.1 112.0 L 65.1 62.0"/>
+  <polygon fill="#000000" stroke="#000000" points="65.1,62.0 61.1,70.0 69.1,70.0"/>
+</g>
+<g id="node-Alpha">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="14.984000000000002" y="240.0" width="100.208" height="54.0"/>
+  <text fill="#000000" x="65.088" y="272.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Alpha</text>
+</g>
+<g id="node-Beta">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="18.832" y="112.0" width="92.512" height="54.0"/>
+  <text fill="#000000" x="65.088" y="144.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Beta</text>
+</g>
+<g id="node-Gamma">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.0" y="8.0" width="114.176" height="54.0"/>
+  <text fill="#000000" x="65.088" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Gamma</text>
+</g>
+</svg>

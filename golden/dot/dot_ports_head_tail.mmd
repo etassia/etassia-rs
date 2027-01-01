@@ -1,0 +1,7 @@
+digraph G {
+  A [label="Source"];
+  B [label="Target"];
+  A:out -> B:in [label="links", taillabel="1", headlabel="*"];
+  A -> B [taillabel="tail only"];
+  B -> A [headlabel="head only"];
+}

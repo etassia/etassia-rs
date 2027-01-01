@@ -4,8 +4,10 @@
 use crate::Error;
 use std::collections::{HashMap, HashSet};
 
-const HEADER: &str = r#"(?s)\A\s*(?:strict\s+)?(di)?graph(?:\s+(?:"(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_]*))?\s*\{"#;
-const RANKDIR: &str = r#"(?i)\Arankdir\s*=\s*"?\s*(LR|RL|TB|BT)\s*"?\z"#;
+const HEADER: &str =
+    r#"(?s)\A\s*(?:strict\s+)?(di)?graph(?:\s+(?:"(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_]*))?\s*\{"#;
+const ASSIGNMENT: &str = r#"(?s)\A([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)\z"#;
+const SUBGRAPH_HEADER: &str = r#"(?i)\Asubgraph(?:\s+("(?:[^"\\]|\\.)*"|[A-Za-z0-9_]+))?\s*\z"#;
 const WORD_ID: &str = r#"\A[A-Za-z0-9_.]+\z"#;
 
 fn fail(message: impl Into<String>) -> Error {
@@ -19,7 +21,9 @@ fn fail(message: impl Into<String>) -> Error {
 
 /// Whether the raw source claims to be a DOT graph.
 pub fn claims(source: &str) -> bool {
-    regex::Regex::new(HEADER).map(|re| re.is_match(source)).unwrap_or(false)
+    regex::Regex::new(HEADER)
+        .map(|re| re.is_match(source))
+        .unwrap_or(false)
 }
 
 /// Render a DOT source through the flowchart renderer.
@@ -48,14 +52,17 @@ pub fn translate(source: &str) -> Result<String, Error> {
         return Err(fail("trailing text after graph body"));
     }
     let body = &cleaned[open + 1..close];
-    let rank_re = regex::Regex::new(r"(?s)\{\s*rank\s*=\s*same\s*;?([^{}]*)\}").map_err(|e| fail(e.to_string()))?;
-    let sub_re = regex::Regex::new(r#"(?s)\bsubgraph\s+(?:"[^"]*"|[A-Za-z0-9_]+)?\s*\{([^{}]*)\}"#).map_err(|e| fail(e.to_string()))?;
-    let body = sub_re.replace_all(&rank_re.replace_all(body, "$1"), "$1").into_owned();
     let mut translator = Translator::new();
-    for stmt in split_statements(&body)? {
-        translator.parse_statement(&stmt, directed)?;
-    }
-    Ok(translator.render())
+    let root = {
+        let mut parser = BodyParser {
+            t: &mut translator,
+            chars: body.chars().collect(),
+            pos: 0,
+            directed,
+        };
+        parser.parse_container(false)?
+    };
+    Ok(translator.render(&root))
 }
 
 fn is_space(c: char) -> bool {
@@ -97,19 +104,11 @@ fn strip_comments(text: &str) -> Result<String, Error> {
                 i += 1;
             }
         } else if ch == '/' && nxt == Some('*') {
-            let mut j = i + 2;
-            let mut closed = false;
-            while j + 1 < chars.len() {
-                if chars[j] == '*' && chars[j + 1] == '/' {
-                    i = j + 2;
-                    closed = true;
-                    break;
-                }
-                j += 1;
-            }
-            if !closed {
+            let rest: String = chars[i + 2..].iter().collect();
+            let Some(rel) = rest.find("*/") else {
                 return Err(fail("unterminated comment"));
-            }
+            };
+            i += 2 + rest[..rel].chars().count() + 2;
         } else {
             out.push(ch);
             i += 1;
@@ -121,53 +120,22 @@ fn strip_comments(text: &str) -> Result<String, Error> {
     Ok(out)
 }
 
-fn split_statements(body: &str) -> Result<Vec<String>, Error> {
-    let mut out = Vec::new();
-    let mut buf = String::new();
-    let mut quote = false;
-    let mut escape = false;
-    let mut bracket = 0i32;
-    for ch in body.chars() {
-        if quote {
-            buf.push(ch);
-            if escape {
-                escape = false;
-            } else if ch == '\\' {
-                escape = true;
-            } else if ch == '"' {
-                quote = false;
-            }
-        } else if ch == '"' {
-            quote = true;
-            buf.push(ch);
-        } else if ch == '[' {
-            bracket += 1;
-            buf.push(ch);
-        } else if ch == ']' {
-            bracket -= 1;
-            if bracket < 0 {
-                return Err(fail("unmatched ]"));
-            }
-            buf.push(ch);
-        } else if ch == '{' {
-            return Err(fail("nested subgraphs are not supported"));
-        } else if ch == '}' {
-            return Err(fail("unexpected }"));
-        } else if (ch == ';' || ch == '\n') && bracket == 0 {
-            out.push(std::mem::take(&mut buf));
-        } else {
-            buf.push(ch);
-        }
-    }
-    if bracket != 0 {
-        return Err(fail("unterminated attribute list"));
-    }
-    out.push(buf);
-    Ok(out
-        .into_iter()
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .collect())
+#[derive(Default)]
+struct Container {
+    items: Vec<Item>,
+    label: Option<String>,
+}
+
+enum Item {
+    Node(String),
+    Edge(Edge),
+    Subgraph(Subgraph),
+}
+
+struct Subgraph {
+    raw: Option<String>,
+    label: Option<String>,
+    children: Vec<Item>,
 }
 
 #[derive(Clone)]
@@ -185,10 +153,11 @@ struct Edge {
 
 struct Translator {
     nodes: Vec<(String, Node)>,
-    edges: Vec<Edge>,
     ids: HashMap<String, String>,
+    sub_ids: HashMap<String, String>,
     used: HashSet<String>,
     next_id: usize,
+    next_sub_id: usize,
     direction: String,
     default_shape: Option<String>,
 }
@@ -197,110 +166,23 @@ impl Translator {
     fn new() -> Self {
         Self {
             nodes: Vec::new(),
-            edges: Vec::new(),
             ids: HashMap::new(),
+            sub_ids: HashMap::new(),
             used: HashSet::new(),
             next_id: 0,
+            next_sub_id: 0,
             direction: "TD".into(),
             default_shape: None,
         }
     }
 
-    fn parse_statement(
-        &mut self,
-        stmt: &str,
-        _directed: bool,
-    ) -> Result<(), Error> {
-        let (main, attrs) = split_attrs(stmt)?;
-        if main.is_empty() {
-            return Err(fail("empty statement"));
+    fn set_direction(&mut self, value: &str) {
+        let direction = value.to_ascii_uppercase();
+        match direction.as_str() {
+            "LR" | "RL" | "BT" => self.direction = direction,
+            "TB" => self.direction = "TD".into(),
+            _ => {}
         }
-        let lower = main.to_ascii_lowercase();
-        if matches!(lower.as_str(), "node" | "edge" | "graph") {
-            self.parse_default(&lower, &attrs);
-            return Ok(());
-        }
-        let assign_re = regex::Regex::new(r"\A[A-Za-z_][A-Za-z0-9_]*\s*=").map_err(|e| fail(e.to_string()))?;
-        if assign_re.is_match(&main) && !main.to_ascii_lowercase().starts_with("rankdir") {
-            return Ok(());
-        }
-        let rank_re = regex::Regex::new(RANKDIR).map_err(|e| fail(e.to_string()))?;
-        if let Some(caps) = rank_re.captures(&main) {
-            let value = caps[1].to_ascii_uppercase();
-            self.direction = if value == "TB" { "TD".into() } else { value };
-            return Ok(());
-        }
-        let (parts, arrows) = split_chain(&main)?;
-        if arrows.is_empty() {
-            if parts.len() != 1 {
-                return Err(fail(format!("unexpected statement: {main}")));
-            }
-            let id = parse_node_id(&parts[0])?;
-            self.add_node(&id, &attrs)?;
-            return Ok(());
-        }
-        for (index, part) in parts.iter().enumerate() {
-            if part.is_empty() {
-                return Err(fail("invalid edge endpoint"));
-            }
-            let id = parse_node_id(part)?;
-            self.add_node(&id, &HashMap::new())?;
-            if index < arrows.len() {
-                let from = parse_node_id(&parts[index])?;
-                let to = parse_node_id(&parts[index + 1])?;
-                self.edges.push(Edge {
-                    from,
-                    to,
-                    directed: arrows[index] == "->",
-                    label: attrs.get("label").and_then(|v| v.clone()),
-                });
-            }
-        }
-        Ok(())
-    }
-
-    fn parse_default(&mut self, main: &str, attrs: &HashMap<String, Option<String>>) {
-        if main == "node" {
-            if let Some(Some(shape)) = attrs.get("shape") {
-                self.default_shape = Some(shape.clone());
-            }
-        } else if main == "graph" {
-            if let Some(Some(rank)) = attrs.get("rankdir") {
-                let value = rank.to_ascii_uppercase();
-                if matches!(value.as_str(), "LR" | "RL" | "TB" | "BT") {
-                    self.direction = if value == "TB" { "TD".into() } else { value };
-                }
-            }
-        }
-    }
-
-    fn add_node(
-        &mut self,
-        raw: &str,
-        attrs: &HashMap<String, Option<String>>,
-    ) -> Result<(), Error> {
-        if !self.nodes.iter().any(|(name, _)| name == raw) {
-            self.nodes.push((
-                raw.to_string(),
-                Node {
-                    label: raw.to_string(),
-                    shape: self.default_shape.clone(),
-                },
-            ));
-        }
-        let node = &mut self
-            .nodes
-            .iter_mut()
-            .find(|(name, _)| name == raw)
-            .expect("node just inserted")
-            .1;
-        if let Some(Some(label)) = attrs.get("label") {
-            node.label = label.clone();
-        }
-        if let Some(Some(shape)) = attrs.get("shape") {
-            node.shape = Some(shape.clone());
-        }
-        Ok(())
     }
 
     fn mermaid_id(&mut self, raw: &str) -> String {
@@ -333,6 +215,36 @@ impl Translator {
         candidate
     }
 
+    fn subgraph_mermaid_id(&mut self, raw: Option<&str>) -> String {
+        let key = raw.unwrap_or("subgraph").to_string();
+        if let Some(id) = self.sub_ids.get(&key) {
+            return id.clone();
+        }
+        let bare = raw
+            .and_then(|r| r.chars().next())
+            .map(|c| c.is_ascii_alphabetic() || c == '_')
+            .unwrap_or(false)
+            && raw.map(|r| r.chars().all(is_word)).unwrap_or(false);
+        let mut candidate = if bare && !self.used.contains(raw.unwrap()) {
+            raw.unwrap().to_string()
+        } else {
+            String::new()
+        };
+        if candidate.is_empty() {
+            loop {
+                self.next_sub_id += 1;
+                let name = format!("subgraph{}", self.next_sub_id);
+                if !self.used.contains(&name) {
+                    candidate = name;
+                    break;
+                }
+            }
+        }
+        self.sub_ids.insert(key, candidate.clone());
+        self.used.insert(candidate.clone());
+        candidate
+    }
+
     fn node_syntax(&mut self, raw: &str) -> String {
         let node = self
             .nodes
@@ -341,8 +253,14 @@ impl Translator {
             .map(|(_, n)| n.clone())
             .expect("node exists");
         let id = self.mermaid_id(raw);
-        let label = node.label.replace('"', "&quot;");
-        match node.shape.as_deref().unwrap_or("").to_ascii_lowercase().as_str() {
+        let label = escape_label(&node.label);
+        match node
+            .shape
+            .as_deref()
+            .unwrap_or("")
+            .to_ascii_lowercase()
+            .as_str()
+        {
             "diamond" => format!("{id}{{\"{label}\"}}"),
             "circle" | "ellipse" | "oval" => format!("{id}((\"{label}\"))"),
             "rounded" | "stadium" | "roundrectangle" => format!("{id}(\"{label}\")"),
@@ -350,30 +268,332 @@ impl Translator {
         }
     }
 
-    fn edge_syntax(&self, edge: &Edge) -> String {
+    fn edge_syntax(&self, edge: &Edge, indent: &str) -> String {
         let from = self.ids.get(&edge.from).cloned().unwrap_or_default();
         let to = self.ids.get(&edge.to).cloned().unwrap_or_default();
         let op = if edge.directed { "-->" } else { "---" };
         match edge.label.as_deref() {
             Some(label) if !label.is_empty() => {
-                format!("  {from} {op}|{}| {to}", label.replace('"', "&quot;"))
+                format!("{indent}{from} {op}|{}| {to}", escape_label(label))
             }
-            _ => format!("  {from} {op} {to}"),
+            _ => format!("{indent}{from} {op} {to}"),
         }
     }
 
-    fn render(self) -> String {
+    fn render(&mut self, root: &Container) -> String {
         let mut lines = vec![format!("flowchart {}", self.direction)];
-        let order: Vec<String> = self.nodes.iter().map(|(name, _)| name.clone()).collect();
-        let mut t = self;
-        for raw in &order {
-            let syntax = t.node_syntax(raw);
-            lines.push(format!("  {syntax}"));
-        }
-        for edge in &t.edges {
-            lines.push(t.edge_syntax(edge));
-        }
+        self.render_items(&root.items, &mut lines, 0);
         lines.join("\n")
+    }
+
+    fn render_items(&mut self, items: &[Item], lines: &mut Vec<String>, depth: usize) {
+        let indent = "  ".repeat(depth + 1);
+        let nodes: Vec<String> = items
+            .iter()
+            .filter_map(|item| match item {
+                Item::Node(raw) => Some(raw.clone()),
+                _ => None,
+            })
+            .collect();
+        let subgraphs: Vec<&Subgraph> = items
+            .iter()
+            .filter_map(|item| match item {
+                Item::Subgraph(sub) => Some(sub),
+                _ => None,
+            })
+            .collect();
+        let edges: Vec<&Edge> = items
+            .iter()
+            .filter_map(|item| match item {
+                Item::Edge(edge) => Some(edge),
+                _ => None,
+            })
+            .collect();
+        for raw in &nodes {
+            let syntax = self.node_syntax(raw);
+            lines.push(format!("{indent}{syntax}"));
+        }
+        for subgraph in subgraphs {
+            let id = self.subgraph_mermaid_id(subgraph.raw.as_deref());
+            let title = match subgraph.label.as_deref() {
+                Some(label) if !label.is_empty() => label.to_string(),
+                _ => id.clone(),
+            };
+            lines.push(format!("{indent}subgraph {id}[{}]", escape_label(&title)));
+            self.render_items(&subgraph.children, lines, depth + 1);
+            lines.push(format!("{indent}end"));
+        }
+        for edge in edges {
+            lines.push(self.edge_syntax(edge, &indent));
+        }
+    }
+}
+
+fn escape_label(text: &str) -> String {
+    text.replace('"', "&quot;")
+}
+
+struct BodyParser<'a> {
+    t: &'a mut Translator,
+    chars: Vec<char>,
+    pos: usize,
+    directed: bool,
+}
+
+impl<'a> BodyParser<'a> {
+    fn parse_container(&mut self, nested: bool) -> Result<Container, Error> {
+        let mut container = Container::default();
+        let mut buf = String::new();
+        let mut quote = false;
+        let mut escape = false;
+        let mut bracket = 0i32;
+        while let Some(&ch) = self.chars.get(self.pos) {
+            self.pos += 1;
+            if quote {
+                buf.push(ch);
+                if escape {
+                    escape = false;
+                } else if ch == '\\' {
+                    escape = true;
+                } else if ch == '"' {
+                    quote = false;
+                }
+                continue;
+            }
+            match ch {
+                '"' => {
+                    quote = true;
+                    buf.push(ch);
+                }
+                '[' => {
+                    bracket += 1;
+                    buf.push(ch);
+                }
+                ']' => {
+                    bracket -= 1;
+                    if bracket < 0 {
+                        return Err(fail("unmatched ]"));
+                    }
+                    buf.push(ch);
+                }
+                '{' => {
+                    if bracket != 0 {
+                        return Err(fail("unexpected {"));
+                    }
+                    let header = buf.trim().to_string();
+                    buf.clear();
+                    let child = self.parse_container(true)?;
+                    self.attach_block(&mut container, &header, child)?;
+                }
+                '}' => {
+                    if bracket != 0 {
+                        return Err(fail("unexpected }"));
+                    }
+                    if !nested {
+                        return Err(fail("unexpected }"));
+                    }
+                    self.flush_statement(&mut buf, &mut container)?;
+                    return Ok(container);
+                }
+                ';' | '\n' if bracket == 0 => {
+                    self.flush_statement(&mut buf, &mut container)?;
+                    buf.clear();
+                }
+                _ => buf.push(ch),
+            }
+        }
+        if quote {
+            return Err(fail("unterminated string"));
+        }
+        if bracket != 0 {
+            return Err(fail("unterminated attribute list"));
+        }
+        if nested {
+            return Err(fail("missing closing brace"));
+        }
+        self.flush_statement(&mut buf, &mut container)?;
+        Ok(container)
+    }
+
+    fn attach_block(
+        &mut self,
+        container: &mut Container,
+        header: &str,
+        child: Container,
+    ) -> Result<(), Error> {
+        let header = header.trim();
+        if header.is_empty() {
+            container.items.extend(child.items);
+            return Ok(());
+        }
+        let re = regex::Regex::new(SUBGRAPH_HEADER).map_err(|e| fail(e.to_string()))?;
+        let caps = re
+            .captures(header)
+            .ok_or_else(|| fail(format!("unexpected block header: {header}")))?;
+        let raw = caps.get(1).map(|m| unquote_value(m.as_str()));
+        let cluster = raw
+            .as_deref()
+            .map(|r| r.to_ascii_lowercase().starts_with("cluster"))
+            .unwrap_or(false)
+            || child.label.is_some();
+        if cluster {
+            let label = child.label.clone().or_else(|| raw.clone());
+            container.items.push(Item::Subgraph(Subgraph {
+                raw,
+                label,
+                children: child.items,
+            }));
+        } else {
+            container.items.extend(child.items);
+        }
+        Ok(())
+    }
+
+    fn flush_statement(
+        &mut self,
+        buf: &mut String,
+        container: &mut Container,
+    ) -> Result<(), Error> {
+        let stmt = buf.trim().to_string();
+        if stmt.is_empty() {
+            return Ok(());
+        }
+        self.parse_statement(&stmt, container)
+    }
+
+    fn parse_statement(&mut self, stmt: &str, container: &mut Container) -> Result<(), Error> {
+        let (main, attrs) = split_attrs(stmt)?;
+        if main.is_empty() {
+            return Err(fail("empty statement"));
+        }
+        let lower = main.to_ascii_lowercase();
+        if matches!(lower.as_str(), "node" | "edge" | "graph") {
+            self.parse_default(&lower, &attrs, container);
+            return Ok(());
+        }
+        let assign_re = regex::Regex::new(ASSIGNMENT).map_err(|e| fail(e.to_string()))?;
+        if let Some(caps) = assign_re.captures(&main) {
+            let key = caps[1].to_ascii_lowercase();
+            let value = unquote_value(&caps[2]);
+            match key.as_str() {
+                "rankdir" => self.t.set_direction(&value),
+                "label" => container.label = Some(value),
+                _ => {}
+            }
+            return Ok(());
+        }
+        let (parts, arrows) = split_chain(&main)?;
+        if arrows.is_empty() && parts.len() != 1 {
+            return Err(fail(format!("unexpected statement: {main}")));
+        }
+        if arrows.is_empty() {
+            let id = parse_node_id(&parts[0])?;
+            self.add_node(&id, &attrs, container);
+            return Ok(());
+        }
+        let label = combined_edge_label(&attrs);
+        for (index, part) in parts.iter().enumerate() {
+            if part.is_empty() {
+                return Err(fail("invalid edge endpoint"));
+            }
+            let id = parse_node_id(part)?;
+            self.add_node(&id, &HashMap::new(), container);
+            if index < arrows.len() {
+                let from = parse_node_id(&parts[index])?;
+                let to = parse_node_id(&parts[index + 1])?;
+                container.items.push(Item::Edge(Edge {
+                    from,
+                    to,
+                    directed: arrows[index] == "->",
+                    label: label.clone(),
+                }));
+            }
+        }
+        let _ = self.directed;
+        Ok(())
+    }
+
+    fn parse_default(
+        &mut self,
+        main: &str,
+        attrs: &HashMap<String, Option<String>>,
+        container: &mut Container,
+    ) {
+        if main == "node" {
+            if let Some(Some(shape)) = attrs.get("shape") {
+                self.t.default_shape = Some(shape.clone());
+            }
+        } else if main == "graph" {
+            if let Some(Some(rank)) = attrs.get("rankdir") {
+                self.t.set_direction(rank);
+            }
+            if let Some(Some(label)) = attrs.get("label") {
+                container.label = Some(label.clone());
+            }
+        }
+    }
+
+    fn add_node(
+        &mut self,
+        raw: &str,
+        attrs: &HashMap<String, Option<String>>,
+        container: &mut Container,
+    ) {
+        if !self.t.nodes.iter().any(|(name, _)| name == raw) {
+            self.t.nodes.push((
+                raw.to_string(),
+                Node {
+                    label: raw.to_string(),
+                    shape: self.t.default_shape.clone(),
+                },
+            ));
+            container.items.push(Item::Node(raw.to_string()));
+        }
+        if let Some(Some(label)) = attrs.get("label") {
+            if let Some((_, node)) = self.t.nodes.iter_mut().find(|(name, _)| name == raw) {
+                node.label = label.clone();
+            }
+        }
+        if let Some(Some(shape)) = attrs.get("shape") {
+            if let Some((_, node)) = self.t.nodes.iter_mut().find(|(name, _)| name == raw) {
+                node.shape = Some(shape.clone());
+            }
+        }
+    }
+}
+
+fn combined_edge_label(attrs: &HashMap<String, Option<String>>) -> Option<String> {
+    let parts: Vec<String> = ["taillabel", "label", "headlabel"]
+        .iter()
+        .filter_map(|key| attrs.get(*key).and_then(|v| v.clone()))
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+        .collect();
+    if parts.is_empty() {
+        None
+    } else {
+        Some(parts.join("<br/>"))
+    }
+}
+
+fn unquote_value(text: &str) -> String {
+    let s = text.trim();
+    if s.len() >= 2 && s.starts_with('"') && s.ends_with('"') {
+        let inner = &s[1..s.len() - 1];
+        let mut out = String::new();
+        let mut chars = inner.chars();
+        while let Some(ch) = chars.next() {
+            if ch == '\\' {
+                if let Some(next) = chars.next() {
+                    out.push(next);
+                }
+            } else {
+                out.push(ch);
+            }
+        }
+        out
+    } else {
+        s.to_string()
     }
 }
 
@@ -433,7 +653,10 @@ fn parse_attrs(text: &str) -> Result<HashMap<String, Option<String>>, Error> {
         while i < chars.len() && is_word(chars[i]) {
             i += 1;
         }
-        let key: String = chars[start..i].iter().collect::<String>().to_ascii_lowercase();
+        let key: String = chars[start..i]
+            .iter()
+            .collect::<String>()
+            .to_ascii_lowercase();
         if key.is_empty() {
             return Err(fail("invalid attribute"));
         }
@@ -481,7 +704,7 @@ fn parse_attrs(text: &str) -> Result<HashMap<String, Option<String>>, Error> {
                     return Err(fail("unterminated HTML label"));
                 }
                 let raw: String = chars[start..i].iter().collect();
-                value = Some(strip_html(&raw));
+                value = Some(html_to_mermaid(&raw));
             } else {
                 let start = i;
                 while i < chars.len() && !(is_space(chars[i]) || chars[i] == ',') {
@@ -501,17 +724,257 @@ fn parse_attrs(text: &str) -> Result<HashMap<String, Option<String>>, Error> {
     Ok(attrs)
 }
 
-fn strip_html(raw: &str) -> String {
-    let inner = if raw.len() >= 2 { &raw[1..raw.len() - 1] } else { "" };
-    let tag_re = regex::Regex::new(r"<[^>]*>").expect("html tag pattern");
-    tag_re
-        .replace_all(inner, "")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&amp;", "&")
-        .replace("&quot;", "\"")
-        .trim()
-        .to_string()
+enum HtmlToken {
+    Tag { name: String, closing: bool },
+    Text(String),
+}
+
+fn tokenize_html(text: &str) -> Vec<HtmlToken> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < text.len() {
+        if text.as_bytes()[i] == b'<' {
+            if let Some(rel) = text[i + 1..].find('>') {
+                let end = i + 1 + rel;
+                let body = text[i + 1..end].trim();
+                let closing = body.starts_with('/');
+                let body = if closing { &body[1..] } else { body };
+                let name = body
+                    .split(|c: char| c.is_whitespace() || c == '/' || c == '>')
+                    .next()
+                    .unwrap_or("")
+                    .to_ascii_lowercase();
+                out.push(HtmlToken::Tag { name, closing });
+                i = end + 1;
+            } else {
+                out.push(HtmlToken::Text(text[i..].to_string()));
+                break;
+            }
+        } else {
+            let next = text[i..].find('<').map(|rel| i + rel).unwrap_or(text.len());
+            out.push(HtmlToken::Text(text[i..next].to_string()));
+            i = next;
+        }
+    }
+    out
+}
+
+fn html_to_mermaid(raw: &str) -> String {
+    let inner = if raw.len() >= 2 && raw.starts_with('<') && raw.ends_with('>') {
+        &raw[1..raw.len() - 1]
+    } else {
+        raw
+    };
+    let tokens = tokenize_html(inner);
+    let has_table = tokens
+        .iter()
+        .any(|token| matches!(token, HtmlToken::Tag { name, closing: false } if name == "table"));
+    let lines = if has_table {
+        table_html_lines(&tokens)
+    } else {
+        inline_html_lines(&tokens)
+    };
+    lines
+        .iter()
+        .map(|line| collapse_html_line(line))
+        .filter(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join("<br/>")
+}
+
+fn inline_html_lines(tokens: &[HtmlToken]) -> Vec<String> {
+    let mut text = String::new();
+    for token in tokens {
+        match token {
+            HtmlToken::Text(value) => text.push_str(&decode_html_entities(value)),
+            HtmlToken::Tag { name, .. } if name == "br" => text.push('\n'),
+            _ => {}
+        }
+    }
+    split_html_lines(&text)
+}
+
+fn table_html_lines(tokens: &[HtmlToken]) -> Vec<String> {
+    let mut lines = Vec::new();
+    let mut i = 0;
+    while i < tokens.len() {
+        if is_tag(&tokens[i], "table", Some(false)) {
+            let (mut parsed, next) = parse_html_table(tokens, i + 1);
+            lines.append(&mut parsed);
+            i = next;
+        } else {
+            i += 1;
+        }
+    }
+    lines
+}
+
+fn is_tag(token: &HtmlToken, name: &str, closing: Option<bool>) -> bool {
+    matches!(
+        token,
+        HtmlToken::Tag { name: n, closing: c }
+            if n == name && closing.map(|want| *c == want).unwrap_or(true)
+    )
+}
+
+fn parse_html_table(tokens: &[HtmlToken], mut i: usize) -> (Vec<String>, usize) {
+    let mut lines = Vec::new();
+    let mut row: Vec<Vec<String>> = Vec::new();
+    while i < tokens.len() {
+        if is_tag(&tokens[i], "table", Some(true)) {
+            flush_html_row(&mut lines, &mut row);
+            return (lines, i + 1);
+        } else if is_tag(&tokens[i], "tr", Some(true)) {
+            flush_html_row(&mut lines, &mut row);
+            row.clear();
+            i += 1;
+        } else if is_tag(&tokens[i], "td", Some(false)) || is_tag(&tokens[i], "th", Some(false)) {
+            let (cell, next) = parse_html_cell(tokens, i + 1);
+            row.push(cell);
+            i = next;
+        } else if is_tag(&tokens[i], "table", Some(false)) {
+            let (mut nested, next) = parse_html_table(tokens, i + 1);
+            lines.append(&mut nested);
+            i = next;
+        } else {
+            i += 1;
+        }
+    }
+    flush_html_row(&mut lines, &mut row);
+    (lines, i)
+}
+
+fn parse_html_cell(tokens: &[HtmlToken], mut i: usize) -> (Vec<String>, usize) {
+    let mut lines = Vec::new();
+    let mut plain = String::new();
+    let mut depth = 0usize;
+    while i < tokens.len() {
+        if is_tag(&tokens[i], "td", None) || is_tag(&tokens[i], "th", None) {
+            let closing = matches!(tokens[i], HtmlToken::Tag { closing: true, .. });
+            if closing {
+                if depth == 0 {
+                    lines.extend(split_html_lines(&decode_html_entities(&plain)));
+                    return (lines, i + 1);
+                }
+                depth -= 1;
+            } else {
+                depth += 1;
+            }
+            i += 1;
+        } else if is_tag(&tokens[i], "table", Some(true)) {
+            i += 1;
+        } else if is_tag(&tokens[i], "table", Some(false)) {
+            lines.extend(split_html_lines(&decode_html_entities(&plain)));
+            plain.clear();
+            let (mut nested, next) = parse_html_table(tokens, i + 1);
+            lines.append(&mut nested);
+            i = next;
+        } else if is_tag(&tokens[i], "br", None) {
+            plain.push('\n');
+            i += 1;
+        } else if let HtmlToken::Text(value) = &tokens[i] {
+            plain.push_str(&decode_html_entities(value));
+            i += 1;
+        } else {
+            i += 1;
+        }
+    }
+    lines.extend(split_html_lines(&decode_html_entities(&plain)));
+    (lines, i)
+}
+
+fn flush_html_row(lines: &mut Vec<String>, row: &mut Vec<Vec<String>>) {
+    if row.is_empty() {
+        return;
+    }
+    if row.iter().all(|cell| cell.len() <= 1) {
+        let text = row
+            .iter()
+            .filter_map(|cell| cell.first())
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join(" ");
+        if !text.is_empty() {
+            lines.push(text);
+        }
+    } else {
+        for cell in row.iter() {
+            lines.extend(cell.iter().cloned());
+        }
+    }
+}
+
+fn split_html_lines(text: &str) -> Vec<String> {
+    text.split('\n')
+        .map(collapse_html_line)
+        .filter(|line| !line.is_empty())
+        .collect()
+}
+
+fn collapse_html_line(line: &str) -> String {
+    let mut out = String::new();
+    let mut in_space = false;
+    for ch in line.chars() {
+        if matches!(ch, ' ' | '\t' | '\r' | '\x0c') {
+            if !in_space && !out.is_empty() {
+                out.push(' ');
+            }
+            in_space = true;
+        } else {
+            out.push(ch);
+            in_space = false;
+        }
+    }
+    out.trim().to_string()
+}
+
+fn decode_html_entities(text: &str) -> String {
+    let mut out = String::new();
+    let mut i = 0;
+    while i < text.len() {
+        if text.as_bytes()[i] == b'&' {
+            if let Some(rel) = text[i..].find(';') {
+                let semi = i + rel;
+                if let Some(decoded) = decode_html_entity(&text[i + 1..semi]) {
+                    out.push_str(&decoded);
+                    i = semi + 1;
+                    continue;
+                }
+            }
+        }
+        let ch = text[i..].chars().next().unwrap();
+        out.push(ch);
+        i += ch.len_utf8();
+    }
+    out
+}
+
+fn decode_html_entity(entity: &str) -> Option<String> {
+    if entity.len() < 2 {
+        return None;
+    }
+    let lower = entity.to_ascii_lowercase();
+    match lower.as_str() {
+        "lt" => return Some("<".into()),
+        "gt" => return Some(">".into()),
+        "amp" => return Some("&".into()),
+        "quot" => return Some("\"".into()),
+        "apos" => return Some("'".into()),
+        "nbsp" => return Some(" ".into()),
+        _ => {}
+    }
+    let code = if let Some(hex) = lower.strip_prefix("#x") {
+        u32::from_str_radix(hex, 16).ok()?
+    } else if let Some(dec) = lower.strip_prefix('#') {
+        dec.parse::<u32>().ok()?
+    } else {
+        return None;
+    };
+    if code == 0 || code > 0x10FFFF || (0xD800..=0xDFFF).contains(&code) {
+        return None;
+    }
+    char::from_u32(code).map(|c| c.to_string())
 }
 
 fn split_chain(main: &str) -> Result<(Vec<String>, Vec<String>), Error> {
@@ -538,7 +1001,7 @@ fn split_chain(main: &str) -> Result<(Vec<String>, Vec<String>), Error> {
             quote = true;
             buf.push(ch);
             i += 1;
-        } else if (ch == '-' && i + 1 < chars.len() && (chars[i + 1] == '>' || chars[i + 1] == '-')) {
+        } else if ch == '-' && i + 1 < chars.len() && (chars[i + 1] == '>' || chars[i + 1] == '-') {
             parts.push(buf.trim().to_string());
             arrows.push(format!("{}{}", chars[i], chars[i + 1]));
             buf.clear();
@@ -583,7 +1046,8 @@ fn parse_node_id(text: &str) -> Result<String, Error> {
         }
         let rest: String = chars[i..].iter().collect();
         if !rest.is_empty() {
-            let port_re = regex::Regex::new(r"\A\s*:\s*[A-Za-z0-9_.-]+\z").map_err(|e| fail(e.to_string()))?;
+            let port_re = regex::Regex::new(r"\A\s*:\s*[A-Za-z0-9_.-]+\z")
+                .map_err(|e| fail(e.to_string()))?;
             if !port_re.is_match(&rest) {
                 return Err(fail("malformed quoted node id"));
             }
@@ -611,11 +1075,15 @@ mod tests {
     }
 
     #[test]
-    fn flattens_simple_subgraphs_and_rejects_nested() {
+    fn renders_clusters_and_accepts_nested_subgraphs() {
         let source = "digraph G {\n  subgraph cluster_0 { label=\"Group\"; A -> B; }\n}\n";
-        assert!(render(source).unwrap().starts_with("<svg"));
-        let err = translate("digraph G { subgraph S { subgraph T { A -> B } } }").unwrap_err();
-        assert!(matches!(err, Error::Parse { .. }));
+        let expected = "flowchart TD\n  subgraph cluster_0[Group]\n    A[\"A\"]\n    B[\"B\"]\n    A --> B\n  end";
+        assert_eq!(translate(source).unwrap(), expected);
+        let svg = render(source).unwrap();
+        assert!(svg.starts_with("<svg"));
+        assert!(svg.contains("Group"));
+        let nested = translate("digraph G { subgraph S { subgraph T { A -> B } } }").unwrap();
+        assert_eq!(nested, "flowchart TD\n  A[\"A\"]\n  B[\"B\"]\n  A --> B");
     }
 
     #[test]
@@ -623,6 +1091,17 @@ mod tests {
         let source = "digraph G {\n  A [label=<Hello <B>World</B>>];\n  \"B node\":p1 -> A;\n}\n";
         let expected = "flowchart TD\n  A[\"Hello World\"]\n  node1[\"B node\"]\n  node1 --> A";
         assert_eq!(translate(source).unwrap(), expected);
+    }
+
+    #[test]
+    fn decodes_html_tables_entities_and_head_tail_labels() {
+        let source = "digraph G {\n  Entity [label=<<TABLE><TR><TD><B>Entity</B></TD></TR><TR><TD>+id : Identifier&#91;1&#93;</TD></TR></TABLE>>];\n  A:out -> Entity:in [label=\"links\", taillabel=\"1\", headlabel=\"*\"];\n}\n";
+        let out = translate(source).unwrap();
+        assert!(
+            out.contains("Entity[\"Entity<br/>+id : Identifier[1]\"]"),
+            "{out}"
+        );
+        assert!(out.contains("A -->|1<br/>links<br/>*| Entity"), "{out}");
     }
 
     #[test]
