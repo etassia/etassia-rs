@@ -43,7 +43,14 @@ pub struct Diagram {
 
 type Stmt = Option<Map<String, Value>>;
 
-const STOP_KEYS: [&str; 6] = ["element_type", "boundary_type", "rel_type", "title", "config_params", "header"];
+const STOP_KEYS: [&str; 6] = [
+    "element_type",
+    "boundary_type",
+    "rel_type",
+    "title",
+    "config_params",
+    "header",
+];
 
 fn has(m: &Map<String, Value>, k: &str) -> bool {
     present(m.get(k))
@@ -55,7 +62,9 @@ fn merge_scattered(items: Vec<Stmt>) -> Vec<Stmt> {
     while i < items.len() {
         let mut item = items[i].clone();
         i += 1;
-        let scattered = item.as_ref().is_some_and(|m| (has(m, "element_type") || has(m, "boundary_type")) && !has(m, "body"));
+        let scattered = item.as_ref().is_some_and(|m| {
+            (has(m, "element_type") || has(m, "boundary_type")) && !has(m, "body")
+        });
         if scattered {
             while let Some(Some(next)) = items.get(i) {
                 if STOP_KEYS.iter().any(|k| has(next, k)) {
@@ -78,7 +87,11 @@ fn extract_text(v: &Value) -> String {
     let s = match plain_object(v) {
         Some(o) => {
             if let Some(s) = o.get("string").filter(|v| !v.is_null()) {
-                if s.is_array() { String::new() } else { text(s) }
+                if s.is_array() {
+                    String::new()
+                } else {
+                    text(s)
+                }
             } else if let Some(var) = o.get("var").filter(|v| !v.is_null()) {
                 text(var)
             } else {
@@ -91,7 +104,10 @@ fn extract_text(v: &Value) -> String {
 }
 
 fn type_name(v: &Value) -> String {
-    match plain_object(v).and_then(|o| o.get("variable")).filter(|v| !v.is_null()) {
+    match plain_object(v)
+        .and_then(|o| o.get("variable"))
+        .filter(|v| !v.is_null())
+    {
         Some(var) => extract_text(&var["var"]),
         None => text(v),
     }
@@ -130,7 +146,10 @@ impl Builder {
     }
 
     fn boundary(&mut self, m: &Map<String, Value>) -> Option<String> {
-        let mut b = Boundary { boundary_type: type_name(&m["boundary_type"]), ..Default::default() };
+        let mut b = Boundary {
+            boundary_type: type_name(&m["boundary_type"]),
+            ..Default::default()
+        };
         match field(m, "id") {
             Some(id) => b.id = id,
             None => self.ok = false,
@@ -155,14 +174,37 @@ impl Builder {
     }
 
     fn element(&mut self, m: &Map<String, Value>) {
-        let mut e = Element { element_type: type_name(&m["element_type"]), boundary_id: self.current.clone(), ..Default::default() };
+        let mut e = Element {
+            element_type: type_name(&m["element_type"]),
+            boundary_id: self.current.clone(),
+            ..Default::default()
+        };
         match field(m, "id") {
             Some(id) => e.id = id,
             None => self.ok = false,
         }
         e.label = field(m, "label");
-        e.description = field(m, "description");
-        e.technology = field(m, "technology");
+        let base = e
+            .element_type
+            .strip_suffix("_Ext")
+            .unwrap_or(&e.element_type);
+        let first = field(m, "element_arg1");
+        let second = field(m, "element_arg2");
+        if first.is_some() || second.is_some() {
+            if matches!(
+                base,
+                "Container" | "ContainerDb" | "ContainerQueue" | "Component"
+            ) {
+                e.technology = first;
+                e.description = second;
+            } else {
+                e.description = first;
+                e.technology = second;
+            }
+        } else {
+            e.description = field(m, "description");
+            e.technology = field(m, "technology");
+        }
         e.external = e.element_type.ends_with("_Ext");
         self.d.elements.push(e);
     }
@@ -175,7 +217,11 @@ fn config_parts(params: &Value) -> Vec<String> {
         if require && (key.is_none() || value.is_none()) {
             return None;
         }
-        Some(format!("{}={}", key.unwrap_or_default(), value.unwrap_or_default()))
+        Some(format!(
+            "{}={}",
+            key.unwrap_or_default(),
+            value.unwrap_or_default()
+        ))
     };
     match params {
         Value::Array(a) => a.iter().filter_map(|p| part(p, true)).collect(),
@@ -198,7 +244,10 @@ fn nested(body: &Value) -> Vec<Stmt> {
     };
     let mut items: Vec<Stmt> = vec![];
     for it in list {
-        if let Some(inner) = plain_object(it).and_then(|o| o.get("item")).filter(|v| !v.is_null()) {
+        if let Some(inner) = plain_object(it)
+            .and_then(|o| o.get("item"))
+            .filter(|v| !v.is_null())
+        {
             let mut flat = vec![];
             flatten(inner, &mut flat);
             items.extend(flat.into_iter().map(|v| plain_object(v).cloned()));
@@ -212,7 +261,11 @@ pub fn build(tree: &Tree) -> Option<Diagram> {
         Value::Array(a) => merge_scattered(a.iter().map(|v| plain_object(v).cloned()).collect()),
         v => vec![plain_object(v).cloned()],
     };
-    let mut b = Builder { d: Diagram::default(), current: None, ok: true };
+    let mut b = Builder {
+        d: Diagram::default(),
+        current: None,
+        ok: true,
+    };
     for m in items.into_iter().flatten() {
         b.statement(&m);
     }
