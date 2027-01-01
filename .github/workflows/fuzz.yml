@@ -1,0 +1,24 @@
+name: fuzz
+
+on:
+  schedule:
+    - cron: '31 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-fuzz:
+    name: cargo-fuzz smoke (native, dot, dim)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-fuzz --locked
+      - run: cargo fuzz build
+      - run: |
+          for target in native dot dim; do
+            cargo fuzz run "$target" -- -runs=1000 -max_len=4096
+          done
