@@ -417,7 +417,7 @@
     {
       "case": "c4/should_parse_a_c4_diagram_with_one_container_cor-39a355f9.mmd",
       "source_sha256": "bbf08ef2465ee919c7e585e8e6ac64d8b3ab2631c9c43f21e58becfd42a95d12",
-      "svg_sha256": "dcd8c894c49e4f01c52ce12231941c4339f625bd58bf9f39e697209d8992df54",
+      "svg_sha256": "d74fa0a6f71eb638500f52e0961a5dee5c253a28e865ad7da5b5dace478d2eb3",
       "type": "c4"
     },
     {
@@ -489,7 +489,7 @@
     {
       "case": "c4/should_parse_the_description-550c66e4.mmd",
       "source_sha256": "a5b8512612249711a9ed15bc970f7f40456ab0c274333025ef7c0d0c1f9fa782",
-      "svg_sha256": "2c288cdce8369f0328460069cf8872b192fb27708a6104fb48b94dc650ea5279",
+      "svg_sha256": "be3b3a4c237c58842c092eb7f175c3abea444eeaca448c5be700d5e928639ac3",
       "type": "c4"
     },
     {
@@ -537,7 +537,7 @@
     {
       "case": "c4/should_parse_the_technology-36d79db6.mmd",
       "source_sha256": "eae6e364c27557fe73d07d2a2f51de53d638c62e468aa4fde55c7615223af62c",
-      "svg_sha256": "a4125ea53c2afcea1218d1a0e2ab77bbdc2a6c47aea00a08c8c2196a86b4d23f",
+      "svg_sha256": "02ba09b099ce8427436ce6469f6ff09bad3d838375751d137972f88e8d312929",
       "type": "c4"
     },
     {
@@ -9945,13 +9945,13 @@
     {
       "case": "state_diagram/simple_with_title-e9583ab3.mmd",
       "source_sha256": "05b2ea7afddd2b7358b8575d1145b6624be1784c7b6f2ab5388c3a00fcaf0481",
-      "svg_sha256": "c49ffac14cd8726b3fba2442b240a6754e52f83fc3a085320090c19c66d42e10",
+      "svg_sha256": "c08ea9292e3cc45b66fb5df27dd1df889353d9534a171fb612a6945bbb067fe0",
       "type": "state_diagram"
     },
     {
       "case": "state_diagram/simple_with_title_accdescr-c49268e9.mmd",
       "source_sha256": "0b0ba3e0a27be50134e1fe3a77c6f50478e347d981664f352e768061ac9f1352",
-      "svg_sha256": "c49ffac14cd8726b3fba2442b240a6754e52f83fc3a085320090c19c66d42e10",
+      "svg_sha256": "c08ea9292e3cc45b66fb5df27dd1df889353d9534a171fb612a6945bbb067fe0",
       "type": "state_diagram"
     },
     {
@@ -10035,7 +10035,7 @@
     {
       "case": "state_diagram/statediagram_spec-012c4472.mmd",
       "source_sha256": "0b0ba3e0a27be50134e1fe3a77c6f50478e347d981664f352e768061ac9f1352",
-      "svg_sha256": "c49ffac14cd8726b3fba2442b240a6754e52f83fc3a085320090c19c66d42e10",
+      "svg_sha256": "c08ea9292e3cc45b66fb5df27dd1df889353d9534a171fb612a6945bbb067fe0",
       "type": "state_diagram"
     },
     {
@@ -10227,7 +10227,7 @@
     {
       "case": "state_diagram/statediagram_spec-4965a9af.mmd",
       "source_sha256": "0b0ba3e0a27be50134e1fe3a77c6f50478e347d981664f352e768061ac9f1352",
-      "svg_sha256": "c49ffac14cd8726b3fba2442b240a6754e52f83fc3a085320090c19c66d42e10",
+      "svg_sha256": "c08ea9292e3cc45b66fb5df27dd1df889353d9534a171fb612a6945bbb067fe0",
       "type": "state_diagram"
     },
     {
@@ -10371,7 +10371,7 @@
     {
       "case": "state_diagram/statediagram_spec-9e899a40.mmd",
       "source_sha256": "0b0ba3e0a27be50134e1fe3a77c6f50478e347d981664f352e768061ac9f1352",
-      "svg_sha256": "c49ffac14cd8726b3fba2442b240a6754e52f83fc3a085320090c19c66d42e10",
+      "svg_sha256": "c08ea9292e3cc45b66fb5df27dd1df889353d9534a171fb612a6945bbb067fe0",
       "type": "state_diagram"
     },
     {
@@ -10413,7 +10413,7 @@
     {
       "case": "state_diagram/statediagram_spec-b6bfaac5.mmd",
       "source_sha256": "01a8d62024c788e606370fd719120389338d17199c5faa7e94a5c45c5ea47cc7",
-      "svg_sha256": "c49ffac14cd8726b3fba2442b240a6754e52f83fc3a085320090c19c66d42e10",
+      "svg_sha256": "c08ea9292e3cc45b66fb5df27dd1df889353d9534a171fb612a6945bbb067fe0",
       "type": "state_diagram"
     },
     {
@@ -10617,7 +10617,7 @@
     {
       "case": "state_diagram/statediagram_v2_spec-14a3be7b.mmd",
       "source_sha256": "b595ad5cb0847d5e75d2a13309259c75f37bfb4796fb6565171c67c27c897fca",
-      "svg_sha256": "c49ffac14cd8726b3fba2442b240a6754e52f83fc3a085320090c19c66d42e10",
+      "svg_sha256": "c08ea9292e3cc45b66fb5df27dd1df889353d9534a171fb612a6945bbb067fe0",
       "type": "state_diagram"
     },
     {
@@ -10785,7 +10785,7 @@
     {
       "case": "state_diagram/statediagram_v2_spec-768cc984.mmd",
       "source_sha256": "05b2ea7afddd2b7358b8575d1145b6624be1784c7b6f2ab5388c3a00fcaf0481",
-      "svg_sha256": "c49ffac14cd8726b3fba2442b240a6754e52f83fc3a085320090c19c66d42e10",
+      "svg_sha256": "c08ea9292e3cc45b66fb5df27dd1df889353d9534a171fb612a6945bbb067fe0",
       "type": "state_diagram"
     },
     {
@@ -10953,7 +10953,7 @@
     {
       "case": "state_diagram/statediagram_v2_spec-f799c529.mmd",
       "source_sha256": "05b2ea7afddd2b7358b8575d1145b6624be1784c7b6f2ab5388c3a00fcaf0481",
-      "svg_sha256": "c49ffac14cd8726b3fba2442b240a6754e52f83fc3a085320090c19c66d42e10",
+      "svg_sha256": "c08ea9292e3cc45b66fb5df27dd1df889353d9534a171fb612a6945bbb067fe0",
       "type": "state_diagram"
     },
     {
