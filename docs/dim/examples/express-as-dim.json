@@ -1,0 +1,271 @@
+{
+  "dim": "0.2",
+  "notation": "express-g",
+  "title": "Complete entity level diagram of example (Page 1 of 2)",
+  "description": "EXPRESS-G diagram of SCHEMA example: entity symbols, simple and defined types, enumeration and select symbols, a schema symbol, a subtype constraint, an inter-schema reference and a page reference (ISO 10303-11 Annex D).",
+  "graph": {
+    "id": "schema-example",
+    "layoutOptions": { "elk.algorithm": "layered", "elk.direction": "DOWN" },
+    "children": [
+      {
+        "id": "schema-example",
+        "shape": "rect",
+        "divider": true,
+        "width": 140, "height": 56,
+        "content": [
+          { "kind": "label", "text": "example", "role": "title" }
+        ]
+      },
+      {
+        "id": "entity-person",
+        "shape": "rect",
+        "width": 120, "height": 40,
+        "link": { "href": "1", "title": "person" },
+        "content": [
+          { "kind": "label", "text": "person", "role": "title" }
+        ]
+      },
+      {
+        "id": "entity-female",
+        "shape": "rect",
+        "width": 120, "height": 40,
+        "link": { "href": "2", "title": "female" },
+        "content": [
+          { "kind": "label", "text": "female", "role": "title" }
+        ]
+      },
+      {
+        "id": "entity-male",
+        "shape": "rect",
+        "width": 120, "height": 40,
+        "link": { "href": "3", "title": "male" },
+        "content": [
+          { "kind": "label", "text": "male", "role": "title" }
+        ]
+      },
+      {
+        "id": "type-STRING",
+        "shape": "rect",
+        "bars": "right",
+        "width": 110, "height": 40,
+        "link": { "href": "4", "title": "STRING" },
+        "content": [
+          { "kind": "label", "text": "STRING", "role": "title" }
+        ]
+      },
+      {
+        "id": "type-INTEGER",
+        "shape": "rect",
+        "bars": "right",
+        "width": 110, "height": 40,
+        "link": { "href": "5", "title": "INTEGER" },
+        "content": [
+          { "kind": "label", "text": "INTEGER", "role": "title" }
+        ]
+      },
+      {
+        "id": "type-date",
+        "shape": "rect",
+        "stroke": "dashed",
+        "width": 110, "height": 40,
+        "link": { "href": "6", "title": "date" },
+        "content": [
+          { "kind": "label", "text": "date", "role": "title" }
+        ]
+      },
+      {
+        "id": "type-hair_type",
+        "shape": "rect",
+        "stroke": "dashed",
+        "bars": "right",
+        "width": 130, "height": 40,
+        "link": { "href": "7", "title": "hair_type" },
+        "content": [
+          { "kind": "label", "text": "hair_type", "role": "title" }
+        ]
+      },
+      {
+        "id": "type-choice",
+        "shape": "rect",
+        "stroke": "dashed",
+        "bars": "left",
+        "width": 130, "height": 40,
+        "link": { "href": "8", "title": "choice" },
+        "content": [
+          { "kind": "label", "text": "choice", "role": "title" }
+        ]
+      },
+      {
+        "id": "sc-person",
+        "shape": "ellipse",
+        "width": 150, "height": 56,
+        "link": { "href": "9", "title": "sc_person" },
+        "content": [
+          { "kind": "label", "text": "*sc_person", "role": "title" }
+        ]
+      },
+      {
+        "id": "ref-geometry-curve",
+        "shape": "rounded",
+        "frame": "solid",
+        "width": 220, "height": 64,
+        "link": { "href": "10", "title": "geometry_schema.curve" },
+        "content": [
+          { "kind": "label", "text": "geometry_schema.curve", "role": "title" },
+          { "kind": "label", "text": "curve AS base_curve", "role": "member" }
+        ]
+      },
+      {
+        "id": "ref-support-surface",
+        "shape": "rounded",
+        "frame": "dashed",
+        "width": 240, "height": 64,
+        "link": { "href": "11", "title": "support_resource_schema.surface" },
+        "content": [
+          { "kind": "label", "text": "support_resource_schema.surface", "role": "title" },
+          { "kind": "label", "text": "surface > bounding_surface", "role": "member" }
+        ]
+      },
+      {
+        "id": "page-2-ref-4",
+        "shape": "rounded",
+        "width": 90, "height": 36,
+        "link": { "href": "12", "title": "page 2, reference 4" },
+        "content": [
+          { "kind": "label", "text": "2, 4", "role": "title" }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "attr-first_name",
+        "sources": ["entity-person"], "targets": ["type-STRING"],
+        "line": "solid",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "first_name", "placement": "source", "side": "below", "role": "role" },
+          { "text": "S[1:1]", "placement": "source", "side": "above", "role": "cardinality" }
+        ]
+      },
+      {
+        "id": "attr-nickname",
+        "sources": ["entity-person"], "targets": ["type-STRING"],
+        "line": "dashed",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "nickname", "placement": "source", "side": "below", "role": "role" },
+          { "text": "S[0:1]", "placement": "source", "side": "above", "role": "cardinality" }
+        ]
+      },
+      {
+        "id": "attr-age",
+        "sources": ["entity-person"], "targets": ["type-INTEGER"],
+        "line": "solid",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "(DER) age", "placement": "source", "side": "below", "role": "role" },
+          { "text": "S[1:1]", "placement": "source", "side": "above", "role": "cardinality" }
+        ]
+      },
+      {
+        "id": "attr-hair",
+        "sources": ["entity-person"], "targets": ["type-hair_type"],
+        "line": "solid",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "hair", "placement": "source", "side": "below", "role": "role" },
+          { "text": "S[1:1]", "placement": "source", "side": "above", "role": "cardinality" }
+        ]
+      },
+      {
+        "id": "repr-date",
+        "sources": ["type-date"], "targets": ["type-INTEGER"],
+        "line": "solid",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "L[1:3]", "placement": "source", "side": "above", "role": "cardinality" }
+        ]
+      },
+      {
+        "id": "select-choice-STRING",
+        "sources": ["type-choice"], "targets": ["type-STRING"],
+        "line": "solid",
+        "ends": { "target": "open-circle" }
+      },
+      {
+        "id": "subtype-female",
+        "sources": ["entity-person"], "targets": ["entity-female"],
+        "line": "thick",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "1", "placement": 0.25, "side": "above", "offset": 4.0, "role": "branch", "width": 10.0, "height": 18.0 }
+        ]
+      },
+      {
+        "id": "subtype-male",
+        "sources": ["entity-person"], "targets": ["entity-male"],
+        "line": "thick",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "1", "placement": 0.25, "side": "above", "offset": 4.0, "role": "branch", "width": 10.0, "height": 18.0 }
+        ]
+      },
+      {
+        "id": "attr-spouse",
+        "sources": ["entity-female"], "targets": ["entity-male"],
+        "line": "solid",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "spouse", "placement": "source", "side": "below", "role": "role" },
+          { "text": "spouses", "placement": "source", "side": "above", "role": "inverse" }
+        ]
+      },
+      {
+        "id": "sc-person-super",
+        "sources": ["sc-person"], "targets": ["entity-person"],
+        "line": "dashed",
+        "ends": { "target": "open-arrow" }
+      },
+      {
+        "id": "sc-person-female",
+        "sources": ["sc-person"], "targets": ["entity-female"],
+        "line": "solid",
+        "ends": { "target": "open-arrow" }
+      },
+      {
+        "id": "sc-person-male",
+        "sources": ["sc-person"], "targets": ["entity-male"],
+        "line": "solid",
+        "ends": { "target": "open-arrow" }
+      },
+      {
+        "id": "attr-base",
+        "sources": ["entity-person"], "targets": ["ref-geometry-curve"],
+        "line": "solid",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "base", "placement": "source", "side": "below", "role": "role" },
+          { "text": "S[0:1]", "placement": "source", "side": "above", "role": "cardinality" }
+        ]
+      },
+      {
+        "id": "attr-surface",
+        "sources": ["entity-male"], "targets": ["ref-support-surface"],
+        "line": "dashed",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "optional_surface", "placement": "source", "side": "below", "role": "role" }
+        ]
+      },
+      {
+        "id": "page-ref",
+        "sources": ["entity-person"], "targets": ["page-2-ref-4"],
+        "line": "dashed",
+        "ends": { "target": "open-circle" },
+        "labels": [
+          { "text": "address", "placement": "source", "side": "below", "role": "role" }
+        ]
+      }
+    ]
+  }
+}

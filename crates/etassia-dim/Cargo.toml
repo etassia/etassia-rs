@@ -2,7 +2,7 @@
 name = "etassia-dim"
 version.workspace = true
 edition.workspace = true
-description = "Diagram Interchange Model (DIM) 0.1 support for Etassia: parse DIM documents, lay out through elkr, render generic SVG"
+description = "Diagram Interchange Model (DIM) 0.1 and 0.2 support for Etassia: parse DIM documents, lay out through elkr, render SVG"
 publish = false
 
 [dependencies]
