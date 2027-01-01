@@ -109,3 +109,51 @@ fn overrides_and_height() {
     assert_eq!((m.width, m.height), (100.0, 20.0));
     assert_eq!(text::measure("x", 14.0, Face::Arial).height, 14.0);
 }
+
+#[test]
+fn face_widths_match_ruby_bit_for_bit() {
+    let fx = fixture();
+    let mut bad = Vec::new();
+    for c in fx["faces"].as_array().unwrap() {
+        let t = c["t"].as_str().unwrap();
+        let w = c["w"].as_object().unwrap();
+        let checks: [(&str, f64); 21] = [
+            ("arial", text::measure(t, 16.0, Face::Arial).width),
+            ("arial_bold", text::measure(t, 16.0, Face::ArialBold).width),
+            ("arial_italic", text::measure(t, 16.0, Face::ArialItalic).width),
+            ("arial_bold_italic", text::measure(t, 16.0, Face::ArialBoldItalic).width),
+            ("trebuchet", text::measure(t, 16.0, Face::Trebuchet).width),
+            ("trebuchet_bold", text::measure(t, 16.0, Face::TrebuchetBold).width),
+            ("trebuchet_italic", text::measure(t, 16.0, Face::TrebuchetItalic).width),
+            ("trebuchet_bold_italic", text::measure(t, 16.0, Face::TrebuchetBoldItalic).width),
+            ("dejavu", text::measure(t, 16.0, Face::DejaVu).width),
+            ("dejavu_bold", text::measure(t, 16.0, Face::DejaVuBold).width),
+            ("dejavu_italic", text::measure(t, 16.0, Face::DejaVuItalic).width),
+            ("dejavu_bold_italic", text::measure(t, 16.0, Face::DejaVuBoldItalic).width),
+            ("dejavu_kerning", text::measure_kerning(t, 16.0, Face::DejaVu, true).width),
+            ("dejavu_bold_kerning", text::measure_kerning(t, 16.0, Face::DejaVuBold, true).width),
+            ("times", text::measure(t, 16.0, Face::Times).width),
+            ("times_bold", text::measure(t, 16.0, Face::TimesBold).width),
+            ("times_italic", text::measure(t, 16.0, Face::TimesItalic).width),
+            ("times_bold_italic", text::measure(t, 16.0, Face::TimesBoldItalic).width),
+            ("kerning_arial", text::kerning_adjustment(t, Face::Arial, 16.0)),
+            ("kerning_trebuchet", text::kerning_adjustment(t, Face::Trebuchet, 16.0)),
+            ("kerning_dejavu", text::kerning_adjustment(t, Face::DejaVu, 16.0)),
+        ];
+        for (name, got) in checks {
+            let want = bits(w.get(name).unwrap());
+            if got.to_bits() != want {
+                bad.push(format!(
+                    "{} {:?}: rust {} ({:#x}) ruby {} ({:#x})",
+                    name, t, got, got.to_bits(), f(w.get(name).unwrap()), want
+                ));
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} mismatches, first: {:#?}",
+        bad.len(),
+        &bad[..bad.len().min(10)]
+    );
+}

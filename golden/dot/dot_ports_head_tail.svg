@@ -31,7 +31,7 @@
   <text fill="#000000" x="61.944" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Source</text>
 </g>
 <g id="node-B">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.439999999999998" y="136.0" width="107.00800000000001" height="54.0"/>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="9.436093749999998" y="136.0" width="105.01581250000001" height="54.0"/>
   <text fill="#000000" x="61.944" y="168.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Target</text>
 </g>
 </svg>

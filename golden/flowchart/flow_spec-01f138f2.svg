@@ -1,7 +1,7 @@
 <svg
- width="269.08799999999997"
- height="149.648"
- viewBox="0 0 269.08799999999997 149.648"
+ width="268.33799999999997"
+ height="148.898"
+ viewBox="0 0 268.33799999999997 148.898"
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
@@ -9,15 +9,15 @@
  role="img"
 >
 <g id="edge-$_to_A">
-  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 141.6 74.8 L 191.6 74.8"/>
-  <polygon fill="#000000" stroke="#000000" points="191.6,74.8 183.6,70.8 183.6,78.8"/>
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 140.9 74.4 L 190.9 74.4"/>
+  <polygon fill="#000000" stroke="#000000" points="190.9,74.4 182.9,70.4 182.9,78.4"/>
 </g>
 <g id="node-$">
-  <polygon fill="#ffffff" stroke="#000000" stroke-width="2.0" points="74.824,8.0 141.648,74.824 74.824,141.648 8.0,74.824"/>
-  <text fill="#000000" x="74.824" y="80.424" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">unsafeProp</text>
+  <polygon fill="#ffffff" stroke="#000000" stroke-width="2.0" points="74.449,8.0 140.898,74.449 74.449,140.898 8.0,74.449"/>
+  <text fill="#000000" x="74.449" y="80.049" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">unsafeProp</text>
 </g>
 <g id="node-A">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="191.648" y="47.824" width="69.44" height="54.0"/>
-  <text fill="#000000" x="226.368" y="80.424" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">A</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="190.898" y="47.449" width="69.44" height="54.0"/>
+  <text fill="#000000" x="225.618" y="80.049" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">A</text>
 </g>
 </svg>

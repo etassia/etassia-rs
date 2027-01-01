@@ -23,19 +23,15 @@ pub fn lines(text: &str) -> Vec<String> {
     if text.is_empty() {
         return vec![String::new()];
     }
-    let parts: Vec<String> = line_break().split(text).map(|p| strip(p).to_string()).collect();
+    let parts: Vec<String> = line_break()
+        .split(text)
+        .map(|p| strip(p).to_string())
+        .collect();
     parts
 }
 
-fn kerning(line: &str, size: i64) -> f64 {
-    let chars: Vec<char> = line.chars().collect();
-    let hits = chars.windows(2).filter(|w| w[0] == 'A' && w[1] == ' ').count() as i64;
-    (-55 * hits * size) as f64 / 1000.0
-}
-
 fn line_width(line: &str, size: i64) -> i64 {
-    let measured = text::measure(line, size as f64, Face::Arial).width;
-    (measured + kerning(line, size)).round() as i64
+    text::measure(line, size as f64, Face::Arial).width.round() as i64
 }
 
 fn line_height(line: &str, size: i64) -> i64 {
@@ -51,7 +47,11 @@ fn line_height(line: &str, size: i64) -> i64 {
 }
 
 pub fn width(text: &str, size: i64) -> i64 {
-    lines(text).iter().map(|l| line_width(l, size)).max().unwrap_or(0)
+    lines(text)
+        .iter()
+        .map(|l| line_width(l, size))
+        .max()
+        .unwrap_or(0)
 }
 
 pub fn height(text: &str, size: i64) -> i64 {

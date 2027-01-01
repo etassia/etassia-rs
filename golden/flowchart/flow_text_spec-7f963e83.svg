@@ -17,7 +17,7 @@
   <text fill="#000000" x="64.392" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">A_node</text>
 </g>
 <g id="node-odd-">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="9.720999999999997" y="112.0" width="109.342" height="39.0"/>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="11.377249999999997" y="112.0" width="106.0295" height="39.0"/>
   <text fill="#000000" x="64.392" y="137.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Vertex Text</text>
 </g>
 </svg>

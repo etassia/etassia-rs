@@ -1,7 +1,7 @@
 <svg
- width="177.232"
+ width="175.2398125"
  height="174.0"
- viewBox="0 0 177.232 174.0"
+ viewBox="0 0 175.2398125 174.0"
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
@@ -9,17 +9,17 @@
  role="img"
 >
 <g id="edge-FunctionTest2_to_URLTest2">
-  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 88.6 62.0 L 88.6 112.0"/>
-  <polygon fill="#000000" stroke="#000000" points="88.6,112.0 92.6,104.0 84.6,104.0"/>
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 87.6 62.0 L 87.6 112.0"/>
+  <polygon fill="#000000" stroke="#000000" points="87.6,112.0 91.6,104.0 83.6,104.0"/>
 </g>
 <g id="node-FunctionTest2">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.0" y="8.0" width="161.232" height="54.0"/>
-  <text fill="#000000" x="88.616" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">FunctionTest2</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.0" y="8.0" width="159.2398125" height="54.0"/>
+  <text fill="#000000" x="87.61990625" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">FunctionTest2</text>
 </g>
 <a href="http://localhost:9000/empty.html" title="Visit &lt;strong&gt;mermaid docs&lt;/strong&gt;">
   <g id="node-URLTest2">
-    <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="25.119999999999997" y="112.0" width="126.992" height="54.0"/>
-    <text fill="#000000" x="88.616" y="144.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">URLTest2</text>
+    <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="25.936406249999997" y="112.0" width="123.367" height="54.0"/>
+    <text fill="#000000" x="87.61990625" y="144.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">URLTest2</text>
   </g>
 </a>
 </svg>

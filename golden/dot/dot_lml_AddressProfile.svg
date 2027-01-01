@@ -1,7 +1,7 @@
 <svg
- width="508.784"
+ width="507.284"
  height="246.0"
- viewBox="0 0 508.784 246.0"
+ viewBox="0 0 507.284 246.0"
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
@@ -9,27 +9,27 @@
  role="img"
 >
 <g id="edge-AddressProfile_to_AddressComponentProfile">
-  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 233.6 86.0 L 152.5 184.0"/>
-  <polygon fill="#000000" stroke="#000000" points="152.5,184.0 160.7,180.4 154.5,175.3"/>
-  <rect fill="#ffffff" stroke="none" x="91.05000000000001" y="106.4" width="204.0" height="36.0"/>
-  <text fill="#000000" x="193.05" y="130.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">+componentProfile 0..* defines ▶</text>
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 232.9 86.0 L 152.1 184.0"/>
+  <polygon fill="#000000" stroke="#000000" points="152.1,184.0 160.2,180.4 154.1,175.3"/>
+  <rect fill="#ffffff" stroke="none" x="90.5" y="106.4" width="204.0" height="36.0"/>
+  <text fill="#000000" x="192.5" y="130.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">+componentProfile 0..* defines ▶</text>
 </g>
 <g id="edge-AddressProfile_to_AddressClassProfile">
-  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 298.1 86.0 L 379.2 184.0"/>
-  <polygon fill="#000000" stroke="#000000" points="379.2,184.0 377.2,175.3 371.0,180.4"/>
-  <rect fill="#ffffff" stroke="none" x="236.64999999999998" y="106.4" width="204.0" height="36.0"/>
-  <text fill="#000000" x="338.65" y="130.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">+addressProfile 0..* defines ▶</text>
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 297.3 86.0 L 378.1 184.0"/>
+  <polygon fill="#000000" stroke="#000000" points="378.1,184.0 376.1,175.3 370.0,180.4"/>
+  <rect fill="#ffffff" stroke="none" x="235.70000000000005" y="106.4" width="204.0" height="36.0"/>
+  <text fill="#000000" x="337.70000000000005" y="130.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">+addressProfile 0..* defines ▶</text>
 </g>
 <g id="node-AddressProfile">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="133.336" y="8.0" width="265.024" height="78.0"/>
-  <text fill="#000000" x="265.848" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0"><tspan x="265.848">AddressProfile </tspan><tspan x="265.848" y="64.6">+country : iso3166Code[0..*]</tspan></text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="132.586" y="8.0" width="265.024" height="78.0"/>
+  <text fill="#000000" x="265.098" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0"><tspan x="265.098">AddressProfile </tspan><tspan x="265.098" y="64.6">+country : iso3166Code[0..*]</tspan></text>
 </g>
 <g id="node-AddressComponentProfile">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.0" y="184.0" width="244.304" height="54.0"/>
-  <text fill="#000000" x="130.152" y="216.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">AddressComponentProfile</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.0" y="184.0" width="243.554" height="54.0"/>
+  <text fill="#000000" x="129.777" y="216.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">AddressComponentProfile</text>
 </g>
 <g id="node-AddressClassProfile">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="302.304" y="184.0" width="198.48" height="54.0"/>
-  <text fill="#000000" x="401.544" y="216.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">AddressClassProfile</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="301.554" y="184.0" width="197.73" height="54.0"/>
+  <text fill="#000000" x="400.419" y="216.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">AddressClassProfile</text>
 </g>
 </svg>

@@ -35,7 +35,7 @@
 <text class="commit-label" transform="rotate(-45.0 415.668 40.0)" fill="#000000" x="405.781432275583" y="63.945517113060625" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">6</text>
 <text class="commit-label" transform="rotate(-45.0 465.668 130.0)" fill="#000000" x="455.781432275583" y="153.94551711306062" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">7</text>
 <text class="commit-label" transform="rotate(-45.0 515.668 40.0)" fill="#000000" x="473.95772044712726" y="63.05353867814642" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">customID</text>
-<text class="tag-label" fill="#28a745" x="504.4002" y="25.0" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="bold">customTag</text>
+<text class="tag-label" fill="#28a745" x="504.87681132812503" y="25.0" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="bold">customTag</text>
 <text class="commit-label" transform="rotate(-45.0 565.668 220.0)" fill="#000000" x="555.781432275583" y="243.94551711306062" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">8</text>
 <text class="commit-label" transform="rotate(-45.0 615.668 40.0)" fill="#000000" x="605.781432275583" y="63.945517113060625" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">9</text>
 <text transform="translate(-47.0 0)" fill="#2563eb" x="139.496" y="29.5" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16.0" font-weight="bold">main</text>

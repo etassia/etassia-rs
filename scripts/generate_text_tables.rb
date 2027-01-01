@@ -1,19 +1,16 @@
 # frozen_string_literal: true
 
-# Generates crates/etassia-core/src/text/tables.rs from the Ruby Etassia text
-# tables, so no number is copied by hand. Run from a etassia checkout:
+# Generates crates/etassia/tests/fixtures/text tables from the Ruby Etassia
+# text tables, so no number is copied by hand. Run from an etassia checkout:
 #
 #   cd $ETASSIA && ruby /path/to/etassia-rs/scripts/generate_text_tables.rb
 #
 # Env: TEXT_TABLES_OUT overrides the output path.
 $LOAD_PATH.unshift(File.join(Dir.pwd, "lib"))
 require "etassia/text_measurement"
-require "etassia/text_measurement/times_advances"
-require "etassia/text_measurement/trebuchet_kerning"
-require "etassia/layout/timeline_text"
 
 OUT = ENV.fetch("TEXT_TABLES_OUT",
-                File.expand_path("../crates/etassia-core/src/text/tables.rs", __dir__))
+                File.expand_path("../crates/etassia/src/text/tables.rs", __dir__))
 TM = Etassia::TextMeasurement
 
 def advances(name, table)
@@ -22,12 +19,23 @@ def advances(name, table)
   "pub static #{name}: &[(u32, u16)] = &[\n#{body}\n];\n"
 end
 
-# DejaVu advances are fractional (design units of a 2048 em scaled to
-# per-mille), so they are emitted as exact f64 literals.
 def fadvances(name, table)
   rows = table.sort.map { |cp, adv| format("(0x%04X, %s)", cp, adv.to_s) }
   body = rows.each_slice(4).map { |r| "    #{r.join(', ')}," }.join("\n")
   "pub static #{name}: &[(u32, f64)] = &[\n#{body}\n];\n"
+end
+
+def kadvances(name, table)
+  rows = table.sort_by { |key, _| pair_key(key) }.map do |key, adv|
+    format("(0x%08X, %d)", pair_key(key), adv)
+  end
+  body = rows.each_slice(6).map { |r| "    #{r.join(', ')}," }.join("\n")
+  "pub static #{name}: &[(u32, i32)] = &[\n#{body}\n];\n"
+end
+
+def pair_key(pair)
+  cps = pair.each_char.to_a
+  (cps.fetch(0).ord << 16) | cps.fetch(1).ord
 end
 
 def ranges(name, regex, pinned = [])
@@ -43,9 +51,8 @@ def ranges(name, regex, pinned = [])
   "pub static #{name}: &[(u32, u32)] = &[\n#{body}\n];\n"
 end
 
-kern = Etassia::TextMeasurement::TrebuchetKerning::PAIRS.map do |k, v|
-  format("(%p, %d)", k, v)
-end.join(", ")
+units = Etassia::Layout::TimelineText rescue nil
+require "etassia/layout/timeline_text"
 units = Etassia::Layout::TimelineText::BASIC_LATIN_UNITS
 
 File.write(OUT, <<~RS)
@@ -55,16 +62,36 @@ File.write(OUT, <<~RS)
 
   /// Arial (Liberation Sans) advances in per-mille em, sorted by codepoint.
   #{advances('ARIAL', TM::ArialAdvances::TABLE)}
+  /// Arial Bold advances in per-mille em.
+  #{advances('ARIAL_BOLD', TM::ArialAdvances::BOLD)}
+  /// Arial Italic advances in per-mille em.
+  #{advances('ARIAL_ITALIC', TM::ArialAdvances::ITALIC)}
+  /// Arial Bold Italic advances in per-mille em.
+  #{advances('ARIAL_BOLD_ITALIC', TM::ArialAdvances::BOLD_ITALIC)}
   /// Trebuchet MS advances in per-mille em, sorted by codepoint.
   #{advances('TREBUCHET', TM::TrebuchetAdvances::TABLE)}
+  /// Trebuchet MS Bold advances in per-mille em.
+  #{advances('TREBUCHET_BOLD', TM::TrebuchetAdvances::BOLD)}
+  /// Trebuchet MS Italic advances in per-mille em.
+  #{advances('TREBUCHET_ITALIC', TM::TrebuchetAdvances::ITALIC)}
+  /// Trebuchet MS Bold Italic advances in per-mille em.
+  #{advances('TREBUCHET_BOLD_ITALIC', TM::TrebuchetAdvances::BOLD_ITALIC)}
   /// Times New Roman advances in per-mille em, sorted by codepoint.
   #{advances('TIMES', TM::TimesAdvances::TABLE)}
-  /// DejaVu Sans Regular advances in per-mille em (fractional, exact),
-  /// sorted by codepoint.
+  /// Times New Roman Bold advances in per-mille em.
+  #{advances('TIMES_BOLD', TM::TimesAdvances::BOLD)}
+  /// Times New Roman Italic advances in per-mille em.
+  #{advances('TIMES_ITALIC', TM::TimesAdvances::ITALIC)}
+  /// Times New Roman Bold Italic advances in per-mille em.
+  #{advances('TIMES_BOLD_ITALIC', TM::TimesAdvances::BOLD_ITALIC)}
+  /// DejaVu Sans Regular advances in per-mille em (exact f64), sorted by codepoint.
   #{fadvances('DEJAVU', TM::DejaVuAdvances::REGULAR)}
-  /// DejaVu Sans Bold advances in per-mille em (fractional, exact),
-  /// sorted by codepoint.
+  /// DejaVu Sans Bold advances in per-mille em (exact f64).
   #{fadvances('DEJAVU_BOLD', TM::DejaVuAdvances::BOLD)}
+  /// DejaVu Sans Oblique advances in per-mille em (exact f64).
+  #{fadvances('DEJAVU_ITALIC', TM::DejaVuAdvances::ITALIC)}
+  /// DejaVu Sans Bold Oblique advances in per-mille em (exact f64).
+  #{fadvances('DEJAVU_BOLD_ITALIC', TM::DejaVuAdvances::BOLD_ITALIC)}
   /// Inclusive ranges matching Ruby's `[\\p{Mn}\\p{Me}\\p{Cf}\\p{Cc}]`.
   #{ranges('ZERO_WIDTH', TM::ZERO_WIDTH)}
   /// Inclusive ranges matching `\\p{Extended_Pictographic}` plus the pinned set.
@@ -72,8 +99,23 @@ File.write(OUT, <<~RS)
   /// Codepoints whose width comes from ligature substitution.
   pub static OUTLIERS: &[(u32, u16)] = &[#{TM::OUTLIERS.sort.map { |c, a| format('(0x%X, %d)', c, a) }.join(', ')}];
 
-  /// Trebuchet kern pairs, design units.
-  pub static TREBUCHET_KERNING: &[(&str, i32)] = &[#{kern}];
+  /// Kerning pairs in design units (2048 per em), keyed by (left << 16) | right.
+  #{kadvances('ARIAL_KERNING', TM::ArialKerning::PAIRS)}
+  #{kadvances('ARIAL_BOLD_KERNING', TM::ArialKerning::BOLD_PAIRS)}
+  #{kadvances('ARIAL_ITALIC_KERNING', TM::ArialKerning::ITALIC_PAIRS)}
+  #{kadvances('ARIAL_BOLD_ITALIC_KERNING', TM::ArialKerning::BOLD_ITALIC_PAIRS)}
+  #{kadvances('TREBUCHET_KERNING', TM::TrebuchetKerning::PAIRS)}
+  #{kadvances('TREBUCHET_BOLD_KERNING', TM::TrebuchetKerning::BOLD_PAIRS)}
+  #{kadvances('TREBUCHET_ITALIC_KERNING', TM::TrebuchetKerning::ITALIC_PAIRS)}
+  #{kadvances('TREBUCHET_BOLD_ITALIC_KERNING', TM::TrebuchetKerning::BOLD_ITALIC_PAIRS)}
+  #{kadvances('DEJAVU_KERNING', TM::DejaVuKerning::PAIRS)}
+  #{kadvances('DEJAVU_BOLD_KERNING', TM::DejaVuKerning::BOLD_PAIRS)}
+  #{kadvances('DEJAVU_ITALIC_KERNING', TM::DejaVuKerning::ITALIC_PAIRS)}
+  #{kadvances('DEJAVU_BOLD_ITALIC_KERNING', TM::DejaVuKerning::BOLD_ITALIC_PAIRS)}
+  #{kadvances('TIMES_KERNING', TM::TimesKerning::PAIRS)}
+  #{kadvances('TIMES_BOLD_KERNING', TM::TimesKerning::BOLD_PAIRS)}
+  #{kadvances('TIMES_ITALIC_KERNING', TM::TimesKerning::ITALIC_PAIRS)}
+  #{kadvances('TIMES_BOLD_ITALIC_KERNING', TM::TimesKerning::BOLD_ITALIC_PAIRS)}
 
   /// Exact Trebuchet hmtx units for U+0020..U+007E (timeline text).
   pub static TIMELINE_BASIC_LATIN_UNITS: &[i32] = &[#{units.join(', ')}];

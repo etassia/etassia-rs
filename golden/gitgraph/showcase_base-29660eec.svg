@@ -50,7 +50,7 @@
 <text fill="#000000" x="108.97999999999999" y="60.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.0">commit-1</text>
 <text fill="#000000" x="158.98" y="150.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.0">commit-2</text>
 <text class="commit-label" transform="rotate(-45.0 198.98 220.0)" fill="#000000" x="174.14054013475146" y="243.52640643856998" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">An id</text>
-<text class="tag-label" fill="#28a745" x="198.93949999999998" y="205.0" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="bold">A tag</text>
+<text class="tag-label" fill="#28a745" x="199.176755859375" y="205.0" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="bold">A tag</text>
 <text fill="#000000" x="258.98" y="330.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.0">commit-4</text>
 <text fill="#000000" x="308.98" y="150.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.0">commit-5</text>
 <text fill="#000000" x="358.98" y="240.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.0">commit-6</text>
