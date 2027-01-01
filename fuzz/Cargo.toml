@@ -1,0 +1,39 @@
+[package]
+name = "etassia-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+etassia = { path = "../crates/etassia" }
+etassia-dim = { path = "../crates/etassia-dim" }
+serde_json = "1"
+
+[[bin]]
+name = "native"
+path = "fuzz_targets/native.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dot"
+path = "fuzz_targets/dot.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dim"
+path = "fuzz_targets/dim.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+members = []
+resolver = "2"
