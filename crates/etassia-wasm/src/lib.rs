@@ -175,6 +175,18 @@ mod tests {
         assert!(body.contains("data-etassia-version-triple=\""));
     }
 
+    #[test]
+    fn max_source_bytes_reports_limit_error() {
+        let src = b"flowchart TD\n  A --> B\n";
+        let opts = br#"{"max_source_bytes":4}"#;
+        let status = unsafe {
+            etassia_render_options(src.as_ptr(), src.len(), opts.as_ptr(), opts.len())
+        };
+        assert_eq!(status, 1);
+        let body = result_text();
+        assert!(body.contains("LimitError"));
+    }
+
     fn result_text() -> String {
         let ptr = etassia_result_ptr();
         let len = etassia_result_len();

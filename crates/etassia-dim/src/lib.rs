@@ -13,6 +13,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 pub const DIM_VERSION: &str = "0.1";
+/// Default deterministic source-size bound for DIM rendering (16 MiB).
+pub const MAX_SOURCE_BYTES: usize = 16 * 1024 * 1024;
 /// The layout engine crate and algorithm named in the version triple.
 pub const ELKR_VERSION: &str = "0.2.0";
 pub const ELKR_ALGORITHM: &str = "layered";
@@ -85,6 +87,7 @@ pub enum DimError {
     Json(String),
     Unsupported(String),
     Layout(String),
+    Limit(String),
 }
 
 impl fmt::Display for DimError {
@@ -93,6 +96,7 @@ impl fmt::Display for DimError {
             DimError::Json(m) => write!(f, "invalid DIM document: {m}"),
             DimError::Unsupported(m) => write!(f, "unsupported DIM feature: {m}"),
             DimError::Layout(m) => write!(f, "layout failed: {m}"),
+            DimError::Limit(m) => write!(f, "{m}"),
         }
     }
 }
@@ -104,6 +108,7 @@ impl DimError {
             DimError::Json(_) => "DimError",
             DimError::Unsupported(_) => "Unsupported",
             DimError::Layout(_) => "LayoutError",
+            DimError::Limit(_) => "LimitError",
         };
         let message = self.to_string();
         serde_json::json!({ "class": class, "message": message, "line": 0, "col": 0 }).to_string()

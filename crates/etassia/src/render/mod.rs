@@ -36,6 +36,9 @@ pub mod xychart;
 use crate::svg::{with_active_colors, with_active_font_family, with_active_theme, Theme};
 use crate::Error;
 
+/// Default deterministic source-size bound for native rendering (16 MiB).
+pub const MAX_SOURCE_BYTES: usize = 16 * 1024 * 1024;
+
 /// Render options accepted by [`render_with_options`]. Only options the Rust
 /// renderers can reproduce byte-identically are accepted; anything else is
 /// reported as `Unported` so the Ruby pipeline keeps the call.
@@ -47,6 +50,7 @@ pub struct RenderOptions {
     pub today: Option<String>,
     pub verbose: bool,
     pub metadata: bool,
+    pub max_source_bytes: Option<usize>,
 }
 
 impl RenderOptions {
@@ -85,6 +89,17 @@ impl RenderOptions {
                         _ => return Err(invalid("metadata must be a boolean")),
                     };
                 }
+                "max_source_bytes" => {
+                    options.max_source_bytes = match value {
+                        serde_json::Value::Null => None,
+                        serde_json::Value::Number(n) => Some(
+                            n.as_u64()
+                                .ok_or_else(|| invalid("max_source_bytes must be a non-negative integer"))?
+                                as usize,
+                        ),
+                        _ => return Err(invalid("max_source_bytes must be a non-negative integer")),
+                    };
+                }
                 other => return Err(Error::Unported(format!("option:{other}"))),
             }
         }
@@ -120,6 +135,15 @@ pub fn render(source: &str) -> Result<String, Error> {
 /// Render with engine options. Unsupported option values return `Unported`
 /// so callers can fall back to the Ruby pipeline.
 pub fn render_with_options(source: &str, options: &RenderOptions) -> Result<String, Error> {
+    let limit = options.max_source_bytes.unwrap_or(MAX_SOURCE_BYTES);
+    if source.len() > limit {
+        return Err(Error::Parse {
+            class: "LimitError".into(),
+            message: format!("source exceeds max_source_bytes ({limit})"),
+            line: 0,
+            col: 0,
+        });
+    }
     validate_options(source, options)?;
     let theme = match options.theme.as_deref() {
         None => directive_theme(source),
