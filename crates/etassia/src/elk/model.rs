@@ -104,11 +104,11 @@ impl Node {
         let m = v.as_object().ok_or_else(|| unported("node that is not a Hash"))?;
         for k in m.keys() {
             match k.as_str() {
-                "id" | "width" | "height" | "layoutOptions" | "labels" | "ports" | "children" | "edges" => {}
+                "id" | "width" | "height" | "layoutOptions" | "labels" | "ports" | "children" | "edges" | "metadata" | "stereotype" | "name" | "rows" | "requirement" | "element" => {}
                 other => return Err(unported(format!("node key {other}"))),
             }
         }
-        for k in ["labels", "ports", "children", "edges"] {
+        for k in ["ports", "children", "edges"] {
             empty_list(m, k)?;
         }
         let id = match m.get("id") {
@@ -161,7 +161,7 @@ impl Graph {
         let m = v.as_object().ok_or_else(|| unported("graph that is not a Hash"))?;
         for k in m.keys() {
             match k.as_str() {
-                "id" | "children" | "edges" | "layoutOptions" => {}
+                "id" | "children" | "edges" | "layoutOptions" | "metadata" | "class_defs" => {}
                 other => return Err(unported(format!("graph key {other}"))),
             }
         }
