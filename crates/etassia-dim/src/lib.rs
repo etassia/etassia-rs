@@ -851,6 +851,9 @@ pub(crate) fn dim_node_to_elk(node: &DimNode) -> elkr::ElkNode {
         children: node.children.iter().map(dim_node_to_elk).collect(),
         labels: Vec::new(),
         ports: node.ports.iter().map(dim_port_to_elk).collect(),
+        // Node shapes are applied by the DIM renderer after layout, matching
+        // the established DIM 0.1/0.2 byte geometry.
+        shape: None,
     }
 }
 
@@ -884,6 +887,10 @@ fn dim_edge_to_elk(e: &DimEdge) -> elkr::ElkEdge {
                 y: None,
                 width: Some(w),
                 height: Some(h),
+                placement: None,
+                side: None,
+                offset: None,
+                role: None,
             }
         })
         .collect();
