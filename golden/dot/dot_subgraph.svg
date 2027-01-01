@@ -1,23 +1,27 @@
 <svg
- width="85.44"
- height="174.0"
- viewBox="0 0 85.44 174.0"
+ width="305.0"
+ height="145.0"
+ viewBox="0 0 305.0 145.0"
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
  overflow="hidden"
  role="img"
 >
+<g id="cluster-cluster_0">
+  <rect fill="#e0e0e0" stroke="#000000" stroke-width="2.0" x="8.0" y="8.0" width="289.0" height="129.0" rx="5.0" ry="5.0"/>
+  <text fill="#000000" x="152.0" y="33.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Group</text>
+</g>
 <g id="edge-A_to_B">
-  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 42.7 62.0 L 42.7 112.0"/>
-  <polygon fill="#000000" stroke="#000000" points="42.7,112.0 46.7,104.0 38.7,104.0"/>
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 115.2 72.5 L 190.2 72.5"/>
+  <polygon fill="#000000" stroke="#000000" points="190.2,72.5 182.2,68.5 182.2,76.5"/>
 </g>
 <g id="node-A">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.0" y="8.0" width="69.44" height="54.0"/>
-  <text fill="#000000" x="42.72" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">A</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="45.75200000000001" y="45.5" width="69.44" height="54.0"/>
+  <text fill="#000000" x="80.47200000000001" y="78.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">A</text>
 </g>
 <g id="node-B">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.192" y="112.0" width="69.056" height="54.0"/>
-  <text fill="#000000" x="42.72" y="144.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">B</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="190.192" y="45.5" width="69.056" height="54.0"/>
+  <text fill="#000000" x="224.72" y="78.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">B</text>
 </g>
 </svg>

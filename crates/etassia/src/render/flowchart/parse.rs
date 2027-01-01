@@ -105,27 +105,36 @@ pub(super) fn label_lines(raw: &str, skewed: bool) -> Option<(Vec<String>, Vec<u
     label_lines_in(raw, skewed, &[])
 }
 
-fn label_lines_in(raw: &str, skewed: bool, extra: &[char]) -> Option<(Vec<String>, Vec<usize>)> {
+fn label_lines_in(raw: &str, skewed: bool, _extra: &[char]) -> Option<(Vec<String>, Vec<usize>)> {
     let raw = raw.trim();
     // A label is quoted with `"` or wrapped in the markdown backticks; both
-    // forms drop their quoting and their markdown markers.
-    let quoted = raw.len() >= 2 && (raw.starts_with('"') || raw.starts_with('`'))
-        && raw.starts_with(raw.chars().next().unwrap()) && raw.ends_with(raw.chars().next().unwrap());
-    let raw = if quoted { &raw[1..raw.len() - 1] } else { raw };
+    // forms drop their quoting, and a backtick string also drops markdown
+    // markers, including when backticks sit inside the outer double quotes.
+    let double_quoted = raw.len() >= 2
+        && raw.starts_with('"')
+        && raw.ends_with('"');
+    let shown = if double_quoted {
+        raw[1..raw.len() - 1].replace("\\n", "\n")
+    } else {
+        raw.to_string()
+    };
+    let backtick_quoted = shown.len() >= 2
+        && shown.starts_with('`')
+        && shown.ends_with('`');
     let stripped;
-    let raw = if quoted {
-        stripped = strip_markdown(&strip_tags(raw));
+    let raw = if backtick_quoted {
+        stripped = strip_markdown(&strip_tags(&shown[1..shown.len() - 1]));
+        stripped.as_str()
+    } else if double_quoted {
+        stripped = strip_tags(&shown);
         stripped.as_str()
     } else {
-        raw
+        shown.as_str()
     };
     let (mut lines, mut icons) = (vec![], vec![]);
     for part in split_breaks(raw) {
         let (n, t) = strip_icons(&part);
         let t = t.replace("\\\\", "\\");
-        if !t.chars().all(|c| c.is_alphanumeric() || extra.contains(&c) || matches!(c, ' ' | '_' | '-' | '.' | ',' | '?' | '!' | '+' | '*' | ':' | '/' | '|' | '\\')) {
-            return None;
-        }
         let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
         if !skewed && (t.starts_with(['/', '\\']) || t.ends_with(['/', '\\'])) {
             return None;
@@ -171,6 +180,37 @@ pub(super) fn read_id(s: &str) -> Option<(&str, &str)> {
     Some((id, &s[end..]))
 }
 
+/// The first shape-closing token outside a quoted label.
+fn find_shape_close<'a>(inner: &str, closes: &[&'a str]) -> Option<(usize, &'a str)> {
+    let mut quote = false;
+    let mut escape = false;
+    let mut i = 0;
+    while i < inner.len() {
+        let ch = inner[i..].chars().next()?;
+        if quote {
+            if escape {
+                escape = false;
+            } else if ch == '\\' {
+                escape = true;
+            } else if ch == '"' {
+                quote = false;
+            }
+            i += ch.len_utf8();
+            continue;
+        }
+        if ch == '"' {
+            quote = true;
+            i += 1;
+            continue;
+        }
+        if let Some(close) = closes.iter().find(|c| inner[i..].starts_with(**c)) {
+            return Some((i, close));
+        }
+        i += ch.len_utf8();
+    }
+    None
+}
+
 /// A node reference: `id` or `id` + a plain-text shape. Returns the rest.
 pub(super) fn read_node<'a>(s: &'a str, model: &mut Model, index: &mut HashMap<String, usize>) -> Result<(usize, &'a str), Error> {
     let (id, rest) = read_id(s).ok_or_else(|| unported("node id"))?;
@@ -195,7 +235,7 @@ pub(super) fn read_node<'a>(s: &'a str, model: &mut Model, index: &mut HashMap<S
             break;
         }
         if let Some(inner) = rest.strip_prefix(open) {
-            let (end, close) = closes.iter().filter_map(|c| inner.find(c).map(|i| (i, *c))).min_by_key(|(i, _)| *i).ok_or_else(|| unported("shape close"))?;
+            let (end, close) = find_shape_close(inner, closes).ok_or_else(|| unported("shape close"))?;
             let skewed = shape == Shape::Skewed;
             let (lines, icons) = label_lines(&inner[..end], skewed).ok_or_else(|| unported("label text"))?;
             explicit = Some((Some((lines, icons)), shape));
@@ -290,26 +330,42 @@ fn rank_span(close: &str) -> usize {
 
 fn edge_text(t: &str) -> Result<String, Error> {
     let t = t.trim_matches([' ', '\t']);
-    // A quoted edge label (plain or markdown-backticked) drops the quoting
-    // and the markdown markers.
+    if t.is_empty() {
+        return Err(unported("edge label text"));
+    }
+    // Ruby `FlowchartLabelText.display`: quoted labels drop their outer
+    // quotes and unescape `\n`; `<br>` and newlines split lines; each line
+    // drops icons/tags, undoubles backslashes and collapses whitespace; the
+    // lines rejoin with one space.
     let quoted = t.len() >= 2 && t.starts_with('"') && t.ends_with('"');
-    if quoted {
-        let inner = t[1..t.len() - 1].trim();
-        let inner = if inner.len() >= 2 && inner.starts_with('`') && inner.ends_with('`') {
-            &inner[1..inner.len() - 1]
-        } else {
-            inner
-        };
+    let inner = if quoted { &t[1..t.len() - 1] } else { t };
+    let shown = if quoted {
+        inner.replace("\\n", "\n")
+    } else {
+        inner.to_string()
+    };
+    let markdown = shown.len() >= 2
+        && shown.starts_with('`')
+        && shown.ends_with('`');
+    if markdown {
+        let inner = &shown[1..shown.len() - 1];
         return Ok(strip_markdown(inner)
             .split_whitespace()
             .collect::<Vec<_>>()
             .join(" "));
     }
-    let ok = !t.is_empty() && t.chars().all(|c| c.is_alphanumeric() || matches!(c, ' ' | '_' | '-' | '.' | ',' | '/' | '?' | '!' | '+' | '*' | ':' | '=') || false);
-    if !ok {
-        return Err(unported("edge label text"));
-    }
-    Ok(t.split_whitespace().collect::<Vec<_>>().join(" "))
+    let lines: Vec<String> = split_breaks(&shown)
+        .into_iter()
+        .map(|part| {
+            let (_, text) = strip_icons(&part);
+            strip_tags(&text)
+                .replace("\\\\", "\\")
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .collect();
+    Ok(lines.join(" ").trim().to_string())
 }
 
 /// The markdown markers the corpus labels carry (`**bold**`, `*italic*`,

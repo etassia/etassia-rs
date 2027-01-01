@@ -1,0 +1,10 @@
+digraph G {
+  subgraph cluster_outer {
+    label="Outer";
+    subgraph cluster_inner {
+      label="Inner";
+      A -> B;
+    }
+    B -> C;
+  }
+}

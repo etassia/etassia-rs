@@ -1,0 +1,39 @@
+<svg
+ width="466.0"
+ height="170.0"
+ viewBox="0 0 466.0 170.0"
+ version="1.2"
+ baseProfile="tiny"
+ xmlns="http://www.w3.org/2000/svg"
+ overflow="hidden"
+ role="img"
+>
+<g id="cluster-cluster_outer">
+  <rect fill="#e0e0e0" stroke="#000000" stroke-width="2.0" x="8.0" y="8.0" width="450.0" height="154.0" rx="5.0" ry="5.0"/>
+  <text fill="#000000" x="233.0" y="26.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Outer</text>
+</g>
+<g id="cluster-cluster_inner">
+  <rect fill="#e0e0e0" stroke="#000000" stroke-width="2.0" x="16.0" y="33.0" width="289.0" height="104.0" rx="5.0" ry="5.0"/>
+  <text fill="#000000" x="160.216" y="51.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Inner</text>
+</g>
+<g id="edge-A_to_B">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 123.4 85.0 L 198.4 85.0"/>
+  <polygon fill="#000000" stroke="#000000" points="198.4,85.0 190.4,81.0 190.4,89.0"/>
+</g>
+<g id="edge-B_to_C">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 267.5 85.0 L 380.2 85.0"/>
+  <polygon fill="#000000" stroke="#000000" points="380.2,85.0 372.2,81.0 372.2,89.0"/>
+</g>
+<g id="node-A">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="53.96800000000002" y="58.0" width="69.44" height="54.0"/>
+  <text fill="#000000" x="88.68800000000002" y="90.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">A</text>
+</g>
+<g id="node-B">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="198.40800000000002" y="58.0" width="69.056" height="54.0"/>
+  <text fill="#000000" x="232.936" y="90.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">B</text>
+</g>
+<g id="node-C">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="380.216" y="58.0" width="69.568" height="54.0"/>
+  <text fill="#000000" x="415.0" y="90.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">C</text>
+</g>
+</svg>

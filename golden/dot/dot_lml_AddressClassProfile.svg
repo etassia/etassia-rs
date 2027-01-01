@@ -1,0 +1,75 @@
+<svg
+ width="512.32"
+ height="526.0"
+ viewBox="0 0 512.32 526.0"
+ version="1.2"
+ baseProfile="tiny"
+ xmlns="http://www.w3.org/2000/svg"
+ overflow="hidden"
+ role="img"
+>
+<g id="edge-AddressProfile_to_AddressComponentProfile">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 119.0 62.0 L 226.5 160.0"/>
+  <polygon fill="#000000" stroke="#000000" points="226.5,160.0 223.3,151.7 217.9,157.6"/>
+  <rect fill="#ffffff" stroke="none" x="70.75" y="82.4" width="204.0" height="36.0"/>
+  <text fill="#000000" x="172.75" y="106.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">+componentProfile 0..* defines ▶</text>
+</g>
+<g id="edge-AddressProfile_to_AddressClassProfile">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 104.2 62.0 L 241.4 312.0"/>
+  <polygon fill="#000000" stroke="#000000" points="241.3,312.0 241.0,303.1 234.0,306.9"/>
+  <rect fill="#ffffff" stroke="none" x="70.80000000000001" y="158.4" width="204.0" height="36.0"/>
+  <text fill="#000000" x="172.8" y="182.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">+addressProfile 0..* defines ▶</text>
+</g>
+<g id="edge-AddressClassProfile_to_AttributeProfile">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 230.8 366.0 L 138.6 464.0"/>
+  <polygon fill="#000000" stroke="#000000" points="138.6,464.0 147.0,460.9 141.2,455.4"/>
+  <rect fill="#ffffff" stroke="none" x="82.69999999999999" y="386.4" width="204.0" height="36.0"/>
+  <text fill="#000000" x="184.7" y="410.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">+attributeProfile +addressClassProfile</text>
+</g>
+<g id="edge-AddressClassProfile_to_ProfileCompliantAddress">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 276.0 366.0 L 348.0 464.0"/>
+  <polygon fill="#000000" stroke="#000000" points="348.0,464.0 346.5,455.2 340.0,459.9"/>
+  <rect fill="#ffffff" stroke="none" x="210.0" y="386.4" width="204.0" height="36.0"/>
+  <text fill="#000000" x="312.0" y="410.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">◀ compliesWith +profile 1..1</text>
+</g>
+<g id="edge-AddressComponentProfile_to_AddressClassProfile">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 256.2 214.0 L 256.2 312.0"/>
+  <polygon fill="#000000" stroke="#000000" points="256.2,312.0 260.2,304.0 252.2,304.0"/>
+  <rect fill="#ffffff" stroke="none" x="154.24" y="242.4" width="203.92" height="20.0"/>
+  <text fill="#000000" x="256.2" y="258.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">+componentProfile ◀ uses</text>
+</g>
+<g id="edge-AddressComponentProfile_to_AttributeProfile">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 243.5 214.0 L 125.9 464.0"/>
+  <polygon fill="#000000" stroke="#000000" points="125.9,464.0 132.9,458.5 125.7,455.1"/>
+  <rect fill="#ffffff" stroke="none" x="82.69999999999999" y="310.4" width="204.0" height="36.0"/>
+  <text fill="#000000" x="184.7" y="334.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">+attributeProfile +addressClassProfile</text>
+</g>
+<g id="edge-InterchangeAddressClassProfile_to_AddressClassProfile">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 353.1 62.0 L 265.6 312.0"/>
+  <polygon fill="#000000" stroke="#000000" points="265.6,312.0 272.0,305.8 264.5,303.1"/>
+</g>
+<g id="node-AddressProfile">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.0" y="8.0" width="162.832" height="54.0"/>
+  <text fill="#000000" x="89.416" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">AddressProfile</text>
+</g>
+<g id="node-AddressClassProfile">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="156.92000000000002" y="312.0" width="198.48" height="54.0"/>
+  <text fill="#000000" x="256.16" y="344.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">AddressClassProfile</text>
+</g>
+<g id="node-AddressComponentProfile">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="134.00800000000004" y="160.0" width="244.304" height="54.0"/>
+  <text fill="#000000" x="256.16" y="192.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">AddressComponentProfile</text>
+</g>
+<g id="node-AttributeProfile">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="26.56000000000003" y="464.0" width="173.264" height="54.0"/>
+  <text fill="#000000" x="113.19200000000004" y="496.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">AttributeProfile</text>
+</g>
+<g id="node-ProfileCompliantAddress">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="249.82400000000004" y="464.0" width="235.936" height="54.0"/>
+  <text fill="#000000" x="367.79200000000003" y="496.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">ProfileCompliantAddress</text>
+</g>
+<g id="node-InterchangeAddressClassProfile">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="220.83200000000002" y="8.0" width="283.488" height="54.0"/>
+  <text fill="#000000" x="362.576" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">InterchangeAddressClassProfile</text>
+</g>
+</svg>

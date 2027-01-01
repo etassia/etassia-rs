@@ -1,0 +1,14 @@
+digraph G {
+  Entity [
+    shape="plain"
+    label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+        <TR><TD ALIGN="CENTER"><B>Entity</B></TD></TR>
+        <TR><TD ALIGN="LEFT">+id : Identifier&#91;1&#93;</TD></TR>
+        <TR><TD ALIGN="LEFT">+name : Text&#91;0..*&#93;</TD></TR>
+      </TABLE>
+    >
+  ];
+  Entity -> Other [label="has"];
+  Other [label=<Other<BR/>second line>];
+}
