@@ -150,7 +150,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "etassia"
-version = "0.3.0"
+version = "0.2.3"
 dependencies = [
  "num-bigint",
  "num-integer",
@@ -163,7 +163,7 @@ dependencies = [
 
 [[package]]
 name = "etassia-dim"
-version = "0.3.0"
+version = "0.2.3"
 dependencies = [
  "elkr",
  "serde",
@@ -173,7 +173,7 @@ dependencies = [
 
 [[package]]
 name = "etassia-ffi"
-version = "0.3.0"
+version = "0.2.3"
 dependencies = [
  "etassia",
  "etassia-dim",
@@ -182,7 +182,7 @@ dependencies = [
 
 [[package]]
 name = "etassia-wasm"
-version = "0.3.0"
+version = "0.2.3"
 dependencies = [
  "etassia",
  "etassia-dim",
