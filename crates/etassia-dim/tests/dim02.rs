@@ -144,10 +144,7 @@ fn the_express_example_covers_the_annex_d_formations() {
         svg.contains("<ellipse "),
         "subtype constraint ellipse missing"
     );
-    assert!(
-        svg.contains(" rx=\"8.0\" ry=\"8.0\""),
-        "rounded box missing"
-    );
+    assert!(svg.contains(" rx=\""), "rounded box missing");
     assert!(svg.contains("<g id=\"schema-example\">"));
     assert!(svg.contains("<a href=\"1\">"));
     // edge formations: thin/dashed/thick lines, open circle and open arrow glyphs
@@ -156,7 +153,7 @@ fn the_express_example_covers_the_annex_d_formations() {
         "thick subtype line missing"
     );
     assert!(
-        svg.contains("stroke-dasharray=\"6.0 4.0\""),
+        svg.contains("stroke-dasharray=\"5.0 5.0\""),
         "dashed line missing"
     );
     assert!(svg.contains("<circle "), "open-circle glyph missing");
@@ -185,7 +182,7 @@ fn node_shape_stroke_bars_frame_and_divider_render() {
     assert_svg_tiny_rfc_conformant(&svg);
     assert!(
         svg.contains(
-            "stroke-dasharray=\"6.0 4.0\" x=\"0.0\" y=\"0.0\" width=\"110.0\" height=\"40.0\""
+            "stroke-dasharray=\"5.0 5.0\" x=\"0.0\" y=\"0.0\" width=\"110.0\" height=\"40.0\""
         ),
         "{svg}"
     );
@@ -212,7 +209,7 @@ fn node_shape_stroke_bars_frame_and_divider_render() {
     )
     .unwrap();
     assert!(
-        svg.contains("rx=\"8.0\" ry=\"8.0\" x=\"0.0\" y=\"0.0\" width=\"90.0\" height=\"36.0\""),
+        svg.contains("rx=\"18.0\" ry=\"18.0\" x=\"0.0\" y=\"0.0\" width=\"90.0\" height=\"36.0\""),
         "{svg}"
     );
 
@@ -231,7 +228,7 @@ fn node_shape_stroke_bars_frame_and_divider_render() {
         "<rect fill=\"#ffffff\" stroke=\"#000000\" stroke-width=\"1.0\" x=\"0.0\" y=\"0.0\" width=\"200.0\" height=\"64.0\"/>"
     ), "{svg}");
     assert!(
-        svg.contains("rx=\"8.0\" ry=\"8.0\" x=\"3.0\" y=\"3.0\" width=\"194.0\" height=\"40.0\""),
+        svg.contains("rx=\"20.0\" ry=\"20.0\" x=\"3.0\" y=\"3.0\" width=\"194.0\" height=\"40.0\""),
         "{svg}"
     );
     assert!(svg.contains(">schema.def</text>"));
@@ -250,40 +247,46 @@ fn node_shape_stroke_bars_frame_and_divider_render() {
     .unwrap();
     assert!(
         svg.contains(
-            "stroke-dasharray=\"6.0 4.0\" x=\"0.0\" y=\"0.0\" width=\"200.0\" height=\"44.0\""
+            "stroke-dasharray=\"5.0 5.0\" x=\"0.0\" y=\"0.0\" width=\"200.0\" height=\"44.0\""
         ),
         "{svg}"
     );
     assert!(
-        svg.contains("rx=\"8.0\" ry=\"8.0\" x=\"3.0\" y=\"3.0\" width=\"194.0\" height=\"38.0\""),
+        svg.contains("rx=\"19.0\" ry=\"19.0\" x=\"3.0\" y=\"3.0\" width=\"194.0\" height=\"38.0\""),
         "{svg}"
     );
 
-    // bars: two vertical rules inside the right edge (simple type)
+    // bars: one inner rule inset a tenth of the width, forming the
+    // double rule with the shape outline (simple type)
     let svg = etassia_dim::render(
         r#"{"dim":"0.2","notation":"express-g","graph":{"id":"r","children":[
           {"id":"n","bars":"right","width":100,"height":36,
            "content":[{"kind":"label","text":"STRING","role":"title"}]}]}}"#,
     )
     .unwrap();
-    assert_eq!(svg.matches("<line ").count(), 2, "{svg}");
+    assert_eq!(svg.matches("<line ").count(), 1, "{svg}");
     let xs = numeric_attr(&svg, "x1");
-    assert_eq!(xs, vec![94.0, 97.0], "{xs:?}");
-    assert!(numeric_attr(&svg, "y1").iter().all(|&y| y == 2.0));
+    assert_eq!(xs, vec![90.0], "{xs:?}");
+    assert!(numeric_attr(&svg, "y1").iter().all(|&y| y == 0.0));
+    assert!(numeric_attr(&svg, "y2").iter().all(|&y| y == 36.0));
 
-    // bars left with a dashed outline (SELECT)
+    // bars left with a dashed outline (SELECT): the inner rule is dashed too
     let svg = etassia_dim::render(
         r#"{"dim":"0.2","notation":"express-g","graph":{"id":"r","children":[
           {"id":"n","bars":"left","stroke":"dashed","width":110,"height":36,
            "content":[{"kind":"label","text":"choice","role":"title"}]}]}}"#,
     )
     .unwrap();
-    assert_eq!(svg.matches("<line ").count(), 2, "{svg}");
+    assert_eq!(svg.matches("<line ").count(), 1, "{svg}");
     let xs = numeric_attr(&svg, "x1");
-    assert_eq!(xs, vec![3.0, 6.0], "{xs:?}");
+    assert_eq!(xs, vec![11.0], "{xs:?}");
+    assert!(
+        svg.contains("stroke-width=\"1.0\" stroke-dasharray=\"5.0 5.0\" x1=\"11.0\""),
+        "{svg}"
+    );
     assert!(
         svg.contains(
-            "stroke-dasharray=\"6.0 4.0\" x=\"0.0\" y=\"0.0\" width=\"110.0\" height=\"36.0\""
+            "stroke-dasharray=\"5.0 5.0\" x=\"0.0\" y=\"0.0\" width=\"110.0\" height=\"36.0\""
         ),
         "{svg}"
     );
@@ -373,7 +376,7 @@ fn edge_lines_ends_and_style_precedence_render_as_primitives() {
     assert!(!solid.contains("stroke-dasharray"));
     // dashed: dash pattern plus an open arrow polyline
     let dashed = group("dashed");
-    assert!(dashed.contains("stroke-dasharray=\"6.0 4.0\""));
+    assert!(dashed.contains("stroke-dasharray=\"5.0 5.0\""));
     assert!(dashed.contains("<polyline "), "{dashed}");
     // thick: heavier stroke, glyphs at both ends
     let thick = group("thick");

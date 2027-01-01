@@ -135,9 +135,9 @@ the EXPRESS-G construct (ISO 10303-11 Annex D) each formation draws.
 
 | Field | Values | Drawn formation |
 |---|---|---|
-| `shape` | `"rect"` (default) \| `"rounded"` \| `"ellipse"` | Outline family: rectangle, rounded rectangle, or ellipse inscribed in the node box. |
+| `shape` | `"rect"` (default) \| `"rounded"` \| `"ellipse"` | Outline family: rectangle, rounded (a pill/stadium with fully rounded ends, as an EXPRESS-G page or inter-schema reference symbol), or ellipse inscribed in the node box. |
 | `stroke` | `"solid"` (default) \| `"dashed"` | Outline style. |
-| `bars` | `"none"` (default) \| `"left"` \| `"right"` | Double vertical rule inside the left or right edge of the shape. |
+| `bars` | `"none"` (default) \| `"left"` \| `"right"` | Double vertical rule at the left or right edge of the shape: the shape outline plus one inner vertical rule inset one tenth of the width (the ISO 10303-11 Annex D simple/SELECT/ENUMERATION symbol). |
 | `frame` | `"none"` (default) \| `"solid"` \| `"dashed"` | Enclosing rectangular frame around the shape. |
 | `divider` | boolean (default `false`) | Horizontal header rule inside the shape; the first content line sits in the upper band, following content lines in the lower band. |
 | `link` | `{ "href": "...", "title"?: "...", "target"?: "..." }` | Wraps the node's ink in an `<a href="...">` (section 3.7). |

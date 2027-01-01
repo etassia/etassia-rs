@@ -29,7 +29,6 @@ const PARALLEL_EDGE_SPACING: f64 = 8.0;
 const LOOP_EXTENT: f64 = 24.0;
 const LOOP_SPACING: f64 = 12.0;
 const SIDE_MARGIN: f64 = 4.0;
-const ROUNDED_RADIUS: f64 = 8.0;
 /// The DIM 0.2 `offset` default: labels sit at their side anchor.
 const DEFAULT_LABEL_OFFSET: f64 = 0.0;
 /// The elkrb CENTER lift for the DIM 0.1 `label` member.
@@ -40,7 +39,7 @@ const LEGACY_LABEL_GAP: f64 = 5.0;
 const LINE_WIDTH: f64 = 2.0;
 const THICK_LINE_WIDTH: f64 = 3.5;
 const GLYPH_STROKE_WIDTH: f64 = 1.5;
-const DASH_PATTERN: &str = "6.0 4.0";
+const DASH_PATTERN: &str = "5.0 5.0";
 const FONT_FAMILY: &str = "sans-serif";
 const FONT_SIZE: &str = "14.0";
 const CIRCLE_RADIUS: f64 = 4.0;
@@ -52,9 +51,10 @@ const OPEN_TRIANGLE_LEN: f64 = 10.0;
 const OPEN_TRIANGLE_HALF_WIDTH: f64 = 5.0;
 const DIAMOND_LEN: f64 = 12.0;
 const DIAMOND_HALF_WIDTH: f64 = 4.0;
-const BAR_INSET: f64 = 3.0;
-const BAR_GAP: f64 = 3.0;
-const BAR_VERTICAL_MARGIN: f64 = 2.0;
+/// The inset of the single inner rule that, with the shape outline,
+/// forms the double rule of simple, SELECT and ENUMERATION symbols
+/// (JSDAI/Annex D: one tenth of the shape width).
+const BAR_INSET_FRACTION: f64 = 0.1;
 const FRAME_INSET: f64 = 3.0;
 const EXTRA_LINE_HEIGHT: f64 = 18.0;
 const CONTENT_LINE_HEIGHT: f64 = 18.0;
@@ -355,6 +355,9 @@ struct SideAnchor {
     current: f64,
     origin: f64,
     extent: f64,
+    /// Inheritance/extension (thick) edges sharing this node side form
+    /// one branching trunk, as in the Annex D subtype tree.
+    thick: bool,
 }
 
 /// The side anchor coordinate for `rank` of `count` edges on a side of
@@ -377,24 +380,48 @@ fn side_anchor_coordinates(origin: f64, extent: f64, count: usize) -> Vec<f64> {
 }
 
 fn distribute_side_shifts(groups: &mut BTreeMap<String, Vec<SideAnchor>>, shifts: &mut [f64]) {
-    for members in groups.values_mut() {
+    for members in groups.values() {
         if members.len() < 2 {
             continue;
         }
-        members.sort_by(|a, b| {
-            a.other
-                .partial_cmp(&b.other)
+        // Thick inheritance/extension edges share one trunk anchor (their
+        // routes overlap into the branching rail of the Annex D subtype
+        // tree); every other edge gets its own anchor slot.
+        let mut thick_members: Vec<usize> = Vec::new();
+        let mut units: Vec<(f64, usize, Vec<usize>)> = Vec::new();
+        for (index, member) in members.iter().enumerate() {
+            if member.thick {
+                thick_members.push(index);
+            } else {
+                units.push((member.other, member.edge, vec![index]));
+            }
+        }
+        if !thick_members.is_empty() {
+            let average = thick_members.iter().map(|&i| members[i].other).sum::<f64>()
+                / thick_members.len() as f64;
+            let first_edge = thick_members
+                .iter()
+                .map(|&i| members[i].edge)
+                .min()
+                .unwrap_or(0);
+            units.push((average, first_edge, thick_members));
+        }
+        units.sort_by(|a, b| {
+            a.0.partial_cmp(&b.0)
                 .unwrap_or(std::cmp::Ordering::Equal)
-                .then(a.edge.cmp(&b.edge))
+                .then(a.1.cmp(&b.1))
         });
         let origin = members[0].origin;
         let extent = members[0].extent;
-        for (member, coord) in
-            members
+        for ((_, _, member_indices), coord) in
+            units
                 .iter()
-                .zip(side_anchor_coordinates(origin, extent, members.len()))
+                .zip(side_anchor_coordinates(origin, extent, units.len()))
         {
-            shifts[member.edge] = coord - member.current;
+            for &index in member_indices {
+                let member = members[index];
+                shifts[member.edge] = coord - member.current;
+            }
         }
     }
 }
@@ -463,6 +490,7 @@ fn distribute_side_anchors(
                     current,
                     origin,
                     extent,
+                    thick: edge.line == Some(LineStyle::Thick),
                 });
         }
         if !resolved.target_is_port {
@@ -481,6 +509,7 @@ fn distribute_side_anchors(
                     current,
                     origin,
                     extent,
+                    thick: edge.line == Some(LineStyle::Thick),
                 });
         }
     }
@@ -649,7 +678,7 @@ fn clip_to_shape(shape: NodeShape, geometry: Geometry, px: f64, py: f64) -> Poin
             // port or an outlier route still attaches to the outline)
             let px = px.clamp(x, x + w);
             let py = py.clamp(y, y + h);
-            let r = ROUNDED_RADIUS.min(w / 2.0).min(h / 2.0);
+            let r = (w / 2.0).min(h / 2.0);
             if r <= 0.0 {
                 return Point { x: px, y: py };
             }
@@ -1659,7 +1688,7 @@ fn render_nodes(s: &mut String, nodes: &[DimNode], laid: &[ElkNode], ox: f64, oy
 /// bottom outlines at that x.
 fn bar_span(shape: NodeShape, sx: f64, sy: f64, sw: f64, sh: f64, bar_x: f64) -> (f64, f64) {
     match shape {
-        NodeShape::Rect => (sy + BAR_VERTICAL_MARGIN, sy + sh - BAR_VERTICAL_MARGIN),
+        NodeShape::Rect => (sy, sy + sh),
         NodeShape::Ellipse => {
             let rx = sw / 2.0;
             let ry = sh / 2.0;
@@ -1675,7 +1704,7 @@ fn bar_span(shape: NodeShape, sx: f64, sy: f64, sw: f64, sh: f64, bar_x: f64) ->
             (cy - half, cy + half)
         }
         NodeShape::Rounded => {
-            let r = ROUNDED_RADIUS.min(sw / 2.0).min(sh / 2.0);
+            let r = (sw / 2.0).min(sh / 2.0);
             let (mut top, mut bottom) = (sy, sy + sh);
             let corner = if bar_x < sx + r {
                 Some(bar_x - (sx + r))
@@ -1747,7 +1776,7 @@ fn push_node_ink(s: &mut String, node: &DimNode, x: f64, y: f64, w: f64, h: f64)
         }
         NodeShape::Rect | NodeShape::Rounded => {
             let radius_attr = if shape == NodeShape::Rounded {
-                let radius = ROUNDED_RADIUS.min(sw / 2.0).min(sh / 2.0);
+                let radius = (sw / 2.0).min(sh / 2.0);
                 format!(" rx=\"{}\" ry=\"{}\"", f(radius), f(radius))
             } else {
                 String::new()
@@ -1765,18 +1794,18 @@ fn push_node_ink(s: &mut String, node: &DimNode, x: f64, y: f64, w: f64, h: f64)
     match node.bars.unwrap_or(Bars::None) {
         Bars::None => {}
         side => {
-            let (x1, x2) = if side == Bars::Left {
-                (sx + BAR_INSET, sx + BAR_INSET + BAR_GAP)
-            } else {
-                (sx + sw - BAR_INSET - BAR_GAP, sx + sw - BAR_INSET)
+            // One inner rule inset by a tenth of the width: with the
+            // shape outline it forms the double rule of simple, SELECT
+            // and ENUMERATION symbols (JSDAI Annex D rendering).
+            let bar_x = match side {
+                Bars::Left => sx + sw * BAR_INSET_FRACTION,
+                Bars::Right => sx + sw - sw * BAR_INSET_FRACTION,
+                Bars::None => sx,
             };
-            for bar_x in [x1, x2] {
-                let (y1, y2) = bar_span(shape, sx, sy, sw, sh, bar_x);
-                if y2 <= y1 {
-                    continue;
-                }
+            let (y1, y2) = bar_span(shape, sx, sy, sw, sh, bar_x);
+            if y2 > y1 {
                 s.push_str(&format!(
-                    "  <line fill=\"none\" stroke=\"#000000\" stroke-width=\"1.0\" x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\"/>\n",
+                    "  <line fill=\"none\" stroke=\"#000000\" stroke-width=\"1.0\"{dash_attr} x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\"/>\n",
                     f(bar_x),
                     f(y1),
                     f(bar_x),
@@ -1931,7 +1960,7 @@ mod tests {
         // a point in the top-right corner square pulls onto the corner arc
         let p = clip_to_shape(NodeShape::Rounded, g, 80.0, 2.0);
         assert!(p.x < 80.0, "{p:?}");
-        let r = ROUNDED_RADIUS.min(40.0).min(10.0);
+        let r = (80.0 / 2.0_f64).min(20.0 / 2.0_f64);
         let cx = 80.0 - r;
         let cy = r;
         let distance = ((p.x - cx).powi(2) + (p.y - cy).powi(2)).sqrt();
@@ -1973,6 +2002,49 @@ mod tests {
         assert_eq!(seven.first().copied(), Some(4.0));
         assert_eq!(seven.last().copied(), Some(36.0));
         assert!((seven[1] - seven[0] - 32.0 / 6.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn thick_edges_share_one_trunk_anchor_while_thin_edges_spread() {
+        let mut groups: BTreeMap<String, Vec<SideAnchor>> = BTreeMap::new();
+        groups.insert(
+            "a".to_string(),
+            vec![
+                SideAnchor {
+                    edge: 0,
+                    other: 10.0,
+                    current: 20.0,
+                    origin: 0.0,
+                    extent: 40.0,
+                    thick: true,
+                },
+                SideAnchor {
+                    edge: 1,
+                    other: 20.0,
+                    current: 20.0,
+                    origin: 0.0,
+                    extent: 40.0,
+                    thick: true,
+                },
+                SideAnchor {
+                    edge: 2,
+                    other: 5.0,
+                    current: 20.0,
+                    origin: 0.0,
+                    extent: 40.0,
+                    thick: false,
+                },
+            ],
+        );
+        let mut shifts = vec![0.0; 3];
+        distribute_side_shifts(&mut groups, &mut shifts);
+        assert_eq!(
+            shifts[0], shifts[1],
+            "thick edges must share a trunk anchor"
+        );
+        assert_ne!(shifts[0], shifts[2], "the thin edge needs its own anchor");
+        assert!((shifts[0] - 4.0).abs() < 1e-9, "{shifts:?}");
+        assert!((shifts[2] + 4.0).abs() < 1e-9, "{shifts:?}");
     }
 
     #[test]
