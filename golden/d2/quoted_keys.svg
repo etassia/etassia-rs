@@ -1,0 +1,41 @@
+<svg
+ width="232.256"
+ height="280.312"
+ viewBox="0 0 232.256 280.312"
+ version="1.2"
+ baseProfile="tiny"
+ xmlns="http://www.w3.org/2000/svg"
+ overflow="hidden"
+ role="img"
+>
+<g id="edge-api_v2_to_db">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 165.1 62.0 L 123.3 218.3"/>
+  <polygon fill="#000000" stroke="#000000" points="123.3,218.3 129.3,211.6 121.5,209.6"/>
+  <rect fill="#ffffff" stroke="none" x="116.02399999999999" y="119.55000000000001" width="56.352" height="20.0"/>
+  <text fill="#000000" x="144.2" y="135.15" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">queries</text>
+</g>
+<g id="edge-a_to_b">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 51.6 58.0 L 109.6 146.4"/>
+  <polygon fill="#000000" stroke="#000000" points="51.6,58.0 52.6,66.9 59.3,62.5"/>
+  <polygon fill="#000000" stroke="#000000" points="109.6,146.4 108.5,137.5 101.8,141.9"/>
+</g>
+<g id="edge-b_to_db">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 116.1 168.3 L 116.1 218.3"/>
+</g>
+<g id="node-api_v2">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="120.4" y="8.0" width="103.856" height="54.0"/>
+  <text fill="#000000" x="172.328" y="40.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">API v2</text>
+</g>
+<g id="node-db">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="53.400000000000006" y="218.312" width="125.456" height="54.0"/>
+  <text fill="#000000" x="116.12800000000001" y="250.912" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Database</text>
+</g>
+<g id="node-a">
+  <polygon fill="#ffffff" stroke="#000000" stroke-width="2.0" points="39.2,8.0 70.4,39.2 39.2,70.4 8.0,39.2"/>
+  <text fill="#000000" x="39.2" y="44.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">a</text>
+</g>
+<g id="node-b">
+  <circle fill="#ffffff" stroke="#000000" stroke-width="2.0" cx="116.128" cy="156.356" r="11.956"/>
+  <text fill="#000000" x="116.128" y="161.956" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">b</text>
+</g>
+</svg>

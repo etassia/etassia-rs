@@ -647,3 +647,27 @@ pub fn detect_dot(source: &str) -> bool {
     });
     re.is_match(source)
 }
+
+/// Whether the raw source claims to be a Structurizr DSL workspace.
+pub fn detect_structurizr(source: &str) -> bool {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    let re = CELL.get_or_init(|| {
+        Regex::new(
+            r#"(?s)\A(?:(?:\s+)|(?:(?://|#)[^\n]*\n)|(?:/\*(?:[^*]|\*+[^*/])*\*+/)|(?:![^\n]*\n))*(?:\x{FEFF})?workspace(?:\s|\{|")"#,
+        )
+        .expect("structurizr detect pattern")
+    });
+    re.is_match(source)
+}
+
+/// Whether the raw source claims to be a D2 diagram.
+pub fn detect_d2(source: &str) -> bool {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    let re = CELL.get_or_init(|| {
+        Regex::new(
+            r#"(?s)\A(?:\s|#[^\n]*\n)*(?:direction\s*:|shape\s*:|vars\s*:|classes\s*:|(?:[A-Za-z_][A-Za-z0-9_.-]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*->|(?:[A-Za-z_][A-Za-z0-9_.-]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*:\s*(?:"|\{|[^\n]*\n|\z))"#,
+        )
+        .expect("d2 detect pattern")
+    });
+    re.is_match(source)
+}

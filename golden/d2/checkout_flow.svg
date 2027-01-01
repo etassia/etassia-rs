@@ -1,0 +1,49 @@
+<svg
+ width="966.472"
+ height="120.0"
+ viewBox="0 0 966.472 120.0"
+ version="1.2"
+ baseProfile="tiny"
+ xmlns="http://www.w3.org/2000/svg"
+ overflow="hidden"
+ role="img"
+>
+<g id="cluster-core">
+  <rect fill="#e0e0e0" stroke="#000000" stroke-width="2.0" x="221.0" y="8.0" width="737.0" height="104.0" rx="5.0" ry="5.0"/>
+  <text fill="#000000" x="589.472" y="26.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Core platform</text>
+</g>
+<g id="edge-core_gateway_to_core_orders">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 403.8 60.0 L 548.6 60.0"/>
+  <polygon fill="#000000" stroke="#000000" points="548.6,60.0 540.6,56.0 540.6,64.0"/>
+  <rect fill="#ffffff" stroke="none" x="426.81653125" y="39.4" width="98.7669375" height="20.0"/>
+  <text fill="#000000" x="476.20000000000005" y="55.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">POST /orders</text>
+</g>
+<g id="edge-core_orders_to_core_orders_db">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 704.7 60.0 L 792.4 60.0"/>
+  <polygon fill="#000000" stroke="#000000" points="792.4,60.0 784.4,56.0 784.4,64.0"/>
+  <rect fill="#ffffff" stroke="none" x="727.678" y="39.4" width="41.744" height="20.0"/>
+  <text fill="#000000" x="748.55" y="55.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">write</text>
+</g>
+<g id="edge-user_to_core_gateway">
+  <path fill="none" stroke="#000000" stroke-width="2.0" d="M 125.8 60.0 L 256.5 60.0"/>
+  <polygon fill="#000000" stroke="#000000" points="256.5,60.0 248.5,56.0 248.5,64.0"/>
+  <rect fill="#ffffff" stroke="none" x="119.108" y="39.4" width="49.68" height="20.0"/>
+  <text fill="#000000" x="143.948" y="55.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">HTTPS</text>
+</g>
+<g id="node-user">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="8.0" y="33.0" width="117.792" height="54.0" rx="27.0" ry="27.0"/>
+  <text fill="#000000" x="66.896" y="65.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Shopper</text>
+</g>
+<g id="node-core_gateway">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="256.47653125" y="33.0" width="147.312" height="54.0"/>
+  <text fill="#000000" x="330.13253125" y="65.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">API gateway</text>
+</g>
+<g id="node-core_orders">
+  <rect fill="#fdf1ed" stroke="#bf4520" stroke-width="2.0" x="548.5554687499999" y="33.0" width="156.144" height="54.0"/>
+  <text fill="#000000" x="626.6274687499999" y="65.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Order service</text>
+</g>
+<g id="node-core_orders_db">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2.0" x="792.44346875" y="33.0" width="131.024" height="54.0"/>
+  <text fill="#000000" x="857.9554687499999" y="65.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16.0">Orders DB</text>
+</g>
+</svg>

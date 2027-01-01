@@ -80,6 +80,8 @@ pub fn detect(source: &str) -> Option<String> {
     // first, then the tagged PlantUML kinds before the families.
     detect::detect_body(&source::body(source))
         .map(str::to_string)
+        .or_else(|| detect::detect_structurizr(source).then(|| "structurizr".to_string()))
+        .or_else(|| detect::detect_d2(source).then(|| "d2".to_string()))
         .or_else(|| detect::detect_gantt(source).then(|| "gantt".to_string()))
         .or_else(|| detect::detect_mindmap(source).then(|| "mindmap".to_string()))
         .or_else(|| detect::detect_timing(source).then(|| "timing".to_string()))
@@ -105,6 +107,16 @@ pub fn detect(source: &str) -> Option<String> {
 /// Whether the raw source claims to be a Graphviz DOT graph.
 pub fn detect_dot(source: &str) -> bool {
     detect::detect_dot(source)
+}
+
+/// Whether the raw source claims to be a Structurizr DSL workspace.
+pub fn detect_structurizr(source: &str) -> bool {
+    detect::detect_structurizr(source)
+}
+
+/// Whether the raw source claims to be a D2 diagram.
+pub fn detect_d2(source: &str) -> bool {
+    detect::detect_d2(source)
 }
 
 /// Whether the Mermaid body detector claims `source` (preamble stripped).

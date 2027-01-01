@@ -1,0 +1,19 @@
+workspace {
+  !identifiers hierarchical
+  model {
+    employee = person "Employee"
+    system = softwareSystem "System" {
+      application = container "Application" {
+        controller = component "Controller" "Handles requests" "Ruby"
+        service = component "Service"
+        controller -> service "Calls"
+        employee -> this "Uses"
+      }
+    }
+  }
+  views {
+    component system.application {
+      include *
+    }
+  }
+}

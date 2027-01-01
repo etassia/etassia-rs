@@ -1,0 +1,43 @@
+<svg
+ width="832.0"
+ height="599.0"
+ viewBox="0 -70 832 599"
+ version="1.2"
+ baseProfile="tiny"
+ xmlns="http://www.w3.org/2000/svg"
+ role="img"
+>
+<g id="rel_0">
+  <line stroke="#000000" stroke-width="2" x1="281.87124463519314" y1="269.0" x2="279.38613861386136" y2="369.0"/>
+  <polygon fill="#000000" stroke="#000000" points="279.38613861386136,369.0 275.5861203129775,360.90309559689956 283.5836511558115,361.10184271743265"/>
+  <text fill="#000000" x="280.6286916245273" y="323.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-style="normal">Signs in</text>
+</g>
+<g id="rel_1">
+  <path fill="none" stroke="#000000" stroke-width="2" d="M366.0,406.64150943396226 Q391.0,410.6092162554427 466.0,414.5769230769231"/>
+  <polygon fill="#000000" stroke="#000000" points="466.0,414.5769230769231 457.79985583101984,418.1487063301372 458.22248689604066,410.15987769366745"/>
+  <text fill="#000000" x="416.0" y="414.8092" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-style="normal">Queries</text>
+</g>
+<g id="element-user">
+  <rect fill="#007bff" stroke="#000000" stroke-width="2" x="150.0" y="166.0" width="216.0" height="103.0" rx="10.0" ry="10.0"/>
+  <circle fill="#ffffff" cx="258.0" cy="210.0" r="10.0"/>
+  <ellipse fill="#ffffff" cx="258.0" cy="232.0" rx="18.0" ry="12.0"/>
+  <text fill="#ffffff" x="258.0" y="186.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-weight="normal" font-style="italic">&lt;&lt;person&gt;&gt;</text>
+  <text fill="#ffffff" x="258.0" y="257.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">User</text>
+</g>
+<g id="element-system">
+  <rect fill="#007bff" stroke="#000000" stroke-width="2" x="466.0" y="166.0" width="216.0" height="60.0" rx="5.0" ry="5.0"/>
+  <text fill="#ffffff" x="574.0" y="186.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-weight="normal" font-style="italic">&lt;&lt;system&gt;&gt;</text>
+  <text fill="#ffffff" x="574.0" y="209.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">System</text>
+</g>
+<g id="element-api">
+  <rect fill="#007bff" stroke="#000000" stroke-width="2" x="150.0" y="369.0" width="216.0" height="60.0" rx="5.0" ry="5.0"/>
+  <text fill="#ffffff" x="258.0" y="389.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-weight="normal" font-style="italic">&lt;&lt;container&gt;&gt;</text>
+  <text fill="#ffffff" x="258.0" y="412.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">API</text>
+</g>
+<g id="element-db">
+  <rect fill="#007bff" stroke="#000000" stroke-width="2" x="466.0" y="369.0" width="216.0" height="60.0" rx="5.0" ry="5.0"/>
+  <text fill="#ffffff" x="574.0" y="389.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-weight="normal" font-style="italic">&lt;&lt;container&gt;&gt;</text>
+  <text fill="#ffffff" x="574.0" y="412.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Database</text>
+</g>
+<text fill="#000000" x="166.0" y="20.0" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold">Structurizr diagram</text>
+</svg>

@@ -11633,6 +11633,72 @@
       "source_sha256": "860e3557180957f70a29e697627d091421a47d9475747f1045a5dfde837c09d8",
       "svg_sha256": "1021e74c0e52e8a934299a6a8ff9243de4df8aa17cd017f7040c66414c9ecc26",
       "type": "xychart"
+    },
+    {
+      "case": "structurizr/bank_context.mmd",
+      "source_sha256": "19bbfac5642a8450d95d4addc412bcbad1374cfd515a013250a9c22d067185d2",
+      "svg_sha256": "2c3d415d6fe27762547bfeee1be4131c19d233839c208fb8c2bb9ca1137e7da9",
+      "type": "structurizr"
+    },
+    {
+      "case": "structurizr/bank_financial_risk.mmd",
+      "source_sha256": "f4824ff3f04762dfc4df69e50e400d78489f1c150e8252912e3fb541463a6257",
+      "svg_sha256": "94107c423af0a36ba8e1528a755ead3d40ac51868354f6874eb4dcd5a0cbd2d9",
+      "type": "structurizr"
+    },
+    {
+      "case": "structurizr/groups_container.mmd",
+      "source_sha256": "a73ebca5ee5f00738759744c1da20f3f5bb301da656c005a0956eaadc56e542f",
+      "svg_sha256": "bdf411bde4bea220147227a825b9c8a1b861fd7bd80ce98c46e6c73db1b837c1",
+      "type": "structurizr"
+    },
+    {
+      "case": "structurizr/components_hierarchical.mmd",
+      "source_sha256": "67ae9a88450acad951f064053dd48287b1a4451779623e18b0e1b3818e97d529",
+      "svg_sha256": "da579f3fab33aa8d1f82571bbf599589a8c2cf20eb9f0fe097163c1d43cadf09",
+      "type": "structurizr"
+    },
+    {
+      "case": "structurizr/dynamic_signin.mmd",
+      "source_sha256": "75a532989639673d232e3bd9ec901f82a812eb7fe98b8676b9eab992231e7f40",
+      "svg_sha256": "e2e753fd5cbab43cf7798a9aa5a6480c777f98dc3dd0620dcfbfe74250746ac9",
+      "type": "structurizr"
+    },
+    {
+      "case": "d2/checkout_flow.mmd",
+      "source_sha256": "f8a669cedebc098294139b844617fa4d4de9c4fbed111a327b146eb055e21a43",
+      "svg_sha256": "b5309e9ff8ecab4ded6d9f94ef808bec3e308fe6709b85a7c18ad5e0cdd07f67",
+      "type": "d2"
+    },
+    {
+      "case": "d2/shapes_edges.mmd",
+      "source_sha256": "64c9b8c04584b8a4bd79006bb8eab256e774dae1a7171c3c2b3de073cc7e1b32",
+      "svg_sha256": "dd8884a0c8d5a3637b5694bbd02492708f411a9a04484102f95679879140db97",
+      "type": "d2"
+    },
+    {
+      "case": "d2/sql_table.mmd",
+      "source_sha256": "ca5be473582bfce7d984061b7a01e9c6c65d0bc0ac13dad00dc96d95aa6a2f0c",
+      "svg_sha256": "10e6f7ec456127899032edef7270bd6fa7da822279052b0292c71d2208595e10",
+      "type": "d2"
+    },
+    {
+      "case": "d2/sequence_layout.mmd",
+      "source_sha256": "576683744888346ac826e63c0c15c81cf08bfe40bf1e4506f67bb8cbf51779db",
+      "svg_sha256": "608ef2bf82cd78d233cfc45f903bb4760bf73bb55915716a085220a51279073a",
+      "type": "d2"
+    },
+    {
+      "case": "d2/quoted_keys.mmd",
+      "source_sha256": "24f67c8c046f49466d401b8163b0249a6de4f204d5e2302c884599e908d3810b",
+      "svg_sha256": "b2a60a75b50b1a819a8c9027a6f41619a4f273526808104c0b07c007c56f8755",
+      "type": "d2"
+    },
+    {
+      "case": "d2/accessibility.mmd",
+      "source_sha256": "b403bdba4f832cb514e1933945e1885b6ce22f2b19cabd16ca7b7bd99158b481",
+      "svg_sha256": "916ac87d28ddf57fd39bc95d59998f69a9365ac5051578c067f444099adc3e32",
+      "type": "d2"
     }
   ],
   "errors": [

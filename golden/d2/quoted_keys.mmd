@@ -1,0 +1,7 @@
+"api.v2": "API v2" {shape: cylinder}
+db: "Database" {shape: cylinder}
+a: {shape: diamond}
+b: {shape: circle}
+"api.v2" -> db: queries
+a <-> b
+b -- db
