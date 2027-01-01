@@ -64,6 +64,7 @@ struct Ent {
     id: String,
     attrs: Vec<Attr>,
     classes: Vec<String>,
+    css_styles: Vec<String>,
 }
 
 struct Rel {
@@ -195,7 +196,7 @@ fn find_or_create(m: &mut Model, id: &str) -> usize {
     if let Some(i) = m.ents.iter().position(|e| e.id == id) {
         return i;
     }
-    m.ents.push(Ent { id: id.to_string(), attrs: vec![], classes: vec![] });
+    m.ents.push(Ent { id: id.to_string(), attrs: vec![], classes: vec![], css_styles: vec![] });
     m.ents.len() - 1
 }
 
@@ -210,6 +211,17 @@ fn build(tree: &Value) -> Result<Model, Error> {
                     Some((_, d)) => *d = format!("{d},{styles}"),
                     None => m.class_defs.push((name, styles.clone())),
                 }
+            }
+        } else if has("style_entities") {
+            let chunks: Vec<String> = extract_text(&stmt["style_declarations"])
+                .split(',')
+                .map(|chunk| chunk.replace([' ', '\t'], ""))
+                .collect();
+            for entity_id in class_names(&stmt["style_entities"]) {
+                let Some(i) = m.ents.iter().position(|e| e.id == entity_id) else {
+                    break;
+                };
+                m.ents[i].css_styles.extend(chunks.iter().cloned());
             }
         } else if has("entity_id") {
             let id = unquote(&stmt["entity_id"]);
@@ -917,22 +929,29 @@ fn class_chunks(declaration: &str) -> Vec<String> {
     out
 }
 
-fn entity_styles(classes: &[String], class_defs: &[(String, String)]) -> Styles {
+fn entity_styles(classes: &[String], css_styles: &[String], class_defs: &[(String, String)]) -> Styles {
     let mut styles: Styles = vec![];
     let all = std::iter::once("default".to_string()).chain(classes.iter().cloned());
     for name in all {
         let Some((_, decl)) = class_defs.iter().find(|(n, _)| *n == name) else { continue };
         for chunk in class_chunks(decl) {
-            let (k, v) = mermaid_split(&chunk);
-            let Some(v) = v else { continue };
-            let (k, v) = (strip(k.unwrap_or("")).to_string(), strip(v).to_string());
-            match styles.iter_mut().find(|(n, _)| *n == k) {
-                Some(slot) => slot.1 = v,
-                None => styles.push((k, v)),
-            }
+            apply_chunk(&chunk, &mut styles);
         }
     }
+    for chunk in css_styles {
+        apply_chunk(chunk, &mut styles);
+    }
     styles
+}
+
+fn apply_chunk(chunk: &str, styles: &mut Styles) {
+    let (k, v) = mermaid_split(chunk);
+    let Some(v) = v else { return };
+    let (k, v) = (strip(k.unwrap_or("")).to_string(), strip(v).to_string());
+    match styles.iter_mut().find(|(n, _)| *n == k) {
+        Some(slot) => slot.1 = v,
+        None => styles.push((k, v)),
+    }
 }
 
 fn last_valid_or_raw(values: Vec<&str>, valid: impl Fn(&str) -> bool) -> Option<String> {
@@ -1056,7 +1075,7 @@ pub fn render(source: &str) -> Result<String, Error> {
 
     for (i, e) in model.ents.iter().enumerate() {
         let (x, y, w, h) = base(i);
-        let styles = entity_styles(&e.classes, &model.class_defs);
+        let styles = entity_styles(&e.classes, &e.css_styles, &model.class_defs);
         let attributed = !e.attrs.is_empty();
         let stroke = box_property(&styles, "stroke", attributed).unwrap_or_else(|| col("node_stroke"));
         let color = styles.iter().find(|(k, _)| k == "color").map(|(_, v)| v.clone()).unwrap_or_else(|| label_text.clone());
