@@ -1,0 +1,302 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://etassia.org/schemas/dim-0.2.json",
+  "title": "Diagram Interchange Model 0.2",
+  "description": "The interchange between model-holding tools and the Etassia engine: an ELK JSON graph extended with content, the DIM 0.2 formation vocabulary, edge intent and provenance. DIM 0.1 documents remain accepted unchanged; the DIM 0.2 members require dim \"0.2\". Positions are layout output and are ignored on input.",
+  "oneOf": [
+    { "$ref": "#/definitions/document01" },
+    { "$ref": "#/definitions/document02" }
+  ],
+  "definitions": {
+    "notation": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "description": "The family the view expresses, e.g. uml-class, express-g, xsd, json-schema, generic."
+    },
+    "layoutOptions": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "ELK layout option strings, e.g. {\"elk.algorithm\": \"layered\", \"elk.direction\": \"DOWN\"}."
+    },
+    "document01": {
+      "type": "object",
+      "required": ["dim", "notation", "graph"],
+      "additionalProperties": false,
+      "properties": {
+        "dim": { "const": "0.1" },
+        "notation": { "$ref": "#/definitions/notation" },
+        "graph": { "$ref": "#/definitions/graph01" }
+      }
+    },
+    "document02": {
+      "type": "object",
+      "required": ["dim", "notation", "graph"],
+      "additionalProperties": false,
+      "properties": {
+        "dim": { "const": "0.2" },
+        "notation": { "$ref": "#/definitions/notation" },
+        "title": {
+          "type": "string",
+          "description": "Document title, rendered as the svg <title> child."
+        },
+        "description": {
+          "type": "string",
+          "description": "Document description, rendered as the svg <desc> child."
+        },
+        "graph": { "$ref": "#/definitions/graph02" }
+      }
+    },
+    "point": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
+    "contentBlock": {
+      "type": "object",
+      "required": ["kind", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "label" },
+        "text": { "type": "string" },
+        "role": {
+          "enum": ["title", "member", "stereotype", "note"],
+          "default": "member"
+        }
+      }
+    },
+    "edgeLabel": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "description": "The DIM 0.1 single edge label; placed at the arc-length midpoint of the route.",
+      "properties": { "text": { "type": "string" } }
+    },
+    "label": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "description": "A DIM 0.2 positioned edge label.",
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "placement": {
+          "description": "Where along the route the label sits: \"source\", \"middle\" (default), \"target\", or a number from 0.0 (source end) to 1.0 (target end).",
+          "oneOf": [
+            { "enum": ["source", "middle", "target"] },
+            { "type": "number", "minimum": 0, "maximum": 1 }
+          ]
+        },
+        "side": {
+          "enum": ["above", "below", "left", "right"],
+          "default": "above",
+          "description": "The side of the route the label box sits on."
+        },
+        "offset": {
+          "type": "number",
+          "default": 0,
+          "description": "Optional renderer-unit clearance from the default anchor: perpendicular clearance from the route in the direction of side, and for source/target placement also clearance from the endpoint along the route."
+        },
+        "role": {
+          "type": "string",
+          "description": "Optional emitter-chosen semantic tag (for example role, cardinality, inverse, branch); not drawn."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Optional emitter text-measurement width for the label box."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Optional emitter text-measurement height for the label box."
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["href"],
+      "additionalProperties": false,
+      "description": "A hyperlink wrapping the node's or edge's ink in an svg <a>; callbacks are never executed.",
+      "properties": {
+        "href": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "target": { "type": "string" }
+      }
+    },
+    "port": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "description": "A fixed connection point on a node's boundary (ELK JSON ports).",
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "x": { "type": "number", "default": 0 },
+        "y": { "type": "number", "default": 0 },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "side": {
+          "enum": ["NORTH", "SOUTH", "EAST", "WEST", "UNDEFINED"],
+          "default": "UNDEFINED"
+        },
+        "index": { "type": "integer", "default": -1 }
+      }
+    },
+    "section": {
+      "type": "object",
+      "required": ["id", "startPoint", "endPoint"],
+      "additionalProperties": false,
+      "description": "Layout output; ignored on input.",
+      "properties": {
+        "id": { "type": "string" },
+        "startPoint": { "$ref": "#/definitions/point" },
+        "endPoint": { "$ref": "#/definitions/point" },
+        "bendPoints": { "type": "array", "items": { "$ref": "#/definitions/point" } },
+        "incomingShape": { "type": "string" },
+        "outgoingShape": { "type": "string" }
+      }
+    },
+    "ends": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Endpoint glyphs drawn as svg primitives at the route ends; an omitted key means none. Present ends supersede the style-derived markers.",
+      "properties": {
+        "source": { "enum": ["none", "open-circle", "open-arrow"], "default": "none" },
+        "target": { "enum": ["none", "open-circle", "open-arrow"], "default": "none" }
+      }
+    },
+    "node01": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "x": { "type": "number", "description": "layout output; ignored on input" },
+        "y": { "type": "number", "description": "layout output; ignored on input" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "content": { "type": "array", "items": { "$ref": "#/definitions/contentBlock" } },
+        "children": { "type": "array", "items": { "$ref": "#/definitions/node01" } },
+        "ports": { "type": "array", "items": { "$ref": "#/definitions/port" } },
+        "layoutOptions": { "$ref": "#/definitions/layoutOptions" }
+      }
+    },
+    "node02": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "x": { "type": "number", "description": "layout output; ignored on input" },
+        "y": { "type": "number", "description": "layout output; ignored on input" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "content": { "type": "array", "items": { "$ref": "#/definitions/contentBlock" } },
+        "children": { "type": "array", "items": { "$ref": "#/definitions/node02" } },
+        "ports": { "type": "array", "items": { "$ref": "#/definitions/port" } },
+        "layoutOptions": { "$ref": "#/definitions/layoutOptions" },
+        "shape": {
+          "enum": ["rect", "rounded", "ellipse"],
+          "default": "rect",
+          "description": "Outline family: rectangle, rounded rectangle, or ellipse inscribed in the node box."
+        },
+        "stroke": {
+          "enum": ["solid", "dashed"],
+          "default": "solid",
+          "description": "Outline style."
+        },
+        "bars": {
+          "enum": ["none", "left", "right"],
+          "default": "none",
+          "description": "Double vertical rule inside the left or right edge."
+        },
+        "frame": {
+          "enum": ["none", "solid", "dashed"],
+          "default": "none",
+          "description": "Enclosing rectangular frame around the shape."
+        },
+        "divider": {
+          "type": "boolean",
+          "default": false,
+          "description": "Horizontal header rule: the first content line sits in the upper band, following lines in the lower band."
+        },
+        "link": { "$ref": "#/definitions/link" }
+      }
+    },
+    "edge01": {
+      "type": "object",
+      "required": ["id", "sources", "targets"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "sources": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "targets": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "label": { "$ref": "#/definitions/edgeLabel" },
+        "style": {
+          "enum": ["association", "generalization", "composition", "dependency", "reference"]
+        },
+        "sections": {
+          "type": "array",
+          "description": "layout output; ignored on input",
+          "items": { "$ref": "#/definitions/section" }
+        },
+        "layoutOptions": { "$ref": "#/definitions/layoutOptions" }
+      }
+    },
+    "edge02": {
+      "type": "object",
+      "required": ["id", "sources", "targets"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "sources": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "targets": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "label": { "$ref": "#/definitions/edgeLabel" },
+        "labels": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/label" }
+        },
+        "style": {
+          "enum": ["association", "generalization", "composition", "dependency", "reference"]
+        },
+        "line": {
+          "enum": ["solid", "dashed", "thick"],
+          "default": "solid",
+          "description": "Line weight and dash intent; the theme maps it to pixels."
+        },
+        "ends": { "$ref": "#/definitions/ends" },
+        "link": { "$ref": "#/definitions/link" },
+        "sections": {
+          "type": "array",
+          "description": "layout output; ignored on input",
+          "items": { "$ref": "#/definitions/section" }
+        },
+        "layoutOptions": { "$ref": "#/definitions/layoutOptions" }
+      }
+    },
+    "graph01": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "children": { "type": "array", "items": { "$ref": "#/definitions/node01" } },
+        "edges": { "type": "array", "items": { "$ref": "#/definitions/edge01" } },
+        "layoutOptions": { "$ref": "#/definitions/layoutOptions" }
+      }
+    },
+    "graph02": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "children": { "type": "array", "items": { "$ref": "#/definitions/node02" } },
+        "edges": { "type": "array", "items": { "$ref": "#/definitions/edge02" } },
+        "layoutOptions": { "$ref": "#/definitions/layoutOptions" }
+      }
+    }
+  }
+}

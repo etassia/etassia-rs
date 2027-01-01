@@ -130,7 +130,7 @@ pub unsafe extern "C" fn etassia_detect(ptr: *const u8, len: usize) -> i32 {
     }))
 }
 
-/// Render a DIM 0.1 document at `ptr`/`len`. Returns the status.
+/// Render a DIM 0.1 or 0.2 document at `ptr`/`len`. Returns the status.
 ///
 /// # Safety
 /// `ptr` must point to `len` readable bytes.
@@ -173,6 +173,33 @@ mod tests {
         assert!(!plain_body.contains("data-etassia-svg-sha256"));
         assert!(body.contains("data-etassia-svg-sha256=\""));
         assert!(body.contains("data-etassia-version-triple=\""));
+    }
+
+    #[test]
+    fn dim_0_2_document_renders() {
+        let doc = br##"{
+          "dim": "0.2", "notation": "express-g", "title": "EXPRESS-G example",
+          "graph": {
+            "id": "root",
+            "children": [
+              {"id": "a", "shape": "ellipse", "width": 120, "height": 40,
+               "content": [{"kind": "label", "text": "sc_person", "role": "title"}]},
+              {"id": "b", "shape": "rect", "width": 100, "height": 40,
+               "content": [{"kind": "label", "text": "person", "role": "title"}]}
+            ],
+            "edges": [
+              {"id": "e", "sources": ["a"], "targets": ["b"],
+               "line": "dashed", "ends": {"target": "open-arrow"}}
+            ]
+          }
+        }"##;
+        let status = unsafe { etassia_render_dim(doc.as_ptr(), doc.len()) };
+        assert_eq!(status, 0);
+        let body = result_text();
+        assert!(body.contains("<title>EXPRESS-G example</title>"));
+        assert!(body.contains("<ellipse "));
+        assert!(body.contains("<polyline "));
+        assert!(!body.contains("<marker"));
     }
 
     #[test]

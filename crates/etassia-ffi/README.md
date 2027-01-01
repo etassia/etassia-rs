@@ -22,7 +22,7 @@ void      etassia_free(EtassiaBuf buf);  // release each returned buffer exactly
   Values the Rust renderer cannot reproduce byte-identically return an
   `Unported` error so the Ruby fallback keeps the call.
 - `etassia_version` / `etassia_version_triple` report the DIM SPEC §4
-  version triple as compact JSON: `document`/`dim` (`"0.1"`), `layout_engine`
+  version triple as compact JSON: `document`/`dim` (`"0.2"`), `layout_engine`
   (`"elkr"`), `layout_engine_version`, `algorithm` (`"layered"`), `renderer`
   (`"etassia"`), `renderer_version`, `runtime`, and a nested `triple` object.
 - Each call returns a heap buffer. Read `len` bytes from `ptr`, then call

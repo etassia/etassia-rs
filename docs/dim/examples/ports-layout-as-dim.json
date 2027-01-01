@@ -1,0 +1,64 @@
+{
+  "dim": "0.2",
+  "notation": "generic",
+  "title": "Ports, nested children and layout options",
+  "description": "DIM 0.2 example exercising ELK ports, nested children, per-node and per-edge layout options, and the DIM 0.2 node and edge formations.",
+  "graph": {
+    "id": "root",
+    "layoutOptions": { "elk.algorithm": "layered", "elk.direction": "RIGHT" },
+    "children": [
+      {
+        "id": "group",
+        "shape": "rect",
+        "stroke": "dashed",
+        "frame": "solid",
+        "width": 260, "height": 130,
+        "layoutOptions": { "elk.padding": "[top=20,left=20,bottom=20,right=20]" },
+        "ports": [
+          { "id": "group-in", "x": 0, "y": 65, "side": "WEST", "index": 0 },
+          { "id": "group-out", "x": 260, "y": 65, "width": 10, "height": 10, "side": "EAST", "index": 0 }
+        ],
+        "content": [
+          { "kind": "label", "text": "group", "role": "title" }
+        ],
+        "children": [
+          {
+            "id": "inner",
+            "shape": "rounded",
+            "divider": true,
+            "bars": "left",
+            "width": 120, "height": 50,
+            "content": [
+              { "kind": "label", "text": "inner", "role": "title" },
+              { "kind": "label", "text": "member line", "role": "member" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "result",
+        "shape": "ellipse",
+        "width": 140, "height": 60,
+        "link": { "href": "https://example.org/result", "title": "Result", "target": "_blank" },
+        "content": [
+          { "kind": "label", "text": "Result", "role": "title" },
+          { "kind": "label", "text": "[node]", "role": "stereotype" }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "flow",
+        "sources": ["group-out"], "targets": ["result"],
+        "layoutOptions": { "edge.routing": "orthogonal" },
+        "line": "thick",
+        "ends": { "source": "open-circle", "target": "open-arrow" },
+        "labels": [
+          { "text": "go", "placement": "middle", "side": "above", "role": "flow" },
+          { "text": "1", "placement": 0.5, "side": "below", "offset": 2.0, "role": "branch", "width": 8.0, "height": 16.0 }
+        ],
+        "link": { "href": "https://example.org/flow" }
+      }
+    ]
+  }
+}

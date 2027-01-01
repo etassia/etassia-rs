@@ -129,10 +129,10 @@ fn dim_src<'a>(ptr: *const c_char, len: usize) -> Result<&'a str, etassia_dim::D
         .map_err(|e| etassia_dim::DimError::Json(e.to_string()))
 }
 
-/// Render a DIM 0.1 document (UTF-8, `len` bytes) to SVG. Same buffer
-/// contract as `etassia_render`; errors carry the classes `DimError`,
-/// `Unsupported`, and `LayoutError`. The export is additive: existing
-/// consumers of the three original functions are unaffected.
+/// Render a DIM 0.1 or 0.2 document (UTF-8, `len` bytes) to SVG. Same
+/// buffer contract as `etassia_render`; errors carry the classes
+/// `DimError`, `Unsupported`, and `LayoutError`. The export is additive:
+/// existing consumers of the three original functions are unaffected.
 ///
 /// # Safety
 /// `src_ptr` must point to `len` readable bytes.
@@ -240,7 +240,7 @@ mod tests {
         assert!(!plain.contains("data-etassia-svg-sha256"));
         assert!(with_meta.contains("data-etassia-svg-sha256=\""));
         assert!(with_meta.contains("data-etassia-version-triple=\""));
-        assert!(with_meta.contains("data-etassia-version-triple=\"{&quot;document&quot;:&quot;0.1&quot;"));
+        assert!(with_meta.contains("data-etassia-version-triple=\"{&quot;document&quot;:&quot;0.2&quot;"));
         assert!(with_meta[with_meta.find("data-etassia-svg-sha256").unwrap()..].len() > 64);
     }
 
@@ -269,7 +269,7 @@ mod tests {
             text
         };
         let v: serde_json::Value = serde_json::from_str(&body).unwrap();
-        assert_eq!(v["document"], "0.1");
+        assert_eq!(v["document"], "0.2");
         assert_eq!(v["layout_engine"], "elkr");
         assert_eq!(v["layout_engine_version"], etassia_dim::ELKR_VERSION);
         assert_eq!(v["algorithm"], "layered");
@@ -314,6 +314,42 @@ mod tests {
         assert!(body.contains(">lives at<"));
         // the laid-out second node carries its coordinates
         assert!(body.contains(r#"<g id="n2">"#));
+        unsafe { etassia_free(buf) };
+    }
+
+    #[test]
+    fn dim_0_2_document_renders_over_the_abi() {
+        let doc = r#"{
+          "dim": "0.2", "notation": "express-g",
+          "title": "EXPRESS-G example",
+          "description": "entity with an attribute",
+          "graph": {
+            "id": "root",
+            "layoutOptions": {"elk.algorithm": "layered", "elk.direction": "DOWN"},
+            "children": [
+              {"id": "entity-person", "shape": "rect", "width": 120, "height": 40,
+               "link": {"href": "1"},
+               "content": [{"kind": "label", "text": "person", "role": "title"}]},
+              {"id": "type-STRING", "shape": "rect", "bars": "right", "width": 110, "height": 40,
+               "content": [{"kind": "label", "text": "STRING", "role": "title"}]}
+            ],
+            "edges": [
+              {"id": "attr-name", "sources": ["entity-person"], "targets": ["type-STRING"],
+               "line": "solid", "ends": {"target": "open-circle"},
+               "labels": [{"text": "name", "placement": "source", "side": "right"}]}
+            ]
+          }
+        }"#;
+        let buf = unsafe { etassia_render_dim(doc.as_ptr() as *const c_char, doc.len()) };
+        assert_eq!(buf.status, 0, "DIM 0.2 render failed");
+        let body =
+            unsafe { std::str::from_utf8(std::slice::from_raw_parts(buf.ptr, buf.len)).unwrap() };
+        assert!(body.starts_with("<svg"));
+        assert!(body.contains("<title>EXPRESS-G example</title>"));
+        assert!(body.contains("<desc>entity with an attribute</desc>"));
+        assert!(body.contains("<a href=\"1\">"));
+        assert!(body.contains("<circle "));
+        assert!(!body.contains("<marker"));
         unsafe { etassia_free(buf) };
     }
 
