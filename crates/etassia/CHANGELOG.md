@@ -11,6 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add D2 and Structurizr DSL renderers by @[object]
 
+### Fixed
+
+- Align D2 and Structurizr detection with Ruby by @[object]
+
+### Other
+
+- Release v0.3.0 by @[object]
+- Port real font advances, kerning and bold/italic faces to Rust by @[object]
+
+### Added
+
+- Add D2 and Structurizr DSL renderers by @[object]
+
 ### Other
 
 - Port real font advances, kerning and bold/italic faces to Rust by @[object]
