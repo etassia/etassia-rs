@@ -245,6 +245,21 @@ mod tests {
     }
 
     #[test]
+    fn max_source_bytes_returns_structured_limit_error() {
+        let source = "flowchart TD\n  A --> B\n";
+        let opts = std::ffi::CString::new(r#"{"max_source_bytes":4}"#).unwrap();
+        let buf = unsafe { etassia_render(source.as_ptr() as *const c_char, source.len(), opts.as_ptr()) };
+        assert_eq!(buf.status, 1);
+        let body = unsafe {
+            let text = std::str::from_utf8(std::slice::from_raw_parts(buf.ptr, buf.len)).unwrap().to_string();
+            etassia_free(buf);
+            text
+        };
+        assert!(body.contains("LimitError"));
+        assert!(body.contains("max_source_bytes"));
+    }
+
+    #[test]
     fn version_reports_the_documented_triple() {
         let buf = etassia_version();
         assert_eq!(buf.status, 0);
