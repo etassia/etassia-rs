@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 
+- Release v0.3.0 by @[object]
+- Add DOT fidelity goldens, cluster/HTML/edge-label support and flowchart label parity by @[object]
+- Skip PARG parse assertion for DOT notation goldens by @[object]
+- Render ER entity css_styles from style statements by @[object]
+- Sync Mermaid PARG artifact, C4 element params and refreshed c4/state goldens by @[object]
+- Extend ELK golden parity coverage to all placement-capable types and DIM layout features ([#116](https://github.com/etassia/etassia-rs/pull/116)) by @[object]
+- Expose structured LimitError and max_source_bytes limit through ABI and wasm ([#114](https://github.com/etassia/etassia-rs/pull/114)) by @[object]
+- Add deterministic fuzz smoke tests for native parsers, DOT and DIM ([#112](https://github.com/etassia/etassia-rs/pull/112)) by @[object]
+- Add opt-in SVG metadata across core, FFI and wasm ([#108](https://github.com/etassia/etassia-rs/pull/108)) by @[object]
+
+### Other
+
 - Add DOT fidelity goldens, cluster/HTML/edge-label support and flowchart label parity by @[object]
 - Skip PARG parse assertion for DOT notation goldens by @[object]
 - Render ER entity css_styles from style statements by @[object]
