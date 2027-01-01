@@ -80,7 +80,7 @@ fn parse_golden_detects_and_parses() {
         let mut ok = detected.as_deref() == expected_detect(ty, name, detected.as_deref());
         if !ok {
             failures.push(format!("{name}: detect {detected:?}, want {ty}"));
-        } else if let Some(d) = detected.as_deref().filter(|d| !matches!(*d, "error" | "dot")) {
+        } else if let Some(d) = detected.as_deref().filter(|d| !matches!(*d, "error" | "dot" | "d2" | "structurizr")) {
             // every golden case renders, so its body parses with its detected entry;
             // DOT is a notation translator rendered through the flowchart engine,
             // not a PARG grammar entry.

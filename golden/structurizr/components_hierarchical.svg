@@ -1,0 +1,32 @@
+<svg
+ width="932.0"
+ height="549.0"
+ viewBox="0 -70 932 549"
+ version="1.2"
+ baseProfile="tiny"
+ xmlns="http://www.w3.org/2000/svg"
+ role="img"
+>
+<g id="boundary-system_application">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="150.0" y="122.0" width="632.0" height="257.0" rx="8.0" ry="8.0" stroke-dasharray="10,5"/>
+  <text fill="#000000" x="466.0" y="135.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Application</text>
+</g>
+<g id="rel_0">
+  <line stroke="#000000" stroke-width="2" x1="416.0" y1="283.14150943396226" x2="516.0" y2="279.77884615384613"/>
+  <polygon fill="#000000" stroke="#000000" points="516.0,279.77884615384613 508.13894971853244,284.0454476670225 507.8700886205784,276.04996683657794"/>
+  <text fill="#000000" x="466.0" y="285.6602" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-style="normal">Calls</text>
+</g>
+<g id="element-system_application_controller">
+  <rect fill="#e0e0e0" stroke="#000000" stroke-width="2" x="200.0" y="222.0" width="216.0" height="107.0" rx="5.0" ry="5.0"/>
+  <text fill="#000000" x="308.0" y="242.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-weight="normal" font-style="italic">&lt;&lt;component&gt;&gt;</text>
+  <text fill="#000000" x="308.0" y="265.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Controller</text>
+  <text fill="#000000" x="308.0" y="286.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="14.0" font-weight="normal" font-style="italic">[Ruby]</text>
+  <text fill="#000000" x="308.0" y="322.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="14.0" font-weight="normal" font-style="normal">Handles requests</text>
+</g>
+<g id="element-system_application_service">
+  <rect fill="#e0e0e0" stroke="#000000" stroke-width="2" x="516.0" y="222.0" width="216.0" height="60.0" rx="5.0" ry="5.0"/>
+  <text fill="#000000" x="624.0" y="242.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-weight="normal" font-style="italic">&lt;&lt;component&gt;&gt;</text>
+  <text fill="#000000" x="624.0" y="265.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Service</text>
+</g>
+<text fill="#000000" x="216.0" y="20.0" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold">Structurizr diagram</text>
+</svg>

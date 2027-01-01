@@ -6,7 +6,9 @@ pub mod c4;
 pub mod class_diagram;
 pub mod component;
 pub mod ditaa;
+pub mod d2;
 pub mod dot;
+pub mod structurizr;
 pub mod er_diagram;
 pub mod flowchart;
 pub mod gantt;
@@ -275,12 +277,16 @@ fn validate_options(source: &str, options: &RenderOptions) -> Result<(), Error> 
     }
     let mermaid = crate::parse::detect_mermaid_body(source).is_some();
     let dot = crate::parse::detect_dot(source);
-    let plantuml = !mermaid && !dot && crate::detect(source).is_some();
+    let structurizr = crate::parse::detect_structurizr(source);
+    let d2 = crate::parse::detect_d2(source);
+    let plantuml = !mermaid && !dot && !structurizr && !d2 && crate::detect(source).is_some();
     if let Some(notation) = options.notation.as_deref() {
         match notation {
             "mermaid" if mermaid => {}
             "plantuml" if plantuml => {}
             "dot" if dot => {}
+            "structurizr" if structurizr => {}
+            "d2" if d2 => {}
             other => return Err(Error::Unported(format!("notation:{other}"))),
         }
     }
@@ -305,6 +311,8 @@ fn render_inner(source: &str) -> Result<String, Error> {
         "timing" => timing_puml::render(source),
         "ditaa" => ditaa::render(source),
         "dot" => dot::render(source),
+        "structurizr" => structurizr::render(source),
+        "d2" => d2::render(source),
         "git" => git_log::render(source),
         "info" => info::render(source),
         "pie" => pie::render(source),

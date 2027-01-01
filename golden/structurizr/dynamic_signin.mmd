@@ -1,0 +1,18 @@
+workspace {
+  model {
+    user = person "User"
+    system = softwareSystem "System" {
+      api = container "API"
+      db = container "Database"
+      api -> db "Queries"
+    }
+    user -> api "Signs in"
+  }
+  views {
+    dynamic system {
+      user -> api "Signs in"
+      api -> db "Queries"
+      autoLayout
+    }
+  }
+}

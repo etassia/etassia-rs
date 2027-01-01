@@ -1,0 +1,58 @@
+<svg
+ width="1082.0"
+ height="768.0"
+ viewBox="0 -70 1082 768"
+ version="1.2"
+ baseProfile="tiny"
+ xmlns="http://www.w3.org/2000/svg"
+ role="img"
+>
+<g id="boundary-softwareSystem">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="150.0" y="122.0" width="782.0" height="476.0" rx="8.0" ry="8.0" stroke-dasharray="10,5"/>
+  <text fill="#000000" x="541.0" y="135.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Software System</text>
+</g>
+<g id="boundary-service1">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="200.0" y="178.0" width="316.0" height="370.0" rx="8.0" ry="8.0" stroke-dasharray="10,5"/>
+  <text fill="#000000" x="358.0" y="191.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Service 1</text>
+</g>
+<g id="boundary-service2">
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="566.0" y="178.0" width="316.0" height="370.0" rx="8.0" ry="8.0" stroke-dasharray="10,5"/>
+  <text fill="#000000" x="724.0" y="191.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Service 2</text>
+</g>
+<g id="rel_0">
+  <line stroke="#000000" stroke-width="2" x1="375.0526315789474" y1="338.0" x2="382.9230769230769" y2="438.0"/>
+  <polygon fill="#000000" stroke="#000000" points="382.9230769230769,438.0 378.3077139086718,430.33851031161294 386.2830508651435,429.7108157754436"/>
+  <text fill="#000000" x="378.98785425101215" y="392.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-style="normal">Reads from and writes to</text>
+</g>
+<g id="rel_1">
+  <path fill="none" stroke="#000000" stroke-width="2" d="M741.0526315789474,338.0 Q743.0202429149798,388.0 748.9230769230769,438.0"/>
+  <polygon fill="#000000" stroke="#000000" points="748.9230769230769,438.0 744.0127238036569,430.52414337733785 751.9575503495546,429.58620353086667"/>
+  <text fill="#000000" x="744.9878542510121" y="392.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-style="normal">Reads from and writes to</text>
+</g>
+<g id="rel_2">
+  <path fill="none" stroke="#000000" stroke-width="2" d="M466.0,314.8354430379747 Q503.5,317.6967912864292 616.0,320.5581395348837"/>
+  <polygon fill="#000000" stroke="#000000" points="616.0,320.5581395348837 607.9008824048645,324.35343849282737 608.1042902765638,316.35602483354154"/>
+  <text fill="#000000" x="541.0" y="321.8968" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-style="normal">Uses</text>
+</g>
+<g id="element-service1Api">
+  <rect fill="#007bff" stroke="#000000" stroke-width="2" x="250.0" y="278.0" width="216.0" height="60.0" rx="5.0" ry="5.0"/>
+  <text fill="#ffffff" x="358.0" y="298.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-weight="normal" font-style="italic">&lt;&lt;container&gt;&gt;</text>
+  <text fill="#ffffff" x="358.0" y="321.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Service 1 API</text>
+</g>
+<g id="element-service1Database">
+  <rect fill="#007bff" stroke="#000000" stroke-width="2" x="250.0" y="438.0" width="216.0" height="60.0" rx="5.0" ry="5.0"/>
+  <text fill="#ffffff" x="358.0" y="458.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-weight="normal" font-style="italic">&lt;&lt;container&gt;&gt;</text>
+  <text fill="#ffffff" x="358.0" y="481.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Service 1 Database</text>
+</g>
+<g id="element-service2Api">
+  <rect fill="#007bff" stroke="#000000" stroke-width="2" x="616.0" y="278.0" width="216.0" height="60.0" rx="5.0" ry="5.0"/>
+  <text fill="#ffffff" x="724.0" y="298.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-weight="normal" font-style="italic">&lt;&lt;container&gt;&gt;</text>
+  <text fill="#ffffff" x="724.0" y="321.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Service 2 API</text>
+</g>
+<g id="element-service2Database">
+  <rect fill="#007bff" stroke="#000000" stroke-width="2" x="616.0" y="438.0" width="216.0" height="60.0" rx="5.0" ry="5.0"/>
+  <text fill="#ffffff" x="724.0" y="458.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.0" font-weight="normal" font-style="italic">&lt;&lt;container&gt;&gt;</text>
+  <text fill="#ffffff" x="724.0" y="481.6" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold" font-style="normal">Service 2 Database</text>
+</g>
+<text fill="#000000" x="291.0" y="20.0" font-family="Arial, sans-serif" font-size="16.0" font-weight="bold">Structurizr diagram</text>
+</svg>
