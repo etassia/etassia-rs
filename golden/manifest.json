@@ -3175,6 +3175,30 @@
       "type": "ditaa"
     },
     {
+      "case": "dot/dot_basic.mmd",
+      "type": "dot",
+      "source_sha256": "8f73e1a210fe8d1bd8f7ab5fb44b96c3a84af2a66e1ec8191d93834464aaaacd",
+      "svg_sha256": "1fa026b55d16e9bd0136bc4c02661197831e2374b920008630e9f7f5e69fdf79"
+    },
+    {
+      "case": "dot/dot_comments_undirected.mmd",
+      "type": "dot",
+      "source_sha256": "0ac26760ee1f81ad40e749964af9e4a7e642511764a426361934766cb1a0e794",
+      "svg_sha256": "395157a03c22b9f47fbae92043a7d8bfd74a3fdde7d22f973dbc7f33ece29dc2"
+    },
+    {
+      "case": "dot/dot_rank_html_ports.mmd",
+      "type": "dot",
+      "source_sha256": "6acd598381a0e28c30e7abfd74358fe9250481da069aa107c0298dc88e38425c",
+      "svg_sha256": "fac4355d1df05bbe45b3b789286b63b9510f9f0fe18eb956e6f9114b17fe47e2"
+    },
+    {
+      "case": "dot/dot_subgraph.mmd",
+      "type": "dot",
+      "source_sha256": "88df62790cab2326e585886bf41e82e1e0c49010528796b2292fc41bef6b621d",
+      "svg_sha256": "b6109af303113275aa693b9a16e4684c16de892851b5a7d73de4315d29c46a0a"
+    },
+    {
       "case": "er_diagram/can_start_with_an_underscore-cf87bd6b.mmd",
       "source_sha256": "51522e179bcf8addfb2d8fa57afc9b93879ad3d53de366b891729b21a166d860",
       "svg_sha256": "38e766742c1d16006f60bb4fa672a59d7022a0c6f2012a3fd0409369887220d9",
