@@ -133,9 +133,9 @@ dependencies = [
 
 [[package]]
 name = "elkr"
-version = "0.2.1"
+version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "739171a04255c33b2c797d611c16d33a76700c17e5b9597061341f1118b1b963"
+checksum = "a0c414d98c9f2d19ff78aeb3708be8ee2cd2b003007dff29ecf44a06d4c20ca2"
 dependencies = [
  "serde",
  "serde_json",
@@ -150,7 +150,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "etassia"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "num-bigint",
  "num-integer",
@@ -163,7 +163,7 @@ dependencies = [
 
 [[package]]
 name = "etassia-dim"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "elkr",
  "serde",
@@ -173,7 +173,7 @@ dependencies = [
 
 [[package]]
 name = "etassia-ffi"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "etassia",
  "etassia-dim",
@@ -182,7 +182,7 @@ dependencies = [
 
 [[package]]
 name = "etassia-wasm"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "etassia",
  "etassia-dim",

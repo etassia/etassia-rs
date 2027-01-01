@@ -4,7 +4,6 @@
 
 use crate::Error;
 use std::collections::{HashMap, HashSet};
-use std::sync::OnceLock;
 
 fn fail(message: impl Into<String>, line: usize) -> Error {
     Error::Parse {
@@ -15,19 +14,9 @@ fn fail(message: impl Into<String>, line: usize) -> Error {
     }
 }
 
-fn claim_re() -> &'static regex::Regex {
-    static CELL: OnceLock<regex::Regex> = OnceLock::new();
-    CELL.get_or_init(|| {
-        regex::Regex::new(
-            r#"(?s)\A(?:\s|#[^\n]*\n)*(?:direction\s*:|shape\s*:|vars\s*:|classes\s*:|(?:[A-Za-z_][A-Za-z0-9_.-]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*->|(?:[A-Za-z_][A-Za-z0-9_.-]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*:\s*(?:"|\{|[^\n]*\n|\z))"#,
-        )
-        .expect("d2 claim pattern")
-    })
-}
-
 /// Whether the raw source claims to be a D2 diagram.
 pub fn claims(source: &str) -> bool {
-    claim_re().is_match(source)
+    crate::parse::detect_d2(source)
 }
 
 /// Render a D2 source through the flowchart or sequence renderer.
@@ -35,7 +24,7 @@ pub fn render(source: &str) -> Result<String, Error> {
     if !claims(source) {
         return Err(Error::Parse {
             class: "DiagramTypeError".into(),
-            message: "Unable to detect diagram type from source. Source must be a D2 diagram."
+            message: "Unable to detect diagram type from source. Source must start with a D2 declaration."
                 .into(),
             line: 1,
             col: 0,
@@ -1588,5 +1577,14 @@ b -- c
     #[test]
     fn rejects_non_d2_sources() {
         assert!(render("flowchart TD\n  A --> B\n").is_err());
+        for fragment in [
+            "A -->|label text| B\nA -- label text --> B",
+            "source - relationship_type -> target",
+            "bit_start-bit_end: \"Field Label\"",
+        ] {
+            assert!(!claims(fragment), "unexpectedly claimed: {fragment}");
+        }
+        let err = render("flowchart TD\n  A --> B\n").unwrap_err();
+        assert!(err.to_string().contains("Source must start with a D2 declaration"));
     }
 }

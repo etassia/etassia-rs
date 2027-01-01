@@ -664,10 +664,33 @@ pub fn detect_structurizr(source: &str) -> bool {
 pub fn detect_d2(source: &str) -> bool {
     static CELL: OnceLock<Regex> = OnceLock::new();
     let re = CELL.get_or_init(|| {
-        Regex::new(
-            r#"(?s)\A(?:\s|#[^\n]*\n)*(?:direction\s*:|shape\s*:|vars\s*:|classes\s*:|(?:[A-Za-z_][A-Za-z0-9_.-]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*->|(?:[A-Za-z_][A-Za-z0-9_.-]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*:\s*(?:"|\{|[^\n]*\n|\z))"#,
-        )
+        let key = r#"(?:[A-Za-z_](?:[A-Za-z0-9_.-]*[A-Za-z0-9_.])?|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')"#;
+        let quoted = r#""(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'"#;
+        Regex::new(&format!(
+            r#"(?s)\A(?:\s|#[^\n]*\n)*(?:(?:direction|shape|vars|classes|layout)\s*:|(?:{key})\s*:\s*(?:(?:{quoted})|[^\n{{}}"']*?)?\s*\{{|(?:{key})\s*(?:->|<-|<->|-\*|\*-)\s*(?:{key})|(?:{key})\s+--\s+(?:{key})\s*(?::[^\n]*)?(?:\n|\z))"#
+        ))
         .expect("d2 detect pattern")
     });
     re.is_match(source)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn d2_rejects_mermaid_doc_fragments() {
+        assert!(!detect_d2("flowchart TD\n  A --> B"));
+        assert!(!detect_d2("A -->|label text| B\nA -- label text --> B"));
+        assert!(!detect_d2("source - relationship_type -> target"));
+        assert!(!detect_d2("bit_start-bit_end: \"Field Label\""));
+    }
+
+    #[test]
+    fn d2_claims_core_forms() {
+        assert!(detect_d2("direction: right\n\na -> b"));
+        assert!(detect_d2("a: {shape: circle}"));
+        assert!(detect_d2("\"api.v2\" -> db: queries"));
+        assert!(detect_d2("a -- b\n"));
+    }
 }

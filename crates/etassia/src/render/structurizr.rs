@@ -3,7 +3,6 @@
 
 use crate::Error;
 use std::collections::{HashMap, HashSet};
-use std::sync::OnceLock;
 
 fn fail(message: impl Into<String>, line: usize) -> Error {
     Error::Parse {
@@ -14,19 +13,9 @@ fn fail(message: impl Into<String>, line: usize) -> Error {
     }
 }
 
-fn claim_re() -> &'static regex::Regex {
-    static CELL: OnceLock<regex::Regex> = OnceLock::new();
-    CELL.get_or_init(|| {
-        regex::Regex::new(
-            r#"(?s)\A(?:(?:\s+)|(?:(?://|#)[^\n]*\n)|(?:/\*(?:[^*]|\*+[^*/])*\*+/)|(?:![^\n]*\n))*(?:\x{FEFF})?workspace(?:\s|\{|")"#,
-        )
-        .expect("structurizr claim pattern")
-    })
-}
-
 /// Whether the raw source claims to be a Structurizr workspace.
 pub fn claims(source: &str) -> bool {
-    claim_re().is_match(source)
+    crate::parse::detect_structurizr(source)
 }
 
 /// Render Structurizr DSL source through the C4 renderer.
@@ -34,7 +23,7 @@ pub fn render(source: &str) -> Result<String, Error> {
     if !claims(source) {
         return Err(Error::Parse {
             class: "DiagramTypeError".into(),
-            message: "Unable to detect diagram type from source. Source must open with a workspace block."
+            message: "Unable to detect diagram type from source. Source must start with a workspace block."
                 .into(),
             line: 1,
             col: 0,
