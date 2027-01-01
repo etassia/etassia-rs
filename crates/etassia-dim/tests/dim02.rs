@@ -408,7 +408,7 @@ fn positioned_labels_place_source_target_fraction_and_side() {
     let svg = etassia_dim::render(&doc).unwrap();
     assert_svg_tiny_rfc_conformant(&svg);
     let group = svg
-        .split("<g id=\"ab\">")
+        .split("<g id=\"ab-labels\">")
         .nth(1)
         .unwrap()
         .split("</g>")
@@ -429,19 +429,26 @@ fn positioned_labels_place_source_target_fraction_and_side() {
             attr_values(element, "y")[0].parse().unwrap(),
         )
     };
-    // route runs (60,20) -> (120,20): 60 long
-    // source/above: offset 0, half width 40 clamped to L/2 = 30, center x 90,
-    //   top 20 - 18 = 2, baseline 2 + 18 - 5 = 15
-    assert_eq!(text_pos("role S[0:1]"), (90.0, 15.0));
-    // source/below: half width 25, center x 85, top 20, baseline 33
-    assert_eq!(text_pos("(INV)"), (85.0, 33.0));
-    // target/above: half width 20 back from 120, center x 100, baseline 15
-    assert_eq!(text_pos("to_b"), (100.0, 15.0));
-    // fraction 0.25: 15 from the source, center x 75, below, baseline 33
-    assert_eq!(text_pos("q"), (75.0, 33.0));
-    // the above and below labels do not overlap: their boxes meet at y=20
-    assert!(group.contains("x=\"50.0\" y=\"2.0\" width=\"80.0\" height=\"18.0\""));
-    assert!(group.contains("x=\"60.0\" y=\"20.0\" width=\"50.0\" height=\"18.0\""));
+    // route runs (60,42) -> (120,42) after the canvas shifted down 22 to
+    // make room for the source/above label above the node boxes (y 22..62).
+    // source/above: offset 0, half width 40 clamped to L/2 = 30, center x 90;
+    //   the preferred box (y 24..42) crosses the node boxes, so the label
+    //   moves above them to top 0, baseline 13
+    assert_eq!(text_pos("role S[0:1]"), (90.0, 13.0));
+    // source/below: half width 25, center x 85, top 42, baseline 55
+    assert_eq!(text_pos("(INV)"), (85.0, 55.0));
+    // target/above: half width 20 back from 120, center x 100, top 24,
+    //   baseline 37 (the box ends between the two nodes, clear of both)
+    assert_eq!(text_pos("to_b"), (100.0, 37.0));
+    // fraction 0.25: below collides with (INV) and the other sides hit the
+    //   nodes or to_b, so the label stacks outward below (INV): top 66,
+    //   baseline 79, still centered on the 0.25 anchor x 75
+    assert_eq!(text_pos("q"), (75.0, 79.0));
+    // no two labels overlap and none sits inside a node box
+    assert!(group.contains("x=\"50.0\" y=\"0.0\" width=\"80.0\" height=\"18.0\""));
+    assert!(group.contains("x=\"60.0\" y=\"42.0\" width=\"50.0\" height=\"18.0\""));
+    assert!(group.contains("x=\"80.0\" y=\"24.0\" width=\"40.0\" height=\"18.0\""));
+    assert!(group.contains("x=\"65.0\" y=\"66.0\" width=\"20.0\" height=\"18.0\""));
 }
 
 #[test]
@@ -533,8 +540,24 @@ fn links_wrap_node_and_edge_ink_and_metadata_becomes_title_desc() {
         "{e_group}"
     );
     assert!(e_group.contains("<line "));
-    assert!(e_group.contains(">name</text>"));
     assert!(e_group.trim_end().ends_with("</a>"));
+    // labels paint last in their own group, wrapped by the same link
+    let e_labels = svg
+        .split("<g id=\"e-labels\">\n")
+        .nth(1)
+        .unwrap()
+        .split("</g>")
+        .next()
+        .unwrap();
+    assert!(
+        e_labels.starts_with("<a href=\"https://example.org/e\" target=\"_blank\">\n"),
+        "{e_labels}"
+    );
+    assert!(e_labels.contains(">name</text>"));
+    assert!(e_labels.trim_end().ends_with("</a>"));
+    let e_labels_at = svg.find("<g id=\"e-labels\">").unwrap();
+    let node_at = svg.find("<g id=\"a\">").unwrap();
+    assert!(node_at < e_labels_at, "labels must paint above the nodes");
 }
 
 #[test]

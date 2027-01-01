@@ -123,6 +123,14 @@ pub(crate) fn render(doc: &DimDocument) -> Result<String, DimError> {
     let (mut laid, specs) = to_elk_graph(doc);
     elkr::apply(&mut laid).map_err(|e| DimError::Layout(e.to_string()))?;
     finish(doc, &mut laid);
+    // Labels are placed against every node outline and every earlier
+    // label, so no label is painted over by a node or another label.
+    let mut nodes: BTreeMap<String, (Geometry, NodeShape)> = BTreeMap::new();
+    collect_nodes(&doc.graph.children, &laid.children, 0.0, 0.0, &mut nodes);
+    let mut obstacles: Vec<LabelBox> = nodes
+        .values()
+        .map(|(geometry, _)| LabelBox::from_geometry(*geometry))
+        .collect();
     let mut placed = Vec::with_capacity(doc.graph.edges.len());
     for (i, edge) in doc.graph.edges.iter().enumerate() {
         let laid_edge = laid
@@ -133,7 +141,7 @@ pub(crate) fn render(doc: &DimDocument) -> Result<String, DimError> {
         if laid_edge.sections.is_empty() {
             return Err(DimError::Layout(format!("edge {} was not routed", edge.id)));
         }
-        placed.push(place_labels(laid_edge, &specs[i]));
+        placed.push(place_labels_avoiding(laid_edge, &specs[i], &mut obstacles));
     }
     Ok(render_svg(doc, &laid, &placed))
 }
@@ -277,20 +285,12 @@ fn finish(doc: &DimDocument, laid: &mut ElkGraph) {
         })
         .collect();
 
-    // Parallel edges: edges joining the same unordered node pair are
-    // spaced apart perpendicular to their route, in document order.
-    let pairs: Vec<Option<(String, String)>> = resolved
-        .iter()
-        .map(|edge| {
-            edge.as_ref()
-                .map(|r| (r.source_node.clone(), r.target_node.clone()))
-        })
-        .collect();
-    let offsets = parallel_offsets(&pairs);
-
-    // Parallel edges separate along the side they attach to: across the
-    // y axis for a horizontal layering, across x for a vertical one
-    // (the elkr layered anchor axis).
+    // Edges separate along the node side they attach to: across the y
+    // axis for a horizontal layering, across x for a vertical one (the
+    // elkr layered anchor axis). An endpoint that names a port keeps its
+    // fixed port anchor; every other endpoint of a node side shared by
+    // several edges is distributed across the side, ordered by the
+    // opposite endpoint position so the routes fan out without crossing.
     let horizontal_layout = !matches!(
         doc.graph
             .layout_options
@@ -298,6 +298,8 @@ fn finish(doc: &DimDocument, laid: &mut ElkGraph) {
             .map(String::as_str),
         Some("DOWN") | Some("UP")
     );
+    let (source_shifts, target_shifts) =
+        distribute_side_anchors(doc, laid, &resolved, &nodes, horizontal_layout);
 
     let mut loop_counts: BTreeMap<String, usize> = BTreeMap::new();
     for (i, edge) in doc.graph.edges.iter().enumerate() {
@@ -334,59 +336,174 @@ fn finish(doc: &DimDocument, laid: &mut ElkGraph) {
         let target = nodes.get(&resolved.target_node).copied();
         adjust_section(
             section,
-            offsets[i],
+            source_shifts[i],
+            target_shifts[i],
             horizontal_layout,
-            resolved.source_is_port,
-            resolved.target_is_port,
             source,
             target,
         );
     }
 }
 
-fn parallel_offsets(pairs: &[Option<(String, String)>]) -> Vec<f64> {
-    let mut offsets = vec![0.0; pairs.len()];
-    let mut groups: BTreeMap<(String, String), Vec<usize>> = BTreeMap::new();
-    for (index, pair) in pairs.iter().enumerate() {
-        if let Some((source, target)) = pair {
-            if source != target {
-                let key = if source < target {
-                    (source.clone(), target.clone())
-                } else {
-                    (target.clone(), source.clone())
-                };
-                groups.entry(key).or_default().push(index);
-            }
-        }
-    }
-    for members in groups.values() {
-        let count = members.len();
-        if count < 2 {
-            continue;
-        }
-        for (rank, &index) in members.iter().enumerate() {
-            offsets[index] = (rank as f64 - (count - 1) as f64 / 2.0) * PARALLEL_EDGE_SPACING;
-        }
-    }
-    offsets
+/// One non-port endpoint competing for a place on a node side.
+#[derive(Debug, Clone, Copy)]
+struct SideAnchor {
+    edge: usize,
+    /// Centre of the opposite endpoint across the layout axis: the
+    /// ordering key that keeps the fan of routes crossing-free.
+    other: f64,
+    current: f64,
+    origin: f64,
+    extent: f64,
 }
 
-/// Slide a parallel edge's anchor along the node side, clamped inside
-/// the side's corners (the elkr `anchor` clamp).
+/// The side anchor coordinate for `rank` of `count` edges on a side of
+/// `extent` starting at `origin`: spread evenly, capped at
+/// {PARALLEL_EDGE_SPACING}, kept inside the side's corners.
+fn side_anchor_coordinates(origin: f64, extent: f64, count: usize) -> Vec<f64> {
+    if count == 0 {
+        return Vec::new();
+    }
+    let center = origin + extent / 2.0;
+    if count == 1 {
+        return vec![center];
+    }
+    let usable = (extent - 2.0 * SIDE_MARGIN).max(0.0);
+    let spacing = PARALLEL_EDGE_SPACING.min(usable / (count - 1) as f64);
+    let start = center - spacing * (count - 1) as f64 / 2.0;
+    (0..count)
+        .map(|rank| start + spacing * rank as f64)
+        .collect()
+}
+
+fn distribute_side_shifts(groups: &mut BTreeMap<String, Vec<SideAnchor>>, shifts: &mut [f64]) {
+    for members in groups.values_mut() {
+        if members.len() < 2 {
+            continue;
+        }
+        members.sort_by(|a, b| {
+            a.other
+                .partial_cmp(&b.other)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then(a.edge.cmp(&b.edge))
+        });
+        let origin = members[0].origin;
+        let extent = members[0].extent;
+        for (member, coord) in
+            members
+                .iter()
+                .zip(side_anchor_coordinates(origin, extent, members.len()))
+        {
+            shifts[member.edge] = coord - member.current;
+        }
+    }
+}
+
+/// Per-edge shifts along the layout's across axis for endpoints that
+/// share a node side. Explicit ports stay at their fixed anchors and
+/// self-loops synthesise their own routes, so both are skipped here.
+fn distribute_side_anchors(
+    doc: &DimDocument,
+    laid: &ElkGraph,
+    resolved: &[Option<ResolvedEdge>],
+    nodes: &BTreeMap<String, (Geometry, NodeShape)>,
+    horizontal_layout: bool,
+) -> (Vec<f64>, Vec<f64>) {
+    let count = doc.graph.edges.len();
+    let mut source_shifts = vec![0.0; count];
+    let mut target_shifts = vec![0.0; count];
+    let mut source_groups: BTreeMap<String, Vec<SideAnchor>> = BTreeMap::new();
+    let mut target_groups: BTreeMap<String, Vec<SideAnchor>> = BTreeMap::new();
+    let center_across = |geometry: &Geometry| -> f64 {
+        if horizontal_layout {
+            geometry.y + geometry.h / 2.0
+        } else {
+            geometry.x + geometry.w / 2.0
+        }
+    };
+    let across_extent = |geometry: &Geometry| -> (f64, f64) {
+        if horizontal_layout {
+            (geometry.y, geometry.h)
+        } else {
+            (geometry.x, geometry.w)
+        }
+    };
+    for (i, edge) in doc.graph.edges.iter().enumerate() {
+        let Some(resolved) = resolved.get(i).and_then(|entry| entry.as_ref()) else {
+            continue;
+        };
+        if resolved.source_node == resolved.target_node {
+            continue;
+        }
+        let Some(laid_edge) = laid.edges.iter().find(|l| l.id == edge.id) else {
+            continue;
+        };
+        let Some(section) = laid_edge.sections.first() else {
+            continue;
+        };
+        let (Some((source_geom, _)), Some((target_geom, _))) = (
+            nodes.get(&resolved.source_node),
+            nodes.get(&resolved.target_node),
+        ) else {
+            continue;
+        };
+        if !resolved.source_is_port {
+            let (origin, extent) = across_extent(source_geom);
+            let current = if horizontal_layout {
+                section.start_point.y
+            } else {
+                section.start_point.x
+            };
+            source_groups
+                .entry(resolved.source_node.clone())
+                .or_default()
+                .push(SideAnchor {
+                    edge: i,
+                    other: center_across(target_geom),
+                    current,
+                    origin,
+                    extent,
+                });
+        }
+        if !resolved.target_is_port {
+            let (origin, extent) = across_extent(target_geom);
+            let current = if horizontal_layout {
+                section.end_point.y
+            } else {
+                section.end_point.x
+            };
+            target_groups
+                .entry(resolved.target_node.clone())
+                .or_default()
+                .push(SideAnchor {
+                    edge: i,
+                    other: center_across(source_geom),
+                    current,
+                    origin,
+                    extent,
+                });
+        }
+    }
+    distribute_side_shifts(&mut source_groups, &mut source_shifts);
+    distribute_side_shifts(&mut target_groups, &mut target_shifts);
+    (source_shifts, target_shifts)
+}
+
+/// Slide an edge anchor along the node side, clamped inside the side's
+/// corners (the elkr `anchor` clamp).
 fn shift_anchor(value: f64, origin: f64, extent: f64, delta: f64) -> f64 {
     let margin = SIDE_MARGIN.min(extent / 2.0);
     (value + delta).clamp(origin + margin, origin + extent - margin)
 }
 
-/// Apply the parallel offset to a routed section, clip its endpoints
+/// Apply the side anchor shifts to a routed section, clip its endpoints
 /// to the node shapes, and refresh an orthogonal route's bends.
 #[allow(clippy::too_many_arguments)]
 fn adjust_section(
     section: &mut EdgeSection,
-    delta: f64,
+    source_delta: f64,
+    target_delta: f64,
     horizontal_layout: bool,
-    source_is_port: bool,
-    target_is_port: bool,
     source: Option<(Geometry, NodeShape)>,
     target: Option<(Geometry, NodeShape)>,
 ) {
@@ -394,44 +511,42 @@ fn adjust_section(
         && section.bend_points[0].x == section.bend_points[1].x
         && section.bend_points[0].y == section.start_point.y
         && section.bend_points[1].y == section.end_point.y;
-    if delta != 0.0 {
-        if !source_is_port {
-            match source {
-                Some((geometry, _)) => {
-                    if horizontal_layout {
-                        section.start_point.y =
-                            shift_anchor(section.start_point.y, geometry.y, geometry.h, delta);
-                    } else {
-                        section.start_point.x =
-                            shift_anchor(section.start_point.x, geometry.x, geometry.w, delta);
-                    }
+    if source_delta != 0.0 {
+        match source {
+            Some((geometry, _)) => {
+                if horizontal_layout {
+                    section.start_point.y =
+                        shift_anchor(section.start_point.y, geometry.y, geometry.h, source_delta);
+                } else {
+                    section.start_point.x =
+                        shift_anchor(section.start_point.x, geometry.x, geometry.w, source_delta);
                 }
-                None => {
-                    if horizontal_layout {
-                        section.start_point.y += delta;
-                    } else {
-                        section.start_point.x += delta;
-                    }
+            }
+            None => {
+                if horizontal_layout {
+                    section.start_point.y += source_delta;
+                } else {
+                    section.start_point.x += source_delta;
                 }
             }
         }
-        if !target_is_port {
-            match target {
-                Some((geometry, _)) => {
-                    if horizontal_layout {
-                        section.end_point.y =
-                            shift_anchor(section.end_point.y, geometry.y, geometry.h, delta);
-                    } else {
-                        section.end_point.x =
-                            shift_anchor(section.end_point.x, geometry.x, geometry.w, delta);
-                    }
+    }
+    if target_delta != 0.0 {
+        match target {
+            Some((geometry, _)) => {
+                if horizontal_layout {
+                    section.end_point.y =
+                        shift_anchor(section.end_point.y, geometry.y, geometry.h, target_delta);
+                } else {
+                    section.end_point.x =
+                        shift_anchor(section.end_point.x, geometry.x, geometry.w, target_delta);
                 }
-                None => {
-                    if horizontal_layout {
-                        section.end_point.y += delta;
-                    } else {
-                        section.end_point.x += delta;
-                    }
+            }
+            None => {
+                if horizontal_layout {
+                    section.end_point.y += target_delta;
+                } else {
+                    section.end_point.x += target_delta;
                 }
             }
         }
@@ -673,6 +788,7 @@ fn segment_tangent(points: &[Point], from_source: bool) -> (f64, f64) {
     (1.0, 0.0)
 }
 
+#[cfg(test)]
 fn place_labels(edge: &ElkEdge, specs: &[LabelSpec]) -> Vec<PlacedLabel> {
     let Some(first) = edge.sections.first() else {
         return Vec::new();
@@ -752,6 +868,334 @@ fn place_positioned(
         LabelSide::Left => (point.x - near - width / 2.0, point.y - height / 2.0),
         LabelSide::Right => (point.x + near + width / 2.0, point.y - height / 2.0),
     }
+}
+
+// ---- collision-aware label placement (render path) ----
+
+/// An axis-aligned box on the canvas, top-left anchored.
+#[derive(Debug, Clone, Copy)]
+struct LabelBox {
+    x: f64,
+    y: f64,
+    w: f64,
+    h: f64,
+}
+
+impl LabelBox {
+    fn from_geometry(geometry: Geometry) -> Self {
+        LabelBox {
+            x: geometry.x,
+            y: geometry.y,
+            w: geometry.w,
+            h: geometry.h,
+        }
+    }
+
+    fn from_center_top(cx: f64, top: f64, w: f64, h: f64) -> Self {
+        LabelBox {
+            x: cx - w / 2.0,
+            y: top,
+            w,
+            h,
+        }
+    }
+
+    /// Strict intersection: boxes that only touch along an edge do not
+    /// collide (a label sitting directly on the route line is valid).
+    fn overlaps(&self, other: &LabelBox) -> bool {
+        self.x < other.x + other.w
+            && self.x + self.w > other.x
+            && self.y < other.y + other.h
+            && self.y + self.h > other.y
+    }
+
+    fn collides(&self, obstacles: &[LabelBox]) -> bool {
+        obstacles.iter().any(|other| self.overlaps(other))
+    }
+}
+
+/// The four sides in fallback order: the requested side first, then the
+/// opposite side, then the two perpendicular sides.
+fn side_order(preferred: LabelSide) -> [LabelSide; 4] {
+    match preferred {
+        LabelSide::Above => [
+            LabelSide::Above,
+            LabelSide::Below,
+            LabelSide::Right,
+            LabelSide::Left,
+        ],
+        LabelSide::Below => [
+            LabelSide::Below,
+            LabelSide::Above,
+            LabelSide::Left,
+            LabelSide::Right,
+        ],
+        LabelSide::Left => [
+            LabelSide::Left,
+            LabelSide::Right,
+            LabelSide::Above,
+            LabelSide::Below,
+        ],
+        LabelSide::Right => [
+            LabelSide::Right,
+            LabelSide::Left,
+            LabelSide::Below,
+            LabelSide::Above,
+        ],
+    }
+}
+
+fn side_angle(side: LabelSide) -> f64 {
+    match side {
+        LabelSide::Above => -std::f64::consts::FRAC_PI_2,
+        LabelSide::Below => std::f64::consts::FRAC_PI_2,
+        LabelSide::Left => std::f64::consts::PI,
+        LabelSide::Right => 0.0,
+    }
+}
+
+/// (centre x, top y) of a label box on `side` of `point` with its near
+/// edge `near` units from the point.
+fn place_side(point: Point, side: LabelSide, near: f64, spec: &LabelSpec) -> (f64, f64) {
+    let (width, height) = (spec.width, spec.height);
+    match side {
+        LabelSide::Above => (point.x, point.y - near - height),
+        LabelSide::Below => (point.x, point.y + near),
+        LabelSide::Left => (point.x - near - width / 2.0, point.y - height / 2.0),
+        LabelSide::Right => (point.x + near + width / 2.0, point.y - height / 2.0),
+    }
+}
+
+/// Anchor points along the route, the preferred anchor first and then
+/// points further along the route (for source/target) or around the
+/// midpoint/fraction, for labels whose preferred spot is blocked.
+fn anchor_candidates(
+    points: &[Point],
+    total: f64,
+    spec: &LabelSpec,
+    positioned: Positioned,
+) -> Vec<Point> {
+    let mut out: Vec<Point> = Vec::new();
+    let mut push = |point: Point| {
+        if !out
+            .iter()
+            .any(|p| (p.x - point.x).abs() < 1e-9 && (p.y - point.y).abs() < 1e-9)
+        {
+            out.push(point);
+        }
+    };
+    let shifts = [6.0, 12.0, 20.0, 32.0, 48.0, 72.0, 100.0, 140.0];
+    match positioned.placement {
+        LabelPlacement::Source | LabelPlacement::Target => {
+            let from_source = matches!(positioned.placement, LabelPlacement::Source);
+            let tangent = segment_tangent(points, from_source);
+            let half_extent = (tangent.0.abs() * spec.width + tangent.1.abs() * spec.height) / 2.0;
+            let base = (positioned.offset + half_extent).clamp(0.0, total / 2.0);
+            let at = |distance: f64| {
+                if from_source {
+                    point_at(points, distance)
+                } else {
+                    point_at(points, (total - distance).max(0.0))
+                }
+            };
+            push(at(base));
+            for shift in shifts {
+                push(at((base + shift).clamp(0.0, total / 2.0)));
+            }
+        }
+        LabelPlacement::Middle => {
+            let base = total / 2.0;
+            push(point_at(points, base));
+            for shift in shifts {
+                if base + shift <= total {
+                    push(point_at(points, base + shift));
+                }
+                if base - shift >= 0.0 {
+                    push(point_at(points, base - shift));
+                }
+            }
+        }
+        LabelPlacement::Fraction(fraction) => {
+            let base = fraction.clamp(0.0, 1.0) * total;
+            push(point_at(points, base));
+            for shift in shifts {
+                if base + shift <= total {
+                    push(point_at(points, base + shift));
+                }
+                if base - shift >= 0.0 {
+                    push(point_at(points, base - shift));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Expand outward from the preferred box centre in rings, trying the
+/// preferred direction first and alternating around it. Guaranteed to
+/// find a free spot outside the bounding circle of every obstacle.
+fn radial_free(
+    center_x: f64,
+    center_y: f64,
+    spec: &LabelSpec,
+    start_angle: f64,
+    obstacles: &[LabelBox],
+) -> (f64, f64) {
+    let mut max_radius: f64 = 0.0;
+    for obstacle in obstacles {
+        for (x, y) in [
+            (obstacle.x, obstacle.y),
+            (obstacle.x + obstacle.w, obstacle.y),
+            (obstacle.x, obstacle.y + obstacle.h),
+            (obstacle.x + obstacle.w, obstacle.y + obstacle.h),
+        ] {
+            let distance = ((x - center_x).powi(2) + (y - center_y).powi(2)).sqrt();
+            if distance > max_radius {
+                max_radius = distance;
+            }
+        }
+    }
+    let label_radius = ((spec.width / 2.0).powi(2) + (spec.height / 2.0).powi(2)).sqrt();
+    let step_radius = 6.0;
+    let limit = max_radius + label_radius + step_radius * 2.0;
+    let mut radius = step_radius;
+    while radius <= limit {
+        for k in 0..16 {
+            let slot: i32 = if k == 0 {
+                0
+            } else if k % 2 == 1 {
+                (k as i32 + 1) / 2
+            } else {
+                -(k as i32 / 2)
+            };
+            let angle = start_angle + slot as f64 * std::f64::consts::PI / 8.0;
+            let cx = center_x + radius * angle.cos();
+            let top = center_y + radius * angle.sin() - spec.height / 2.0;
+            let rect = LabelBox::from_center_top(cx, top, spec.width, spec.height);
+            if !rect.collides(obstacles) {
+                return (cx, top);
+            }
+        }
+        radius += step_radius;
+    }
+    // Unreachable while `limit` encloses every obstacle, but keep a
+    // deterministic answer if floating point lands short.
+    (center_x, center_y - spec.height / 2.0)
+}
+
+/// Place every label of one edge so that its box intersects no node
+/// outline and no label already placed (earlier edges or earlier
+/// labels of this edge). When the requested placement is free it is
+/// kept exactly; otherwise the nearest free candidate along the route
+/// and side orders is used, with a radial ring fallback.
+fn place_labels_avoiding(
+    edge: &ElkEdge,
+    specs: &[LabelSpec],
+    obstacles: &mut Vec<LabelBox>,
+) -> Vec<PlacedLabel> {
+    let Some(first) = edge.sections.first() else {
+        return Vec::new();
+    };
+    let points = route_points(edge);
+    let total = polyline_length(&points);
+    let mut stacks: BTreeMap<(String, String), f64> = BTreeMap::new();
+    let mut placed = Vec::with_capacity(specs.len());
+    let shift_steps = [0.0, 4.0, 8.0, 12.0, 16.0, 24.0, 32.0, 48.0, 64.0];
+    for (index, spec) in specs.iter().enumerate() {
+        let mut near_preferred: f64 = 0.0;
+        let preferred = match spec.positioned {
+            None => {
+                let center = path_center(&first.start_point, &first.bend_points, &first.end_point);
+                (
+                    center.x,
+                    first.start_point.y - spec.height - LEGACY_LABEL_GAP
+                        + index as f64 * (spec.height + 2.0),
+                )
+            }
+            Some(positioned) => {
+                let key = (
+                    positioned.placement.to_string(),
+                    format!("{:?}", positioned.side),
+                );
+                let stacked = *stacks.get(&key).unwrap_or(&0.0);
+                let near = positioned.offset + stacked;
+                let thickness = match positioned.side {
+                    LabelSide::Above | LabelSide::Below => spec.height + 2.0,
+                    LabelSide::Left | LabelSide::Right => spec.width + 2.0,
+                };
+                stacks.insert(key, stacked + thickness);
+                near_preferred = near;
+                place_positioned(&points, total, spec, positioned, near)
+            }
+        };
+        let (preferred_cx, preferred_top) = preferred;
+        let preferred_box =
+            LabelBox::from_center_top(preferred_cx, preferred_top, spec.width, spec.height);
+        let (cx, top) = if !preferred_box.collides(obstacles) {
+            preferred
+        } else {
+            let mut chosen: Option<(f64, f64)> = None;
+            if let Some(positioned) = spec.positioned {
+                let anchors = anchor_candidates(&points, total, spec, positioned);
+                let sides = side_order(positioned.side);
+                'candidates: for anchor in &anchors {
+                    // Prefer changing side over moving far out along the
+                    // requested side: a box blocked by its source node
+                    // should flip to the free side of the route first.
+                    for side in sides {
+                        let base_near = if side == positioned.side {
+                            near_preferred
+                        } else {
+                            positioned.offset
+                        };
+                        let (cx, top) = place_side(*anchor, side, base_near, spec);
+                        let rect = LabelBox::from_center_top(cx, top, spec.width, spec.height);
+                        if !rect.collides(obstacles) {
+                            chosen = Some((cx, top));
+                            break 'candidates;
+                        }
+                    }
+                    for step in shift_steps.iter().skip(1) {
+                        for side in sides {
+                            let base_near = if side == positioned.side {
+                                near_preferred
+                            } else {
+                                positioned.offset
+                            };
+                            let (cx, top) = place_side(*anchor, side, base_near + step, spec);
+                            let rect = LabelBox::from_center_top(cx, top, spec.width, spec.height);
+                            if !rect.collides(obstacles) {
+                                chosen = Some((cx, top));
+                                break 'candidates;
+                            }
+                        }
+                    }
+                }
+            }
+            chosen.unwrap_or_else(|| {
+                let start_angle = match spec.positioned {
+                    Some(positioned) => side_angle(positioned.side),
+                    None => side_angle(LabelSide::Above),
+                };
+                radial_free(
+                    preferred_cx,
+                    preferred_top + spec.height / 2.0,
+                    spec,
+                    start_angle,
+                    obstacles,
+                )
+            })
+        };
+        obstacles.push(LabelBox::from_center_top(cx, top, spec.width, spec.height));
+        placed.push(PlacedLabel {
+            text: spec.text.clone(),
+            cx,
+            top,
+            width: spec.width,
+            height: spec.height,
+        });
+    }
+    placed
 }
 
 // ---- SVG emission ----
@@ -960,12 +1404,17 @@ fn render_svg(doc: &DimDocument, laid: &ElkGraph, placed: &[Vec<PlacedLabel>]) -
     if let Some(description) = &doc.description {
         s.push_str(&format!("<desc>{}</desc>\n", xml_escape(description)));
     }
-    for (i, edge) in doc.graph.edges.iter().enumerate() {
+    for edge in &doc.graph.edges {
         if let Some(laid_edge) = laid.edges.iter().find(|l| l.id == edge.id) {
-            render_edge(&mut s, edge, laid_edge, &placed[i], ox, oy);
+            render_edge(&mut s, edge, laid_edge, ox, oy);
         }
     }
     render_nodes(&mut s, &doc.graph.children, &laid.children, ox, oy);
+    // Labels paint last, above every route and node, so a route or shape
+    // can never cut through a label's white clipping box and text.
+    for (i, edge) in doc.graph.edges.iter().enumerate() {
+        render_edge_labels(&mut s, edge, &placed[i], ox, oy);
+    }
     s.push_str("</svg>");
     s
 }
@@ -985,14 +1434,7 @@ fn push_link_open(s: &mut String, link: &Link) {
     }
 }
 
-fn render_edge(
-    s: &mut String,
-    edge: &DimEdge,
-    laid_edge: &ElkEdge,
-    labels: &[PlacedLabel],
-    ox: f64,
-    oy: f64,
-) {
+fn render_edge(s: &mut String, edge: &DimEdge, laid_edge: &ElkEdge, ox: f64, oy: f64) {
     s.push_str(&format!("<g id=\"{}\">\n", escape_attr(&edge.id)));
     if let Some(link) = &edge.link {
         push_link_open(s, link);
@@ -1020,6 +1462,23 @@ fn render_edge(
         if let Some(last) = points.last() {
             push_glyph(s, target_glyph, *last, target_dir, ox, oy);
         }
+    }
+    if edge.link.is_some() {
+        s.push_str("</a>\n");
+    }
+    s.push_str("</g>\n");
+}
+
+/// Draw one edge's labels in the top layer, inside a separate group so
+/// the edge's route group keeps the edge id and the paint order stays
+/// route/glyph < node < label.
+fn render_edge_labels(s: &mut String, edge: &DimEdge, labels: &[PlacedLabel], ox: f64, oy: f64) {
+    if labels.is_empty() {
+        return;
+    }
+    s.push_str(&format!("<g id=\"{}-labels\">\n", escape_attr(&edge.id)));
+    if let Some(link) = &edge.link {
+        push_link_open(s, link);
     }
     for label in labels {
         push_label(s, label, ox, oy);
@@ -1500,17 +1959,20 @@ mod tests {
     }
 
     #[test]
-    fn parallel_offsets_centre_edges_apart_in_document_order() {
-        let pairs = vec![
-            Some(("a".to_string(), "b".to_string())),
-            Some(("a".to_string(), "b".to_string())),
-            Some(("a".to_string(), "b".to_string())),
-            Some(("b".to_string(), "a".to_string())),
-            Some(("a".to_string(), "c".to_string())),
-        ];
-        let offsets = parallel_offsets(&pairs);
-        // three a->b plus one b->a share the unordered pair
-        assert_eq!(offsets, vec![-12.0, -4.0, 4.0, 12.0, 0.0]);
+    fn side_anchors_spread_edges_evenly_across_the_node_side() {
+        // two edges sit 8 apart, centred on a 40-unit side
+        assert_eq!(side_anchor_coordinates(0.0, 40.0, 1), vec![20.0]);
+        assert_eq!(side_anchor_coordinates(0.0, 40.0, 2), vec![16.0, 24.0]);
+        // five edges reach the side margin (4) at 8 apart
+        assert_eq!(
+            side_anchor_coordinates(0.0, 40.0, 5),
+            vec![4.0, 12.0, 20.0, 28.0, 36.0]
+        );
+        // beyond five the spacing compresses to fit between the margins
+        let seven = side_anchor_coordinates(0.0, 40.0, 7);
+        assert_eq!(seven.first().copied(), Some(4.0));
+        assert_eq!(seven.last().copied(), Some(36.0));
+        assert!((seven[1] - seven[0] - 32.0 / 6.0).abs() < 1e-9);
     }
 
     #[test]
@@ -1644,6 +2106,57 @@ mod tests {
         let placed = place_labels(&edge, &specs);
         assert_eq!(placed[0].top, -16.0);
         assert_eq!(placed[1].top, -34.0);
+    }
+
+    #[test]
+    fn avoiding_placement_keeps_labels_off_nodes_and_each_other() {
+        let edge = straight_edge(Point { x: 0.0, y: 0.0 }, Point { x: 0.0, y: 100.0 });
+        let specs = vec![
+            spec(
+                "A",
+                40.0,
+                18.0,
+                LabelPlacement::Source,
+                LabelSide::Above,
+                0.0,
+            ),
+            spec(
+                "B",
+                40.0,
+                18.0,
+                LabelPlacement::Source,
+                LabelSide::Above,
+                0.0,
+            ),
+            spec(
+                "C",
+                40.0,
+                18.0,
+                LabelPlacement::Middle,
+                LabelSide::Left,
+                0.0,
+            ),
+        ];
+        // the source node box sits behind the preferred source/above spot
+        let node_box = LabelBox {
+            x: -30.0,
+            y: -10.0,
+            w: 60.0,
+            h: 40.0,
+        };
+        let mut obstacles = vec![node_box];
+        let placed = place_labels_avoiding(&edge, &specs, &mut obstacles);
+        assert_eq!(placed.len(), 3);
+        let boxes: Vec<LabelBox> = placed
+            .iter()
+            .map(|label| LabelBox::from_center_top(label.cx, label.top, label.width, label.height))
+            .collect();
+        for (index, label_box) in boxes.iter().enumerate() {
+            assert!(!label_box.overlaps(&node_box), "label {index} inside node");
+            for other in boxes.iter().skip(index + 1) {
+                assert!(!label_box.overlaps(other), "labels {index} overlap");
+            }
+        }
     }
 
     #[test]
