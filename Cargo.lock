@@ -133,9 +133,9 @@ dependencies = [
 
 [[package]]
 name = "elkr"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be054d5e944a5c214546c2539402a8d5d5b952546b1e3ab7103ef6686bf86773"
+checksum = "739171a04255c33b2c797d611c16d33a76700c17e5b9597061341f1118b1b963"
 dependencies = [
  "serde",
  "serde_json",

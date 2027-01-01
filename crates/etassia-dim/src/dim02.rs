@@ -189,6 +189,11 @@ fn to_elk_graph(doc: &DimDocument) -> (ElkGraph, Vec<Vec<LabelSpec>>) {
                 y: None,
                 width: Some(spec.width),
                 height: Some(spec.height),
+                // DIM 0.2 placement is resolved from `edge_specs` after layout.
+                placement: None,
+                side: None,
+                offset: None,
+                role: None,
             })
             .collect();
         edges.push(ElkEdge {
