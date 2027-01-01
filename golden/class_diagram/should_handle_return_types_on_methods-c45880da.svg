@@ -1,7 +1,7 @@
 <svg
- width="398.848"
+ width="398.1839375"
  height="298.0"
- viewBox="0 0 398.848 298"
+ viewBox="0 0 398.1839375 298"
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
@@ -9,12 +9,12 @@
 >
 <g id="defs"/>
 <g id="class-Flight">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="50.0" y="50.0" width="268.848" height="168.0" rx="3.0" ry="3.0"/>
-  <text fill="#000000" x="184.424" y="60.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold">Flight</text>
-  <line stroke="#000000" stroke-width="1" x1="50.0" y1="83.0" x2="318.848" y2="83.0"/>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="50.0" y="50.0" width="268.1839375" height="168.0" rx="3.0" ry="3.0"/>
+  <text fill="#000000" x="184.09196875" y="60.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold">Flight</text>
+  <line stroke="#000000" stroke-width="1" x1="50.0" y1="83.0" x2="318.1839375" y2="83.0"/>
   <text fill="#000000" x="60.0" y="93.0" font-family="monospace" font-size="12">int flightNumber</text>
   <text fill="#000000" x="60.0" y="111.0" font-family="monospace" font-size="12">datetime departureTime</text>
-  <line stroke="#000000" stroke-width="1" x1="50.0" y1="134.0" x2="318.848" y2="134.0"/>
+  <line stroke="#000000" stroke-width="1" x1="50.0" y1="134.0" x2="318.1839375" y2="134.0"/>
   <text fill="#000000" x="60.0" y="144.0" font-family="monospace" font-size="12">getDepartureTime() : datetime</text>
 </g>
 </svg>

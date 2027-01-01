@@ -26,7 +26,7 @@
 <text class="commit-label" transform="rotate(-45.0 194.53199999999998 40.0)" fill="#000000" x="170.66452151593143" y="63.553649848635544" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">ONE</text>
 <text class="commit-label" transform="rotate(-45.0 244.53199999999998 130.0)" fill="#000000" x="233.68212929959208" y="153.9185169477278" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">B</text>
 <text class="commit-label" transform="rotate(-45.0 294.532 40.0)" fill="#000000" x="243.16265547165102" y="62.78280729061996" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">Release 1.0</text>
-<text class="tag-label" fill="#28a745" x="283.5007" y="25.0" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="bold">SAML v2.0</text>
+<text class="tag-label" fill="#28a745" x="283.6602703125" y="25.0" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="bold">SAML v2.0</text>
 <text class="tag-label" fill="#28a745" x="280.3918" y="25.0" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="bold">OpenID v1.1</text>
 <text class="commit-label" transform="rotate(-45.0 344.532 40.0)" fill="#000000" x="319.22390625453966" y="63.51327122300266" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">TWO</text>
 <text class="commit-label" transform="rotate(-45.0 394.532 130.0)" fill="#000000" x="383.2048170141912" y="153.90513848742773" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12.0">C</text>

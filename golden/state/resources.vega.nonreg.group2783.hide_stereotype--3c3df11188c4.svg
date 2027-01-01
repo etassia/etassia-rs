@@ -9,13 +9,13 @@
 >
 <rect fill="#FFFFFF" x="0.0" y="0.0" width="401.82000000000005" height="264.0"/>
 <g id="state-Target1">
-  <rect fill="#F5DEB3" stroke="#181818" stroke-width="0.5" x="55.385000000000005" y="194.0" width="68.244" height="50.0" rx="12.5" ry="12.5"/>
-  <line stroke="#181818" stroke-width="0.5" x1="55.385000000000005" y1="220.49" x2="123.629" y2="220.49"/>
+  <rect fill="#F5DEB3" stroke="#181818" stroke-width="0.5" x="56.160878906250005" y="194.0" width="66.6922421875" height="50.0" rx="12.5" ry="12.5"/>
+  <line stroke="#181818" stroke-width="0.5" x1="56.160878906250005" y1="220.49" x2="122.85312109375" y2="220.49"/>
   <text fill="#000000" x="89.507" y="212.145" text-anchor="middle" font-family="sans-serif" font-size="14">Target1</text>
 </g>
 <g id="state-Target2">
-  <rect fill="#F5DEB3" stroke="#181818" stroke-width="0.5" x="234.291" y="194.0" width="68.244" height="50.0" rx="12.5" ry="12.5"/>
-  <line stroke="#181818" stroke-width="0.5" x1="234.291" y1="220.49" x2="302.53499999999997" y2="220.49"/>
+  <rect fill="#F5DEB3" stroke="#181818" stroke-width="0.5" x="235.06687890625" y="194.0" width="66.6922421875" height="50.0" rx="12.5" ry="12.5"/>
+  <line stroke="#181818" stroke-width="0.5" x1="235.06687890625" y1="220.49" x2="301.75912109374997" y2="220.49"/>
   <text fill="#000000" x="268.413" y="212.145" text-anchor="middle" font-family="sans-serif" font-size="14">Target2</text>
 </g>
 <g id="state-Plain">

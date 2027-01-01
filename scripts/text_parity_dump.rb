@@ -16,7 +16,7 @@ require "etassia/layout/timeline_text"
 
 ROOT = File.expand_path("..", __dir__)
 OUT = ENV.fetch("TEXT_PARITY_OUT",
-                File.join(ROOT, "crates/etassia-core/tests/fixtures/text/parity.json"))
+                File.join(ROOT, "crates/etassia/tests/fixtures/text/parity.json"))
 GOLDEN = ENV.fetch("GOLDEN_DIR", File.join(ROOT, "golden"))
 TM = Etassia::TextMeasurement
 TL = Etassia::Layout::TimelineText
@@ -85,6 +85,51 @@ def row(text, sizes = SIZES)
 end
 
 cases = strings.map { |t| { "t" => t, "w" => row(t) } }
+face_strings = (EDGE + [
+  "AV", "To", " A", "AT", "AW", "LT", "LY", "P.", "F,", "Wo", "Fi",
+  "Hello World", "Round rectangle", "author Tony Buzan",
+  "A system of the bank, with personal bank accounts."
+]).select { |t| t.is_a?(String) }
+face_strings |= strings.select do |t|
+  t.is_a?(String) && (t.length < 60) &&
+    (TM.kerning_units(t, :arial) != 0 || TM.kerning_units(t, :trebuchet) != 0)
+end.first(80)
+face_sizes = [14.5, 16.0]
+face_widths = face_strings.uniq.map do |t|
+  widths = {}
+  {
+    "arial" => -> { TM.measure(t, font_size: 16.0) },
+    "arial_bold" => -> { TM.measure_in(:arial_bold, t, font_size: 16.0) },
+    "arial_italic" => -> { TM.measure_in(:arial_italic, t, font_size: 16.0) },
+    "arial_bold_italic" => -> { TM.measure_in(:arial_bold_italic, t, font_size: 16.0) },
+    "trebuchet" => -> { TM.measure_in(:trebuchet, t, font_size: 16.0) },
+    "trebuchet_bold" => -> { TM.measure_in(:trebuchet_bold, t, font_size: 16.0) },
+    "trebuchet_italic" => -> { TM.measure_in(:trebuchet_italic, t, font_size: 16.0) },
+    "trebuchet_bold_italic" => -> { TM.measure_in(:trebuchet_bold_italic, t, font_size: 16.0) },
+    "dejavu" => -> { TM.measure_in(:dejavu, t, font_size: 16.0) },
+    "dejavu_bold" => -> { TM.measure_in(:dejavu_bold, t, font_size: 16.0) },
+    "dejavu_italic" => -> { TM.measure_in(:dejavu_italic, t, font_size: 16.0) },
+    "dejavu_bold_italic" => -> { TM.measure_in(:dejavu_bold_italic, t, font_size: 16.0) },
+    "dejavu_kerning" => -> { TM.measure_in(:dejavu, t, font_size: 16.0, kerning: true) },
+    "dejavu_bold_kerning" => -> { TM.measure_in(:dejavu_bold, t, font_size: 16.0, kerning: true) },
+    "times" => -> { TM.measure_in(:times, t, font_size: 16.0) },
+    "times_bold" => -> { TM.measure_in(:times_bold, t, font_size: 16.0) },
+    "times_italic" => -> { TM.measure_in(:times_italic, t, font_size: 16.0) },
+    "times_bold_italic" => -> { TM.measure_in(:times_bold_italic, t, font_size: 16.0) },
+  }.each do |name, call|
+    widths[name] = face_sizes.map { |size| bits(TM.measure(t, font_size: size)[:width] && 0.0) } if false
+    width = case name
+            when "arial" then TM.measure(t, font_size: 16.0)[:width]
+            when "dejavu" then TM.measure_in(:dejavu, t, font_size: 16.0)[:width]
+            else call.call[:width]
+            end
+    widths[name] = bits(width)
+  end
+  widths["kerning_arial"] = bits(TM.kerning_adjustment(t, face: :arial, font_size: 16.0))
+  widths["kerning_trebuchet"] = bits(TM.kerning_adjustment(t, face: :trebuchet, font_size: 16.0))
+  widths["kerning_dejavu"] = bits(TM.kerning_adjustment(t, face: :dejavu, font_size: 16.0))
+  { "t" => t, "w" => widths }
+end
 # One size is enough for the per-codepoint sweep.
 sweep = (singles - strings).map { |t| { "t" => t, "w" => row(t, [16.0]) } }
 wraps = strings.map do |t|
@@ -95,6 +140,7 @@ end
 
 File.write(OUT, JSON.generate(
   "ruby" => RUBY_VERSION, "sizes" => SIZES.map { |s| bits(s) },
-  "wrap_width" => bits(WRAP_WIDTH), "cases" => cases, "sweep" => sweep, "wraps" => wraps
+  "wrap_width" => bits(WRAP_WIDTH), "cases" => cases, "sweep" => sweep,
+  "wraps" => wraps, "faces" => face_widths
 ))
 puts "wrote #{OUT}: #{cases.size} strings, #{sweep.size} sweep, #{wraps.size} wraps"

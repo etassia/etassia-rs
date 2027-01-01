@@ -9,14 +9,16 @@
 //! # Public API
 //!
 //! * [`measure`]`(text, font_size, face)` -> [`Measure`]: mirrors
-//!   `TextMeasurement.measure` (`Face::Arial`) and `.measure_in`
-//!   (`Face::Trebuchet`, `Face::DejaVu`, `Face::DejaVuBold`,
-//!   `Face::Arial`).
+//!   `TextMeasurement.measure` (`Face::Arial`) and `.measure_in` for every
+//!   supported face (regular, bold, italic and bold italic for Arial,
+//!   Trebuchet, DejaVu and Times).
+//! * [`measure_kerning`] - `measure` with explicit kerning override.
 //! * [`measure_monospace`] - `TextMeasurement.measure(.., monospace: true)`.
 //! * [`measure_with`] - `measure` with optional width/height overrides.
 //! * [`width`] - shorthand for `measure(..).width`.
 //! * [`reserved_text_width`] - `Renderer::Base#reserved_text_width`
 //!   (measured width x [`SUBSTITUTE_FONT_HEADROOM`]).
+//! * [`kerning_adjustment`] - `TextMeasurement.kerning_adjustment`.
 //! * [`trebuchet_kerning_adjustment`] - `TrebuchetKerning.adjustment`.
 //! * [`advance_of`]: per-mille advance of one codepoint in a table face
 //!   (`TrebuchetAdvances::TABLE` / `TimesAdvances::TABLE` / Arial lookups).
@@ -44,9 +46,28 @@ const UNITS_PER_EM: f64 = 2048.0;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Face {
     Arial,
+    ArialBold,
+    ArialItalic,
+    ArialBoldItalic,
     Trebuchet,
+    TrebuchetBold,
+    TrebuchetItalic,
+    TrebuchetBoldItalic,
     DejaVu,
     DejaVuBold,
+    DejaVuItalic,
+    DejaVuBoldItalic,
+    Times,
+    TimesBold,
+    TimesItalic,
+    TimesBoldItalic,
+}
+
+fn is_dejavu(face: Face) -> bool {
+    matches!(
+        face,
+        Face::DejaVu | Face::DejaVuBold | Face::DejaVuItalic | Face::DejaVuBoldItalic
+    )
 }
 
 /// Measured text box, in the unit of `font_size`.
@@ -88,11 +109,44 @@ fn space_advance() -> i64 {
 fn face_advance(face: Face, code: u32) -> Option<f64> {
     let own = match face {
         Face::Arial => lookup(tables::ARIAL, code).map(f64::from),
+        Face::ArialBold => lookup(tables::ARIAL_BOLD, code).map(f64::from),
+        Face::ArialItalic => lookup(tables::ARIAL_ITALIC, code).map(f64::from),
+        Face::ArialBoldItalic => lookup(tables::ARIAL_BOLD_ITALIC, code).map(f64::from),
         Face::Trebuchet => lookup(tables::TREBUCHET, code).map(f64::from),
+        Face::TrebuchetBold => lookup(tables::TREBUCHET_BOLD, code).map(f64::from),
+        Face::TrebuchetItalic => lookup(tables::TREBUCHET_ITALIC, code).map(f64::from),
+        Face::TrebuchetBoldItalic => lookup(tables::TREBUCHET_BOLD_ITALIC, code).map(f64::from),
         Face::DejaVu => lookup(tables::DEJAVU, code),
         Face::DejaVuBold => lookup(tables::DEJAVU_BOLD, code),
+        Face::DejaVuItalic => lookup(tables::DEJAVU_ITALIC, code),
+        Face::DejaVuBoldItalic => lookup(tables::DEJAVU_BOLD_ITALIC, code),
+        Face::Times => lookup(tables::TIMES, code).map(f64::from),
+        Face::TimesBold => lookup(tables::TIMES_BOLD, code).map(f64::from),
+        Face::TimesItalic => lookup(tables::TIMES_ITALIC, code).map(f64::from),
+        Face::TimesBoldItalic => lookup(tables::TIMES_BOLD_ITALIC, code).map(f64::from),
     };
     own.or_else(|| lookup(tables::ARIAL, code).map(f64::from))
+}
+
+fn face_kerning(face: Face) -> &'static [(u32, i32)] {
+    match face {
+        Face::Arial => tables::ARIAL_KERNING,
+        Face::ArialBold => tables::ARIAL_BOLD_KERNING,
+        Face::ArialItalic => tables::ARIAL_ITALIC_KERNING,
+        Face::ArialBoldItalic => tables::ARIAL_BOLD_ITALIC_KERNING,
+        Face::Trebuchet => tables::TREBUCHET_KERNING,
+        Face::TrebuchetBold => tables::TREBUCHET_BOLD_KERNING,
+        Face::TrebuchetItalic => tables::TREBUCHET_ITALIC_KERNING,
+        Face::TrebuchetBoldItalic => tables::TREBUCHET_BOLD_ITALIC_KERNING,
+        Face::DejaVu => tables::DEJAVU_KERNING,
+        Face::DejaVuBold => tables::DEJAVU_BOLD_KERNING,
+        Face::DejaVuItalic => tables::DEJAVU_ITALIC_KERNING,
+        Face::DejaVuBoldItalic => tables::DEJAVU_BOLD_ITALIC_KERNING,
+        Face::Times => tables::TIMES_KERNING,
+        Face::TimesBold => tables::TIMES_BOLD_KERNING,
+        Face::TimesItalic => tables::TIMES_ITALIC_KERNING,
+        Face::TimesBoldItalic => tables::TIMES_BOLD_ITALIC_KERNING,
+    }
 }
 
 /// Per-mille advance of `code` in `face` (Arial fallback), `None` when no
@@ -188,14 +242,87 @@ fn total_advance(text: &str, monospace: bool, face: Face) -> f64 {
     total
 }
 
+fn kerning_enabled(face: Face, monospace: bool, override_value: Option<bool>) -> bool {
+    if monospace {
+        return false;
+    }
+    match override_value {
+        Some(value) => value,
+        None => !is_dejavu(face),
+    }
+}
+
+/// Signed kerning adjustment units for `text` in `face`.
+pub fn kerning_units(text: &str, face: Face) -> i64 {
+    let table = face_kerning(face);
+    let chars: Vec<char> = text.chars().collect();
+    let mut codes: Vec<u32> = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if is_emoji(c) && chars.get(i + 1) == Some(&'\u{FE0F}') {
+            codes.push(0xFFFD);
+            i += 2;
+            continue;
+        }
+        if matches!(c, '\t' | '\n' | '\r') {
+            codes.push(0x20);
+        } else if !in_ranges(tables::ZERO_WIDTH, c as u32) {
+            codes.push(c as u32);
+        }
+        i += 1;
+    }
+    let mut units: i64 = 0;
+    for w in codes.windows(2) {
+        let key = (w[0] << 16) | w[1];
+        if let Some(v) = lookup(table, key) {
+            units += i64::from(v);
+        }
+    }
+    units
+}
+
+/// `TextMeasurement.kerning_adjustment`.
+pub fn kerning_adjustment(text: &str, face: Face, font_size: f64) -> f64 {
+    let units = kerning_units(text, face);
+    units as f64 * font_size / UNITS_PER_EM
+}
+
 fn calculate_width(text: &str, font_size: f64, monospace: bool, face: Face) -> f64 {
-    total_advance(text, monospace, face) * font_size / 1000.0
+    calculate_width_kerning(text, font_size, monospace, face, None)
+}
+
+fn calculate_width_kerning(
+    text: &str,
+    font_size: f64,
+    monospace: bool,
+    face: Face,
+    kerning: Option<bool>,
+) -> f64 {
+    let base = total_advance(text, monospace, face) * font_size / 1000.0;
+    if !kerning_enabled(face, monospace, kerning) {
+        return base;
+    }
+    let units = kerning_units(text, face);
+    if units == 0 {
+        base
+    } else {
+        base + units as f64 * font_size / UNITS_PER_EM
+    }
 }
 
 /// Measures `text` (one line) at `font_size` in `face`.
 pub fn measure(text: &str, font_size: f64, face: Face) -> Measure {
     Measure {
         width: calculate_width(text, font_size, false, face),
+        height: font_size * HEIGHT_RATIO,
+    }
+}
+
+/// `TextMeasurement.measure_in(face, text, font_size:, kerning:)`.
+pub fn measure_kerning(text: &str, font_size: f64, face: Face, kerning: bool) -> Measure {
+    Measure {
+        width: calculate_width_kerning(text, font_size, false, face, Some(kerning)),
         height: font_size * HEIGHT_RATIO,
     }
 }
@@ -263,12 +390,9 @@ pub fn reserved_text_width(text: &str, font_size: f64) -> f64 {
 pub fn trebuchet_kerning_adjustment(text: &str, font_size: f64) -> f64 {
     let chars: Vec<char> = text.chars().collect();
     let mut units: i64 = 0;
-    let mut pair = String::new();
     for w in chars.windows(2) {
-        pair.clear();
-        pair.push(w[0]);
-        pair.push(w[1]);
-        if let Some(&(_, v)) = tables::TREBUCHET_KERNING.iter().find(|&&(k, _)| k == pair) {
+        let key = ((w[0] as u32) << 16) | (w[1] as u32);
+        if let Some(v) = lookup(tables::TREBUCHET_KERNING, key) {
             units += i64::from(v);
         }
     }

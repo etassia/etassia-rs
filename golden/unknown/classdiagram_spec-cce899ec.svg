@@ -29,10 +29,10 @@
   <text fill="#000000" x="213.5" y="303.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">generates</text>
 </g>
 <g id="class-Admin">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="123.632" y="83.0" width="179.736" height="126.0" rx="3.0" ry="3.0"/>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="123.95621875" y="83.0" width="179.0875625" height="126.0" rx="3.0" ry="3.0"/>
   <text fill="#000000" x="213.5" y="93.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold">Admin</text>
-  <line stroke="#000000" stroke-width="1" x1="123.632" y1="116.0" x2="303.368" y2="116.0"/>
-  <text fill="#000000" x="133.632" y="126.0" font-family="monospace" font-size="12">+generateReport()</text>
+  <line stroke="#000000" stroke-width="1" x1="123.95621875" y1="116.0" x2="303.04378125" y2="116.0"/>
+  <text fill="#000000" x="133.95621875" y="126.0" font-family="monospace" font-size="12">+generateReport()</text>
 </g>
 <g id="class-Report">
   <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="99.256" y="407.0" width="228.488" height="150.0" rx="3.0" ry="3.0"/>

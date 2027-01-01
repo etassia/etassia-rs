@@ -1,7 +1,7 @@
 <svg
- width="878.8663750000001"
+ width="878.4801445312501"
  height="343.0"
- viewBox="0 0 878.8663750000001 343.0"
+ viewBox="0 0 878.4801445312501 343.0"
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
@@ -33,7 +33,7 @@
   <text fill="#000000" x="330.4140625" y="218.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">note</text>
 </g>
 <g id="state-Inactive----note">
-  <rect fill="#fff5ad" stroke="#aaaa33" stroke-width="1" x="394.102375" y="165.0" width="384.764" height="44.0"/>
+  <rect fill="#fff5ad" stroke="#aaaa33" stroke-width="1" x="394.48860546875" y="165.0" width="383.9915390625" height="44.0"/>
   <text fill="#000000" x="586.484375" y="191.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="14">A note can also
           be defined on
           several lines</text>

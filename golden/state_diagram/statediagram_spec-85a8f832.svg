@@ -26,23 +26,23 @@
   <text fill="#000000" x="928.203125" y="153.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">EvConfig</text>
 </g>
 <g id="transition-start_3_to_NewValueSelection">
-  <path fill="none" stroke="#000000" stroke-width="2" d="M 889 139 L 1166.40625 178"/>
-  <polygon fill="#000000" points="1166.4063,178.0 1157.9273,180.8473 1159.041,172.9252"/>
+  <path fill="none" stroke="#000000" stroke-width="2" d="M 889 139 L 1165.78125 178"/>
+  <polygon fill="#000000" points="1165.7813,178.0 1157.3014,180.8447 1158.4176,172.9229"/>
 </g>
 <g id="transition-NewValueSelection_to_NewValuePreview">
-  <path fill="none" stroke="#000000" stroke-width="2" d="M 1166.40625 178 L 1515 215"/>
-  <polygon fill="#000000" points="1515.0,215.0 1506.6225,218.1333 1507.4669,210.178"/>
-  <text fill="#000000" x="1340.703125" y="188.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">EvNewValue</text>
+  <path fill="none" stroke="#000000" stroke-width="2" d="M 1165.78125 178 L 1515 215"/>
+  <polygon fill="#000000" points="1515.0,215.0 1506.6231,218.1348 1507.466,210.1794"/>
+  <text fill="#000000" x="1340.390625" y="188.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">EvNewValue</text>
 </g>
 <g id="transition-NewValuePreview_to_NewValueSelection">
-  <path fill="none" stroke="#000000" stroke-width="2" d="M 1515 215 L 1166.40625 178"/>
-  <polygon fill="#000000" points="1166.4063,178.0 1174.7838,174.8667 1173.9394,182.822"/>
-  <text fill="#000000" x="1340.703125" y="188.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">EvNewValueRejected</text>
+  <path fill="none" stroke="#000000" stroke-width="2" d="M 1515 215 L 1165.78125 178"/>
+  <polygon fill="#000000" points="1165.7813,178.0 1174.1582,174.8652 1173.3153,182.8206"/>
+  <text fill="#000000" x="1340.390625" y="188.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">EvNewValueRejected</text>
 </g>
 <g id="transition-NewValuePreview_to_NewValueSelection">
-  <path fill="none" stroke="#000000" stroke-width="2" d="M 1515 215 L 1166.40625 178"/>
-  <polygon fill="#000000" points="1166.4063,178.0 1174.7838,174.8667 1173.9394,182.822"/>
-  <text fill="#000000" x="1340.703125" y="188.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">EvNewValueSaved</text>
+  <path fill="none" stroke="#000000" stroke-width="2" d="M 1515 215 L 1165.78125 178"/>
+  <polygon fill="#000000" points="1165.7813,178.0 1174.1582,174.8652 1173.3153,182.8206"/>
+  <text fill="#000000" x="1340.390625" y="188.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">EvNewValueSaved</text>
 </g>
 <g id="transition-State1_to_State2">
   <path fill="none" stroke="#000000" stroke-width="2" d="M 1390.9453125 232 L 1640.9453125 232"/>
@@ -71,8 +71,8 @@
       <text fill="#000000" x="889.0" y="143.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="14">[*]</text>
     </g>
     <g id="state-NewValueSelection">
-      <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="1090.0" y="158.0" width="152.8125" height="40.0" rx="10.0" ry="10.0"/>
-      <text fill="#000000" x="1166.40625" y="182.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="14">NewValueSelection</text>
+      <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="1090.0" y="158.0" width="151.5625" height="40.0" rx="10.0" ry="10.0"/>
+      <text fill="#000000" x="1165.78125" y="182.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="14">NewValueSelection</text>
     </g>
     <g id="state-NewValuePreview">
       <rect fill="#ffffff" stroke="#000000" stroke-width="2" x="1340.0" y="158.0" width="351.0" height="114.0" rx="10.0" ry="10.0"/>
