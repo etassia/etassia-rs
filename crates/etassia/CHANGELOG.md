@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
+### Changed
+
+- Cut per-render allocations, cache render state and optimize SVG serialization; enable LTO release profile.
+- Accept CSS color functions in D2 styles.
+
+
 ### Fixed
 
 - Accept CSS color functions in D2 styles by @[object]
