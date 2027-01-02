@@ -2,6 +2,6 @@
 
 module Etassia
   module Native
-    VERSION = "0.1.5"
+    VERSION = "0.3.6"
   end
 end
