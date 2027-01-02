@@ -1012,3 +1012,135 @@ fn dim_0_2_fuzz_smoke_never_panics() {
         let _ = etassia_dim::render(body);
     }
 }
+
+fn svg_size(svg: &str) -> (f64, f64) {
+    let header_end = svg.find('>').unwrap_or(svg.len());
+    let header = &svg[..header_end];
+    let width = attr_values(header, "width")[0].parse::<f64>().unwrap();
+    let height = attr_values(header, "height")[0].parse::<f64>().unwrap();
+    (width, height)
+}
+
+fn group_body<'a>(svg: &'a str, id: &str) -> Option<&'a str> {
+    let needle = format!("<g id=\"{id}\">");
+    let start = svg.find(&needle)? + needle.len();
+    let rest = &svg[start..];
+    let end = rest.find("</g>")?;
+    Some(&rest[..end])
+}
+
+fn first_rect(body: &str) -> Option<(f64, f64, f64, f64)> {
+    let start = body.find("<rect")?;
+    let rest = &body[start..];
+    let end = rest.find("/>").or_else(|| rest.find('>'))?;
+    let tag = &rest[..end];
+    let values = ["x", "y", "width", "height"].map(|name| {
+        attr_values(tag, name)
+            .first()
+            .and_then(|v| v.parse::<f64>().ok())
+    });
+    Some((values[0]?, values[1]?, values[2]?, values[3]?))
+}
+
+fn path_points(d: &str) -> Vec<(f64, f64)> {
+    let numbers: Vec<f64> = d
+        .split_whitespace()
+        .filter_map(|token| token.parse::<f64>().ok())
+        .collect();
+    numbers
+        .chunks_exact(2)
+        .map(|pair| (pair[0], pair[1]))
+        .collect()
+}
+
+fn segment_crosses_rect(a: (f64, f64), b: (f64, f64), rect: (f64, f64, f64, f64)) -> bool {
+    let (x, y, w, h) = rect;
+    let eps = 1.5;
+    let (x0, x1, y0, y1) = (x + eps, x + w - eps, y + eps, y + h - eps);
+    if (a.0 - b.0).abs() < 1e-6 {
+        x0 < a.0 && a.0 < x1 && a.1.max(b.1) > y0 && a.1.min(b.1) < y1
+    } else if (a.1 - b.1).abs() < 1e-6 {
+        y0 < a.1 && a.1 < y1 && a.0.max(b.0) > x0 && a.0.min(b.0) < x1
+    } else {
+        false
+    }
+}
+
+fn chain_document(count: usize, options: &str) -> String {
+    let nodes: Vec<String> = (0..count).map(|i| node(&format!("n{i}"), "")).collect();
+    let edges: Vec<String> = (0..count - 1)
+        .map(|i| {
+            format!(
+                "{{\"id\":\"e{i}\",\"sources\":[\"n{i}\"],\"targets\":[\"n{}\"],\"layoutOptions\":{{\"edge.routing\":\"orthogonal\"}}}}",
+                i + 1
+            )
+        })
+        .collect();
+    format!(
+        r#"{{"dim":"0.2","notation":"express-g","graph":{{"id":"root","layoutOptions":{{"elk.algorithm":"layered","elk.direction":"RIGHT"{options}}},"children":[{}],"edges":[{}]}}}}"#,
+        nodes.join(","),
+        edges.join(",")
+    )
+}
+
+#[test]
+fn a_wide_layer_chain_wraps_into_stacked_bands() {
+    let doc = chain_document(12, "");
+    let svg = etassia_dim::render(&doc).unwrap();
+    assert_svg_tiny_rfc_conformant(&svg);
+    let (width, height) = svg_size(&svg);
+    // Unwrapped this chain would be 12 * 60 + 11 * 60 = 1380 wide and 40
+    // high; the wrap brings it to a near-page proportion.
+    assert!(width < 800.0, "wrapped width {width}");
+    assert!(height > 150.0, "wrapped height {height}");
+    let aspect = width / height;
+    assert!(
+        (0.5..3.5).contains(&aspect),
+        "wrapped aspect {aspect} ({width}x{height})"
+    );
+    // Deterministic: the same document renders the same bytes.
+    assert_eq!(svg, etassia_dim::render(&doc).unwrap());
+}
+
+#[test]
+fn wrapped_routes_do_not_cross_node_interiors() {
+    let doc = chain_document(12, "");
+    let svg = etassia_dim::render(&doc).unwrap();
+    let node_boxes: Vec<(String, (f64, f64, f64, f64))> = (0..12)
+        .filter_map(|i| {
+            let id = format!("n{i}");
+            let body = group_body(&svg, &id)?;
+            Some((id, first_rect(body)?))
+        })
+        .collect();
+    assert_eq!(node_boxes.len(), 12, "every node is drawn");
+    let mut paths = 0;
+    for i in 0..11 {
+        let edge_id = format!("e{i}");
+        let body = group_body(&svg, &edge_id).expect("edge group");
+        let start = body.find("d=\"").expect("path data") + 3;
+        let rest = &body[start..];
+        let end = rest.find('"').unwrap();
+        let points = path_points(&rest[..end]);
+        assert!(points.len() >= 2, "edge {edge_id} has a route");
+        paths += 1;
+        for pair in points.windows(2) {
+            for (node_id, rect) in &node_boxes {
+                assert!(
+                    !segment_crosses_rect(pair[0], pair[1], *rect),
+                    "edge {edge_id} crosses node {node_id}"
+                );
+            }
+        }
+    }
+    assert_eq!(paths, 11);
+}
+
+#[test]
+fn wrapping_strategy_off_keeps_a_wide_chain_on_one_row() {
+    let doc = chain_document(12, r#","elk.layered.wrapping.strategy":"OFF""#);
+    let svg = etassia_dim::render(&doc).unwrap();
+    let (width, height) = svg_size(&svg);
+    assert!(width > 1000.0, "unwrapped width {width}");
+    assert!(height < 100.0, "unwrapped height {height}");
+}
