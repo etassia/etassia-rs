@@ -11,7 +11,7 @@ fn root_file(rel: &str) -> String {
 #[test]
 fn readme_release_flows_reference_existing_workflows() {
     let readme = root_file("README.md");
-    for workflow in ["release-plz.yml", "release-bindings.yml"] {
+    for workflow in ["release-plz.yml"] {
         assert!(
             readme.contains(workflow),
             "README names {workflow} but the RELEASING section does not"
@@ -26,6 +26,9 @@ fn readme_does_not_reference_removed_bindings_or_workflows() {
     for gone in [
         "bindings/ts",
         "bindings/python",
+        "bindings/ruby",
+        "release-bindings.yml",
+        "etassia-native",
         "release.yml",
         "python-wheels.yml",
         "npm-package.yml",

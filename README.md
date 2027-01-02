@@ -1,19 +1,22 @@
 # etassia-rs
-Rust runtime for etassia with the Ruby native gem (etassia/etassia#343)
+Rust runtime for etassia
 
 _Etassia_ comes from the Greek ἐκτάσσω, "drawn up in formation".
 
-The bindings live in their own repositories: Ruby (`etassia-native`, this
-repository's `bindings/ruby`), Python ([etassia/etassia-py](https://github.com/etassia/etassia-py))
-and TypeScript ([etassia/etassia-ts](https://github.com/etassia/etassia-ts)).
+The bindings live in their own repositories: Python
+([etassia/etassia-py](https://github.com/etassia/etassia-py)), TypeScript
+([etassia/etassia-ts](https://github.com/etassia/etassia-ts)), and Ruby — the
+`etassia` gem, which bundles this engine in its platform builds
+([etassia/etassia](https://github.com/etassia/etassia)).
 
 ## RELEASING
 
 - **`etassia` (crates.io)**: `.github/workflows/release-plz.yml` opens the
   release PR from the conventional commits; merging it publishes the crate.
-- **`etassia-native` (RubyGems)**: run `.github/workflows/release-bindings.yml`
-  from Actions; the gem pipeline cuts the bump PR, tags `etassia-native-vX.Y.Z`
-  and publishes the six platform gems plus the source gem.
+- **RubyGems**: the Ruby gem (with the native engine in its platform
+  variants) is released from
+  [etassia/etassia](https://github.com/etassia/etassia) through its release
+  workflow; this repository no longer publishes a separate Ruby binding gem.
 
 ## DEVELOPMENT
 
