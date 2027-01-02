@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Accept CSS color functions in D2 styles by @[object]
+
+### Other
+
+- Cut per-render allocations and optimize SVG serialization by @[object]
+
 ### Added
 
 - Add D2 and Structurizr DSL renderers by @[object]

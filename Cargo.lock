@@ -150,7 +150,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "etassia"
-version = "0.2.4"
+version = "0.2.5"
 dependencies = [
  "num-bigint",
  "num-integer",
@@ -163,7 +163,7 @@ dependencies = [
 
 [[package]]
 name = "etassia-dim"
-version = "0.2.4"
+version = "0.2.5"
 dependencies = [
  "elkr",
  "serde",
@@ -173,7 +173,7 @@ dependencies = [
 
 [[package]]
 name = "etassia-ffi"
-version = "0.2.4"
+version = "0.2.5"
 dependencies = [
  "etassia",
  "etassia-dim",
@@ -182,7 +182,7 @@ dependencies = [
 
 [[package]]
 name = "etassia-wasm"
-version = "0.2.4"
+version = "0.2.5"
 dependencies = [
  "etassia",
  "etassia-dim",
@@ -326,9 +326,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "parsanol"
-version = "1.8.44"
+version = "1.8.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab282e79eb80fbc66a376d37b05c3ead22c419ddfd0bac00657763d08225effd"
+checksum = "09cee026a73a87981d88ced5fa798fbd3782761ca841bf08778b75f544c4014b"
 dependencies = [
  "ahash",
  "getrandom 0.3.4",
@@ -346,9 +346,9 @@ dependencies = [
 
 [[package]]
 name = "parsanol-derive"
-version = "1.8.44"
+version = "1.8.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "037facd21d2d713799a59256ef2416a8ea0646e2173cec1a788b8e899231ab12"
+checksum = "65588d5732593dc3a44f7de859fb0d60c1b1b4149118c7f6057719d7324c1d05"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -536,18 +536,18 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.30"
+version = "2.0.31"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e72bd5725cd8a3a56d81a92de131c7ee547b4197a9936e3002faa58f2ab4fbf9"
+checksum = "57fbff919f794f6ba95147b59dae8081ef492bc1074df2c8b37ce353e448a76c"
 dependencies = [
  "thiserror-impl",
 ]
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.30"
+version = "2.0.31"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8ae202eebd806adbad2b4f062a93543f8994f95f6fb710b3a6a57b4b1a3f6b38"
+checksum = "297f3dfdf5dc109245ee931890ac18b1c6f7402c64f9d30f011c9130f85afe1e"
 dependencies = [
  "proc-macro2",
  "quote",
