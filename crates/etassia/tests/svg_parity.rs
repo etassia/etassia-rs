@@ -16,12 +16,12 @@ fn exact(v: &Value) -> f64 {
 
 fn build(spec: &Value) -> Elem {
     let tag = spec["tag"].as_str().unwrap();
-    let mut e = Elem::new(tag);
+    let mut e = Elem::new(tag.to_string());
     for pair in spec["attrs"].as_array().unwrap() {
         let (k, v) = (pair[0].as_str().unwrap(), &pair[1]);
         e = match v {
-            Value::String(s) => e.attr(k, s.clone()),
-            n => e.num(k, n.as_f64().unwrap()),
+            Value::String(s) => e.attr(k.to_string(), s.clone()),
+            n => e.num(k.to_string(), n.as_f64().unwrap()),
         };
     }
     if let Some(t) = spec.get("text").and_then(Value::as_str) {

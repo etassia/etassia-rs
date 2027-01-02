@@ -407,15 +407,35 @@ pub fn build(tree: &Value, wrap: bool) -> Result<Diagram, Error> {
 
 const COLOR_NAMES: &str = "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato transparent turquoise violet wheat white whitesmoke yellow yellowgreen";
 
+fn box_function_re() -> &'static regex::Regex {
+    static CELL: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| {
+        regex::Regex::new(r"(?s)\A((?:rgba?|hsla?)[ \t\r\n\x0b\x0c]*\([^)]*\))[ \t\r\n\x0b\x0c]*(.*)\z")
+            .expect("regex")
+    })
+}
+
+fn box_word_re() -> &'static regex::Regex {
+    static CELL: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| {
+        regex::Regex::new(r"(?s)\A([A-Za-z0-9_]+)[ \t\r\n\x0b\x0c]*(.*)\z").expect("regex")
+    })
+}
+
+fn shape_type_re() -> &'static regex::Regex {
+    static CELL: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| {
+        regex::Regex::new(r#"["']?type["']?[ \t\r\n\x0b\x0c]*:[ \t\r\n\x0b\x0c]*["']?([A-Za-z]+)"#)
+            .expect("regex")
+    })
+}
+
 /// `SequenceBoxTitle.split`: an optional leading colour, then the title.
 fn box_title(text: &str) -> (Option<String>, String) {
-    use regex::Regex;
-    let function = Regex::new(r"(?s)\A((?:rgba?|hsla?)[ \t\r\n\x0b\x0c]*\([^)]*\))[ \t\r\n\x0b\x0c]*(.*)\z").expect("regex");
-    if let Some(m) = function.captures(text) {
+    if let Some(m) = box_function_re().captures(text) {
         return (Some(m[1].to_string()), strip(&m[2]).to_string());
     }
-    let word = Regex::new(r"(?s)\A([A-Za-z0-9_]+)[ \t\r\n\x0b\x0c]*(.*)\z").expect("regex");
-    if let Some(m) = word.captures(text) {
+    if let Some(m) = box_word_re().captures(text) {
         if COLOR_NAMES.split(' ').any(|n| n == m[1].to_lowercase()) {
             return (Some(m[1].to_string()), strip(&m[2]).to_string());
         }
@@ -425,6 +445,5 @@ fn box_title(text: &str) -> (Option<String>, String) {
 
 /// The `type` of `@{ "type": "boundary" }`, lower-cased.
 fn shape_type(metadata: &str) -> Option<String> {
-    let re = regex::Regex::new(r#"["']?type["']?[ \t\r\n\x0b\x0c]*:[ \t\r\n\x0b\x0c]*["']?([A-Za-z]+)"#).expect("regex");
-    re.captures(metadata).map(|c| c[1].to_lowercase())
+    shape_type_re().captures(metadata).map(|c| c[1].to_lowercase())
 }

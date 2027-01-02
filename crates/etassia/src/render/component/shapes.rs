@@ -574,7 +574,7 @@ impl<'a> Shapes<'a> {
 
     fn set_last_italic(&mut self) {
         if let Some(last) = self.out.last_mut() {
-            last.set("font-style".into(), "italic".into());
+            last.set("font-style", "italic".into());
         }
     }
 
@@ -822,7 +822,7 @@ fn link_elements(route: &Route) -> Vec<Elem> {
     elements.extend(heads_for_edge(edge, points, &color));
     if let Some(color2) = &edge.color2 {
         let mut copy = line_element(points, edge, &ink(Some(color2)));
-        copy.set("transform".into(), SECOND_OFFSET.into());
+        copy.set("transform", SECOND_OFFSET.into());
         elements.push(copy);
     }
     elements

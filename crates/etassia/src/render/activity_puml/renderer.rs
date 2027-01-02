@@ -338,11 +338,11 @@ fn draw(mark: &Mark, sheet: &Sheet) -> Elem {
 }
 
 trait SetOrSkip {
-    fn set_or_skip(self, name: &str, value: Option<String>) -> Elem;
+    fn set_or_skip(self, name: &'static str, value: Option<String>) -> Elem;
 }
 
 impl SetOrSkip for Elem {
-    fn set_or_skip(self, name: &str, value: Option<String>) -> Elem {
+    fn set_or_skip(self, name: &'static str, value: Option<String>) -> Elem {
         match value {
             Some(value) => self.attr(name, value),
             None => self,

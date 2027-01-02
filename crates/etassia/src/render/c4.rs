@@ -130,8 +130,9 @@ fn arrowhead(from: &Pt, tip: &Pt) -> Option<String> {
 }
 
 pub fn render(source: &str) -> Result<String, Error> {
-    let body = crate::parse::body(source);
-    let preamble = source.rfind(body.as_str()).map_or(source, |i| &source[..i]);
+    let body = crate::parse::body_cow(source);
+    let body = body.as_ref();
+    let preamble = source.rfind(body).map_or(source, |i| &source[..i]);
     if !strip(preamble).is_empty() {
         return Err(unported());
     }

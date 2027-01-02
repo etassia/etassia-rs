@@ -20,7 +20,7 @@ mod theme;
 mod theme_data;
 
 pub use arrowhead::{ArrowPath, Arrowhead};
-pub use escape::{escape_attr, escape_text, valid_name};
+pub use escape::{escape_attr, escape_text, valid_name, write_escaped};
 pub use node::{serialize, Document, Elem};
 pub use number::{fmt_num, read_num, round4, ruby_float, write_num};
 pub use path_geometry::{Anchor, PathGeometry};

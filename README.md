@@ -28,3 +28,19 @@ rounding of `Math.*` can move coordinates between macOS, Linux and Windows;
 the DIM specification (`docs/dim/SPEC.md` §4) names the platform as part of
 the pinned environment. Replacing the host-dependent arithmetic with a shared
 implementation so one golden set serves every OS is tracked in etassia-rs#72.
+
+## BENCHMARKS
+
+`ruby benchmarks/bench.rb` times the release FFI library (`etassia-ffi`)
+against the pure-Ruby reference on the golden corpus per diagram type and
+rewrites `benchmarks/RESULTS.md` with median and p95 sums. It builds the
+release library, runs each side in its own child process, and defaults
+`ETASSIA_RUBY_ROOT` to the sibling `../etassia` checkout; override it for
+another checkout, and set `BENCH_ITERATIONS` for more samples.
+
+The workspace `[profile.release]` enables `opt-level = 3`, full LTO and one
+codegen unit, so the same optimised code is used for `libetassia_ffi` and the
+WebAssembly package. The wasm-vs-Mermaid 13 benchmark lives in the TypeScript
+binding (`etassia-ts/scripts/benchmark.mjs`). The Ruby reference benchmark
+against Mermaid 13's deterministic Node API lives in `etassia`
+(`bundle exec rake benchmark:compare`).

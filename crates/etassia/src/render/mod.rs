@@ -37,6 +37,64 @@ pub mod user_journey;
 pub mod xychart;
 use crate::svg::{with_active_colors, with_active_font_family, with_active_theme, Theme};
 use crate::Error;
+use regex::Regex;
+use std::collections::HashSet;
+use std::sync::{Mutex, OnceLock};
+
+fn regex_cell(cell: &'static OnceLock<Regex>, pattern: &'static str) -> &'static Regex {
+    cell.get_or_init(|| Regex::new(pattern).expect("render directive regex"))
+}
+
+fn directive_block_re() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    regex_cell(&CELL, r"(?s)%%\{(.*?)\}%%")
+}
+
+fn directive_theme_re() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    regex_cell(&CELL, r#"(?i)["']?theme["']?\s*:\s*["']?([A-Za-z_-]+)"#)
+}
+
+fn frontmatter_block_re() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    regex_cell(&CELL, r"(?ms)\A\s*---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\z)")
+}
+
+fn frontmatter_theme_re() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    regex_cell(&CELL, r#"(?m)^\s*theme\s*:\s*["']?([A-Za-z_-]+)"#)
+}
+
+fn directive_font_family_re() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    regex_cell(&CELL, r#"(?i)["']?fontFamily["']?\s*:\s*["']([^"']+)["']"#)
+}
+
+fn theme_variables_block_re() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    regex_cell(&CELL, r#"(?is)["']?themeVariables["']?\s*:\s*\{([^}]*)\}"#)
+}
+
+fn theme_variable_pair_re() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    regex_cell(&CELL, r#"(?is)["']([A-Za-z0-9_]+)["']\s*:\s*["']([^"']+)["']"#)
+}
+
+/// Interns dynamic theme-override strings once per distinct value so steady-state
+/// renders neither copy them into the static theme tables nor leak per call.
+fn intern_override(value: &str) -> &'static str {
+    static POOL: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
+    let mut pool = POOL
+        .get_or_init(|| Mutex::new(HashSet::new()))
+        .lock()
+        .unwrap_or_else(|err| err.into_inner());
+    if let Some(existing) = pool.get(value) {
+        return existing;
+    }
+    let leaked: &'static str = Box::leak(value.to_string().into_boxed_str());
+    pool.insert(leaked);
+    leaked
+}
 
 /// Default deterministic source-size bound for native rendering (16 MiB).
 pub const MAX_SOURCE_BYTES: usize = 16 * 1024 * 1024;
@@ -178,15 +236,10 @@ fn mapped_theme_name(name: &str) -> Option<Theme> {
 fn directive_theme(source: &str) -> Option<Theme> {
     let mut selected = None;
     if source.contains("%%{") {
-        if let (Ok(directive_re), Ok(theme_re)) = (
-            regex::Regex::new(r"(?s)%%\{(.*?)\}%%"),
-            regex::Regex::new(r#"(?i)["']?theme["']?\s*:\s*["']?([A-Za-z_-]+)"#),
-        ) {
-            for directive in directive_re.captures_iter(source) {
-                if let Some(caps) = theme_re.captures(&directive[1]) {
-                    if let Some(theme) = mapped_theme_name(&caps[1]) {
-                        selected = Some(theme);
-                    }
+        for directive in directive_block_re().captures_iter(source) {
+            if let Some(caps) = directive_theme_re().captures(&directive[1]) {
+                if let Some(theme) = mapped_theme_name(&caps[1]) {
+                    selected = Some(theme);
                 }
             }
         }
@@ -195,10 +248,11 @@ fn directive_theme(source: &str) -> Option<Theme> {
 }
 
 fn frontmatter_theme(source: &str) -> Option<Theme> {
-    let block_re = regex::Regex::new(r"(?ms)\A\s*---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\z)").ok()?;
-    let theme_re = regex::Regex::new(r#"(?m)^\s*theme\s*:\s*["']?([A-Za-z_-]+)"#).ok()?;
-    let block = block_re.captures(source)?;
-    let name = theme_re.captures(&block[1])?;
+    if !source.contains("---") {
+        return None;
+    }
+    let block = frontmatter_block_re().captures(source)?;
+    let name = frontmatter_theme_re().captures(&block[1])?;
     mapped_theme_name(&name[1])
 }
 
@@ -207,18 +261,16 @@ fn directive_font_family(source: &str) -> Option<&'static str> {
     if !source.contains("%%{") {
         return None;
     }
-    let directive_re = regex::Regex::new(r"(?s)%%\{(.*?)\}%%").ok()?;
-    let family_re = regex::Regex::new(r#"(?i)["']?fontFamily["']?\s*:\s*["']([^"']+)["']"#).ok()?;
     let mut selected: Option<String> = None;
-    for directive in directive_re.captures_iter(source) {
-        if let Some(caps) = family_re.captures(&directive[1]) {
+    for directive in directive_block_re().captures_iter(source) {
+        if let Some(caps) = directive_font_family_re().captures(&directive[1]) {
             let value = caps[1].trim();
             if !value.is_empty() {
                 selected = Some(value.to_string());
             }
         }
     }
-    selected.map(|family| &*Box::leak(family.into_boxed_str()))
+    selected.as_deref().map(intern_override)
 }
 
 fn map_theme_variable(name: &str) -> Option<&'static str> {
@@ -244,25 +296,19 @@ fn directive_theme_variables(source: &str) -> Vec<(String, &'static str)> {
     if !source.contains("%%{") || !source.contains("themeVariables") {
         return Vec::new();
     }
-    let Ok(block_re) = regex::Regex::new(r#"(?is)["']?themeVariables["']?\s*:\s*\{([^}]*)\}"#) else {
-        return Vec::new();
-    };
-    let Ok(pair_re) = regex::Regex::new(r#"(?is)["']([A-Za-z0-9_]+)["']\s*:\s*["']([^"']+)["']"#) else {
-        return Vec::new();
-    };
     let mut out: Vec<(String, &'static str)> = Vec::new();
-    for block in block_re.captures_iter(source) {
-        for pair in pair_re.captures_iter(&block[1]) {
+    for block in theme_variables_block_re().captures_iter(source) {
+        for pair in theme_variable_pair_re().captures_iter(&block[1]) {
             let Some(key) = map_theme_variable(&pair[1]) else { continue };
             let value = pair[2].trim();
             if value.is_empty() {
                 continue;
             }
-            let leaked: &'static str = &*Box::leak(value.to_string().into_boxed_str());
+            let interned = intern_override(value);
             if let Some(existing) = out.iter_mut().find(|(k, _)| k == key) {
-                existing.1 = leaked;
+                existing.1 = interned;
             } else {
-                out.push((key.to_string(), leaked));
+                out.push((key.to_string(), interned));
             }
         }
     }
@@ -275,11 +321,20 @@ fn validate_options(source: &str, options: &RenderOptions) -> Result<(), Error> 
             return Err(Error::Unported(format!("layout_engine:{engine}")));
         }
     }
+    let needs_notation = options.notation.is_some();
+    let needs_plantuml_theme = options.theme.as_deref().is_some_and(|name| name != "default");
+    if !needs_notation && !needs_plantuml_theme {
+        return Ok(());
+    }
     let mermaid = crate::parse::detect_mermaid_body(source).is_some();
     let dot = crate::parse::detect_dot(source);
     let structurizr = crate::parse::detect_structurizr(source);
     let d2 = crate::parse::detect_d2(source);
-    let plantuml = !mermaid && !dot && !structurizr && !d2 && crate::detect(source).is_some();
+    let plantuml = if needs_plantuml_theme || options.notation.as_deref() == Some("plantuml") {
+        !mermaid && !dot && !structurizr && !d2 && crate::detect(source).is_some()
+    } else {
+        false
+    };
     if let Some(notation) = options.notation.as_deref() {
         match notation {
             "mermaid" if mermaid => {}
@@ -297,8 +352,13 @@ fn validate_options(source: &str, options: &RenderOptions) -> Result<(), Error> 
 }
 
 fn render_inner(source: &str) -> Result<String, Error> {
-    let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
-    let source = normalized.as_str();
+    let normalized;
+    let source = if source.contains('\r') {
+        normalized = source.replace("\r\n", "\n").replace('\r', "\n");
+        normalized.as_str()
+    } else {
+        source
+    };
     if source.contains("@start")
         && (source.contains("!python") || source.contains("!{"))
     {
@@ -369,11 +429,14 @@ fn render_inner(source: &str) -> Result<String, Error> {
         // The PlantUML class lane: any PlantUML opener no earlier family
         // claimed (Ruby reads the class reader as its fallback).
         "class" => class_puml::render(source),
-        "flowchart" => flowchart::render(&crate::parse::body(source)),
+        "flowchart" => {
+            let body = crate::parse::body_cow(source);
+            flowchart::render(&body)
+        }
         other => Err(Error::Unported(other.to_string())),
     }?;
-    let rendered = crate::accessibility::apply(&rendered, source);
-    Ok(crate::plantuml_links::apply(&rendered, source))
+    let rendered = crate::accessibility::apply_owned(rendered, source);
+    Ok(crate::plantuml_links::apply_owned(rendered, source))
 }
 
 #[cfg(test)]

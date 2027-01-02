@@ -87,9 +87,34 @@ fn squeeze(s: &str) -> String {
     out
 }
 
+fn generic_pair_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"~([^~]+)~").unwrap())
+}
+
+fn html_entity_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"&(apos|amp|quot|gt|lt|#[0-9]+|#[xX][0-9A-Fa-f]+);").unwrap())
+}
+
+fn label_quote_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r#"(?m)^["']|["']$"#).unwrap())
+}
+
+fn br_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"(?i)<br\s*/?>").unwrap())
+}
+
+fn tag_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"<[^>]*>").unwrap())
+}
+
 /// `GenericText.display`: `~T~` pairs become `<T>`.
 fn display(text: &str) -> String {
-    let pair = Regex::new(r"~([^~]+)~").unwrap();
+    let pair = generic_pair_re();
     let mut shown = text.to_string();
     while pair.is_match(&shown) {
         shown = pair.replace_all(&shown, "<${1}>").into_owned();
@@ -99,7 +124,7 @@ fn display(text: &str) -> String {
 
 /// `CGI.unescapeHTML`.
 fn unescape_html(s: &str) -> String {
-    let re = Regex::new(r"&(apos|amp|quot|gt|lt|#[0-9]+|#[xX][0-9A-Fa-f]+);").unwrap();
+    let re = html_entity_re();
     re.replace_all(s, |c: &regex::Captures| {
         let body = &c[1];
         match body {
@@ -216,9 +241,26 @@ struct Model {
     count: usize,
     created_in: HashMap<String, usize>,
     body: String,
-    raw_method: Regex,
-    raw_visibility: Regex,
-    mixed: Regex,
+    raw_method: &'static Regex,
+    raw_visibility: &'static Regex,
+    mixed: &'static Regex,
+}
+
+fn raw_method_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"^(?P<name>.*)\((?P<params>[^)]*)\)(?P<rest>.*)$").unwrap())
+}
+
+fn raw_visibility_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| {
+        Regex::new(r"(?s)^([-+#~])[ \t\r\n\x0b\x0c]*([^ \t\r\n\x0b\x0c].*)$").unwrap()
+    })
+}
+
+fn mixed_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"^(<\||\|>|\*|o|<|>)(--|\.\.)(<\||\|>|\*|o|<|>)$").unwrap())
 }
 
 fn has<'a>(s: &'a Value, k: &str) -> Option<&'a Value> {
@@ -272,7 +314,7 @@ fn visibility_of(symbol: &str) -> &'static str {
 }
 
 impl Model {
-    fn new(body: String) -> Model {
+    fn new(body: &str) -> Model {
         Model {
             ents: vec![],
             rels: vec![],
@@ -281,10 +323,10 @@ impl Model {
             blocks: vec![],
             count: 0,
             created_in: HashMap::new(),
-            body,
-            raw_method: Regex::new(r"^(?P<name>.*)\((?P<params>[^)]*)\)(?P<rest>.*)$").unwrap(),
-            raw_visibility: Regex::new(r"(?s)^([-+#~])[ \t\r\n\x0b\x0c]*([^ \t\r\n\x0b\x0c].*)$").unwrap(),
-            mixed: Regex::new(r"^(<\||\|>|\*|o|<|>)(--|\.\.)(<\||\|>|\*|o|<|>)$").unwrap(),
+            body: body.to_string(),
+            raw_method: raw_method_re(),
+            raw_visibility: raw_visibility_re(),
+            mixed: mixed_re(),
         }
     }
 
@@ -581,8 +623,7 @@ impl Model {
         let left = matches!(op.as_str(), "<|--" | "<--" | "<|.." | "<..");
         let (from, to, sc, tc) = if left { (to, from, tc, sc) } else { (from, to, sc, tc) };
         let label = if let Some(l) = s.get("pipe_label").and_then(|p| has(p, "label_text")) {
-            let re = Regex::new(r#"(?m)^["']|["']$"#).unwrap();
-            Some(re.replace_all(&text_of(l), "").into_owned())
+            Some(label_quote_re().replace_all(&text_of(l), "").into_owned())
         } else {
             s.get("colon_label").and_then(|p| has(p, "label_text")).map(|l| strip(&text_of(l)).to_string())
         };
@@ -625,9 +666,7 @@ fn note_text(slice: &str) -> String {
         Some(inner) => inner,
         None => text,
     };
-    let brk = Regex::new(r"(?i)<br\s*/?>").unwrap();
-    let tag = Regex::new(r"<[^>]*>").unwrap();
-    tag.replace_all(&brk.replace_all(text, "\n"), "").into_owned()
+    tag_re().replace_all(&br_re().replace_all(text, "\n"), "").into_owned()
 }
 
 fn class_id_text(v: &Value) -> String {
@@ -1029,8 +1068,9 @@ fn render_edge(rel: &Rel, from: &Node, to: &Node, cx: &Ctx) -> Elem {
 }
 
 pub fn render(source: &str) -> Result<String, Error> {
-    let body = crate::parse::body(source);
-    let preamble = source.rfind(body.as_str()).map_or(source, |i| &source[..i]);
+    let body = crate::parse::body_cow(source);
+    let body = body.as_ref();
+    let preamble = source.rfind(body).map_or(source, |i| &source[..i]);
     if ["layout", "theme", "init", "---", "config"].iter().any(|k| preamble.contains(k)) {
         return Err(unported());
     }

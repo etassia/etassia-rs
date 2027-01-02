@@ -8,6 +8,7 @@ mod source;
 
 use crate::Error;
 use parsanol::PargArtifact;
+use std::borrow::Cow;
 use std::sync::OnceLock;
 
 /// The parse tree: parsanol-tree/v2 as JSON. Terminals are slice objects
@@ -78,7 +79,7 @@ pub fn detect(source: &str) -> Option<String> {
     // wrappers run next, before the component family lanes, whose markers
     // would otherwise steal their sources - a Mermaid source claims itself
     // first, then the tagged PlantUML kinds before the families.
-    detect::detect_body(&source::body(source))
+    detect::detect_body(&source::body_cow(source))
         .map(str::to_string)
         .or_else(|| detect::detect_structurizr(source).then(|| "structurizr".to_string()))
         .or_else(|| detect::detect_d2(source).then(|| "d2".to_string()))
@@ -121,7 +122,7 @@ pub fn detect_d2(source: &str) -> bool {
 
 /// Whether the Mermaid body detector claims `source` (preamble stripped).
 pub fn detect_mermaid_body(source: &str) -> Option<&'static str> {
-    detect::detect_body(&source::body(source))
+    detect::detect_body(&source::body_cow(source))
 }
 
 /// Whether the raw source opens with the PlantUML gantt wrapper: the
@@ -153,6 +154,11 @@ pub fn detect_sequence(source: &str) -> bool {
 /// sources the shared sequence name first.
 pub fn detect_sequence_body(source: &str) -> bool {
     detect::detect_sequence_body(source)
+}
+
+/// Internal borrowing form of [`body`] for hot paths.
+pub(crate) fn body_cow(source: &str) -> std::borrow::Cow<'_, str> {
+    source::body_cow(source)
 }
 
 /// Parses `source` with the grammar entry for `diagram_type`. The
@@ -196,10 +202,10 @@ pub fn parse(source: &str, diagram_type: &str) -> Result<Tree, Error> {
     let Some(artifact) = artifact_for(&entry) else {
         return Err(Error::Unported(diagram_type.to_string()));
     };
-    let body = if std::ptr::eq(artifact, plantuml()) {
-        source.to_string()
+    let body: Cow<'_, str> = if std::ptr::eq(artifact, plantuml()) {
+        Cow::Borrowed(source)
     } else {
-        source::body(source)
+        source::body_cow(source)
     };
     parse_with(artifact, &entry, &body)
 }
