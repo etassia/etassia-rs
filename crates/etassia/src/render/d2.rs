@@ -1462,20 +1462,22 @@ fn valid_paint(value: &str) -> bool {
     if v.is_empty() {
         return false;
     }
-    if v.chars().any(|c| {
-        c.is_whitespace() || matches!(c, ',' | ';' | '\'' | '"' | '<' | '>' | '{' | '}' | '|')
-    }) {
-        return false;
-    }
     if let Some(hex) = v.strip_prefix('#') {
-        return matches!(hex.len(), 3 | 4 | 6 | 8) && hex.chars().all(|c| c.is_ascii_hexdigit());
+        return matches!(hex.len(), 3 | 4 | 6 | 8)
+            && hex.chars().all(|c| c.is_ascii_hexdigit());
     }
-    if v.starts_with("rgb(") || v.starts_with("rgba(") || v.starts_with("hsl(") || v.starts_with("hsla(") {
-        return v.ends_with(')');
+    for prefix in ["rgb(", "rgba(", "hsl(", "hsla("] {
+        if let Some(inner) = v.strip_prefix(prefix).and_then(|s| s.strip_suffix(')')) {
+            return !inner.chars().any(|c| {
+                matches!(c, '(' | ')' | '"' | '\'' | '<' | '>' | '{' | '}' | '|' | ';')
+            });
+        }
     }
     let mut chars = v.chars();
     match chars.next() {
-        Some(first) if first.is_ascii_alphabetic() => chars.all(|c| c.is_ascii_alphanumeric() || c == '-'),
+        Some(first) if first.is_ascii_alphabetic() => {
+            chars.all(|c| c.is_ascii_alphanumeric() || c == '-')
+        }
         _ => false,
     }
 }
@@ -1572,6 +1574,31 @@ b -- c
         let svg = render(source).unwrap();
         assert!(svg.contains("Checkout flow"));
         assert!(svg.contains("A shopper pays."));
+    }
+
+    #[test]
+    fn validates_css_color_paints() {
+        let source = r##"direction: right
+a: "A" {style.fill: "rgb(1, 2, 3)"}
+b: "B" {style.fill: "rgba(1,2,3,0.5)"}
+c: "C" {style.fill: "hsl(120, 50%, 50%)"}
+d: "D" {style.fill: "hsla(120,50%,50%,0.5)"}
+e: "E" {style.fill: "#abcd"}
+f: "F" {style.fill: "#12345678"}
+g: "G" {style.fill: "#12345"}
+h: "H" {style.fill: "rgb(1;2)"}
+i: "I" {style.fill: "rgb(1,2,3) bad"}
+"##;
+        let out = translate(source).unwrap();
+        assert!(out.contains("style a fill:rgb(1, 2, 3)"));
+        assert!(out.contains("style b fill:rgba(1,2,3,0.5)"));
+        assert!(out.contains("style c fill:hsl(120, 50%, 50%)"));
+        assert!(out.contains("style d fill:hsla(120,50%,50%,0.5)"));
+        assert!(out.contains("style e fill:#abcd"));
+        assert!(out.contains("style f fill:#12345678"));
+        assert!(!out.contains("style g"));
+        assert!(!out.contains("style h"));
+        assert!(!out.contains("style i"));
     }
 
     #[test]
