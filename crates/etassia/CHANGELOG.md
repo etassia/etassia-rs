@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Other
+
+- Retire the separate Ruby native gem and move CI to Ruby 4.1 by @[object]
+
 ## [0.3.0] - 2027-01-02
 
 ### Changed
