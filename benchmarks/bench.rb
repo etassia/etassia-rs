@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Times Rust render (etassia-ffi cdylib, called through bindings/ruby) against
+# Times Rust render (etassia-ffi cdylib, called through the etassia gem's native binding) against
 # Ruby render (the pure-Ruby Etassia engine in ETASSIA_RUBY_ROOT) on every golden
 # case, then writes benchmarks/RESULTS.md.
 #
@@ -12,8 +12,7 @@
 #   BENCH_ITERATIONS  timed renders per case (default 5); one untimed warm-up first
 #   BENCH_OUT         markdown file to write (default benchmarks/RESULTS.md)
 #
-# Each side runs in its own child process: the Ruby checkout defines its own
-# Etassia::Native, which would clash with bindings/ruby in one process.
+# Each side runs in its own child process.
 # A case is timed only when both sides render it; the rest are counted as skipped.
 
 require "date"
@@ -34,7 +33,10 @@ end
 
 # Child-process side: render every case with one renderer and dump raw samples.
 def rust_renderer
-  require_relative "../bindings/ruby/lib/etassia/native"
+  $LOAD_PATH.unshift(File.join(RUBY_ROOT, "lib"))
+  require "etassia/native"
+  ext = RbConfig::CONFIG["host_os"].match?(/darwin/) ? "dylib" : "so"
+  ENV["ETASSIA_NATIVE_LIB"] ||= File.join(ROOT, "target", "release", "libetassia_ffi.#{ext}")
   lib = Etassia::Native.library or abort "no libetassia_ffi under target/release (run cargo build --release -p etassia-ffi)"
   ->(source) { lib.render(source) }
 end

@@ -51,15 +51,17 @@ error is final.
 
 ## Ruby binding
 
-`bindings/ruby` (gem `etassia-native`) loads this library through `ffi`:
+The [`etassia`](https://github.com/etassia/etassia) gem ships the Ruby binding
+in `lib/etassia/native.rb` and bundles this library in its platform gems. It
+loads the library through `ffi`:
 
 1. `ENV["ETASSIA_NATIVE_LIB"]`, an exact file path. When set, nothing else is searched.
-2. `target/release/`, then `target/debug/` under the repository root.
+2. `lib/etassia/native/` inside the installed platform gem.
+3. `target/release/`, `target/debug/` or `tmp/engine/target/release/` in a checkout.
 
 `Etassia::Native.render(src)` returns the SVG from the library. It falls back to a
-pure-Ruby callable (default: `Etassia.render` from the `etassia` gem) when no library is
-found or the call returns `Unported`. Run the spec with
-`cd bindings/ruby && ruby -Ilib spec/native_spec.rb`.
+pure-Ruby callable (default: `Etassia.render`) when no library is found or the call
+returns `Unported`.
 
 ## Ownership
 

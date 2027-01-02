@@ -15,8 +15,8 @@
 #                           do not trigger CI on themselves
 #
 # The etassia-ffi and etassia-wasm crates are publish = false: the cdylib
-# ships through the rubygems cross-gems (release-bindings.yml) and the wasm
-# package through npm, matching parsanol-rs's parsanol-ffi handling.
+# ships through the etassia Ruby gem's platform builds and the wasm package
+# through npm, matching parsanol-rs's parsanol-ffi handling.
 
 name: Release-plz
 
