@@ -653,6 +653,37 @@ fn parallel_edges_get_distinct_routes() {
 }
 
 #[test]
+fn parallel_routes_between_layers_take_distinct_channels() {
+    let doc = r#"{
+      "dim": "0.2", "notation": "express-g",
+      "graph": { "id": "root", "layoutOptions": { "elk.algorithm": "layered", "elk.direction": "RIGHT" },
+        "children": [
+          { "id": "a", "width": 60, "height": 120,
+            "content": [{ "kind": "label", "text": "a", "role": "title" }] },
+          { "id": "b", "width": 60, "height": 40 },
+          { "id": "c", "width": 60, "height": 40 },
+          { "id": "d", "width": 60, "height": 40 }
+        ],
+        "edges": [
+          { "id": "ab", "sources": ["a"], "targets": ["b"], "layoutOptions": { "edge.routing": "orthogonal" } },
+          { "id": "ac", "sources": ["a"], "targets": ["c"], "layoutOptions": { "edge.routing": "orthogonal" } },
+          { "id": "ad", "sources": ["a"], "targets": ["d"], "layoutOptions": { "edge.routing": "orthogonal" } }
+        ] } }"#;
+    let svg = etassia_dim::render(doc).unwrap();
+    let mut channels = Vec::new();
+    for d in attr_values(&svg, "d") {
+        let parts: Vec<&str> = d.split(" L ").collect();
+        if parts.len() == 4 {
+            let x = parts[1].split_whitespace().next().unwrap();
+            channels.push(x.to_string());
+        }
+    }
+    assert_eq!(channels.len(), 3, "{svg}");
+    let unique: std::collections::BTreeSet<_> = channels.iter().collect();
+    assert_eq!(unique.len(), 3, "routes share a channel: {channels:?}");
+}
+
+#[test]
 fn self_loop_edges_route_and_render() {
     let doc = r#"{
       "dim": "0.2", "notation": "express-g",

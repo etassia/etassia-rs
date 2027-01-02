@@ -1,7 +1,7 @@
 <svg
- width="894.864"
+ width="916.99"
  height="505.0"
- viewBox="0 0 894.864 505.0"
+ viewBox="0 0 916.99 505.0"
  version="1.2"
  baseProfile="tiny"
  xmlns="http://www.w3.org/2000/svg"
@@ -10,216 +10,216 @@
 <title>Complete entity level diagram of example (Page 1 of 2)</title>
 <desc>EXPRESS-G diagram of SCHEMA example: entity symbols, simple and defined types, enumeration and select symbols, a schema symbol, a subtype constraint, an inter-schema reference and a page reference (ISO 10303-11 Annex D).</desc>
 <g id="attr-first_name">
-  <line fill="none" stroke="#000000" stroke-width="2.0" x1="57.864" y1="156.0" x2="200.864" y2="216.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="197.176" cy="214.452" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" x1="58.657" y1="156.0" x2="179.99" y2="216.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="176.404" cy="214.227" r="4.0"/>
 </g>
 <g id="attr-nickname">
-  <line fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="5.0 5.0" x1="65.864" y1="156.0" x2="208.864" y2="216.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="205.176" cy="214.452" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="5.0 5.0" x1="77.323" y1="156.0" x2="230.99" y2="216.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="227.264" cy="214.545" r="4.0"/>
 </g>
 <g id="attr-age">
-  <line fill="none" stroke="#000000" stroke-width="2.0" x1="73.864" y1="156.0" x2="334.864" y2="216.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="330.966" cy="215.104" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" x1="95.99" y1="156.0" x2="309.99" y2="216.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="306.139" cy="214.92" r="4.0"/>
 </g>
 <g id="attr-hair">
-  <line fill="none" stroke="#000000" stroke-width="2.0" x1="81.864" y1="156.0" x2="478.864" y2="216.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="474.909" cy="215.402" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" x1="114.657" y1="156.0" x2="500.99" y2="216.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="497.037" cy="215.386" r="4.0"/>
 </g>
 <g id="repr-date">
-  <line fill="none" stroke="#000000" stroke-width="2.0" x1="398.864" y1="40.0" x2="342.864" y2="216.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="344.077" cy="212.188" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" x1="420.99" y1="40.0" x2="411.99" y2="216.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="412.194" cy="212.005" r="4.0"/>
 </g>
 <g id="select-choice-STRING">
-  <line fill="none" stroke="#000000" stroke-width="2.0" x1="538.864" y1="40.0" x2="216.864" y2="216.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="220.374" cy="214.082" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" x1="560.99" y1="40.0" x2="281.99" y2="216.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="285.373" cy="213.866" r="4.0"/>
 </g>
 <g id="subtype-female">
-  <line fill="none" stroke="#000000" stroke-width="3.5" x1="49.864" y1="156.0" x2="69.864" y2="216.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="68.6" cy="212.205" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="3.5" x1="39.99" y1="156.0" x2="39.99" y2="216.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="39.99" cy="212.0" r="4.0"/>
 </g>
 <g id="subtype-male">
-  <line fill="none" stroke="#000000" stroke-width="3.5" x1="49.864" y1="156.0" x2="65.864" y2="340.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="65.518" cy="336.015" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="3.5" x1="39.99" y1="156.0" x2="39.99" y2="340.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="39.99" cy="336.0" r="4.0"/>
 </g>
 <g id="attr-spouse">
-  <line fill="none" stroke="#000000" stroke-width="2.0" x1="73.864" y1="256.0" x2="73.864" y2="340.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="73.864" cy="336.0" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" x1="95.99" y1="256.0" x2="95.99" y2="340.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="95.99" cy="336.0" r="4.0"/>
 </g>
 <g id="sc-person-super">
-  <line fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="5.0 5.0" x1="80.91" y1="55.842" x2="73.864" y2="116.0"/>
-  <polyline fill="none" stroke="#000000" stroke-width="1.5" points="70.822,107.589 73.864,116.0 78.768,108.52"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="5.0 5.0" x1="59.429" y1="48.334" x2="95.99" y2="116.0"/>
+  <polyline fill="none" stroke="#000000" stroke-width="1.5" points="88.668,110.863 95.99,116.0 95.706,107.06"/>
 </g>
 <g id="sc-person-female">
-  <line fill="none" stroke="#000000" stroke-width="2.0" x1="88.864" y1="56.0" x2="77.864" y2="216.0"/>
-  <polyline fill="none" stroke="#000000" stroke-width="1.5" points="74.423,207.744 77.864,216.0 82.404,208.293"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" x1="110.99" y1="56.0" x2="151.99" y2="216.0"/>
+  <polyline fill="none" stroke="#000000" stroke-width="1.5" points="146.129,209.243 151.99,216.0 153.879,207.257"/>
 </g>
 <g id="sc-person-male">
-  <line fill="none" stroke="#000000" stroke-width="2.0" x1="96.819" y1="55.842" x2="81.864" y2="340.0"/>
-  <polyline fill="none" stroke="#000000" stroke-width="1.5" points="78.29,331.801 81.864,340.0 86.279,332.221"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" x1="162.551" y1="48.334" x2="151.99" y2="340.0"/>
+  <polyline fill="none" stroke="#000000" stroke-width="1.5" points="148.282,331.861 151.99,340.0 156.277,332.15"/>
 </g>
 <g id="attr-base">
-  <line fill="none" stroke="#000000" stroke-width="2.0" x1="89.864" y1="156.0" x2="673.864" y2="216.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="669.885" cy="215.591" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" x1="133.323" y1="156.0" x2="695.99" y2="216.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="692.013" cy="215.576" r="4.0"/>
 </g>
 <g id="attr-surface">
-  <line fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="5.0 5.0" x1="73.864" y1="380.0" x2="133.864" y2="440.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="131.036" cy="437.172" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="5.0 5.0" x1="95.99" y1="380.0" x2="155.99" y2="440.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="153.162" cy="437.172" r="4.0"/>
 </g>
 <g id="page-ref">
-  <line fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="5.0 5.0" x1="97.864" y1="156.0" x2="848.864" y2="216.0"/>
-  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="844.877" cy="215.681" r="4.0"/>
+  <line fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="5.0 5.0" x1="151.99" y1="156.0" x2="870.99" y2="216.0"/>
+  <circle fill="#ffffff" stroke="#000000" stroke-width="1.5" cx="867.004" cy="215.667" r="4.0"/>
 </g>
 <g id="schema-example">
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="183.864" y="0.0" width="140.0" height="56.0"/>
-  <line fill="none" stroke="#000000" stroke-width="1.0" x1="183.864" y1="28.0" x2="323.864" y2="28.0"/>
-  <text fill="#000000" x="253.864" y="19.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">example</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="205.99" y="0.0" width="140.0" height="56.0"/>
+  <line fill="none" stroke="#000000" stroke-width="1.0" x1="205.99" y1="28.0" x2="345.99" y2="28.0"/>
+  <text fill="#000000" x="275.99" y="19.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">example</text>
 </g>
 <g id="entity-person">
 <a href="1">
 <title>person</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="13.864" y="116.0" width="120.0" height="40.0"/>
-  <text fill="#000000" x="73.864" y="141.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">person</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="35.99" y="116.0" width="120.0" height="40.0"/>
+  <text fill="#000000" x="95.99" y="141.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">person</text>
 </a>
 </g>
 <g id="entity-female">
 <a href="2">
 <title>female</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="13.864" y="216.0" width="120.0" height="40.0"/>
-  <text fill="#000000" x="73.864" y="241.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">female</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="35.99" y="216.0" width="120.0" height="40.0"/>
+  <text fill="#000000" x="95.99" y="241.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">female</text>
 </a>
 </g>
 <g id="entity-male">
 <a href="3">
 <title>male</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="13.864" y="340.0" width="120.0" height="40.0"/>
-  <text fill="#000000" x="73.864" y="365.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">male</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="35.99" y="340.0" width="120.0" height="40.0"/>
+  <text fill="#000000" x="95.99" y="365.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">male</text>
 </a>
 </g>
 <g id="type-STRING">
 <a href="4">
 <title>STRING</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="153.864" y="216.0" width="110.0" height="40.0"/>
-  <line fill="none" stroke="#000000" stroke-width="1.0" x1="252.864" y1="216.0" x2="252.864" y2="256.0"/>
-  <text fill="#000000" x="208.864" y="241.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">STRING</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="175.99" y="216.0" width="110.0" height="40.0"/>
+  <line fill="none" stroke="#000000" stroke-width="1.0" x1="274.99" y1="216.0" x2="274.99" y2="256.0"/>
+  <text fill="#000000" x="230.99" y="241.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">STRING</text>
 </a>
 </g>
 <g id="type-INTEGER">
 <a href="5">
 <title>INTEGER</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="283.864" y="216.0" width="110.0" height="40.0"/>
-  <line fill="none" stroke="#000000" stroke-width="1.0" x1="382.864" y1="216.0" x2="382.864" y2="256.0"/>
-  <text fill="#000000" x="338.864" y="241.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">INTEGER</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="305.99" y="216.0" width="110.0" height="40.0"/>
+  <line fill="none" stroke="#000000" stroke-width="1.0" x1="404.99" y1="216.0" x2="404.99" y2="256.0"/>
+  <text fill="#000000" x="360.99" y="241.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">INTEGER</text>
 </a>
 </g>
 <g id="type-date">
 <a href="6">
 <title>date</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x="343.864" y="0.0" width="110.0" height="40.0"/>
-  <text fill="#000000" x="398.864" y="25.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">date</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x="365.99" y="0.0" width="110.0" height="40.0"/>
+  <text fill="#000000" x="420.99" y="25.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">date</text>
 </a>
 </g>
 <g id="type-hair_type">
 <a href="7">
 <title>hair_type</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x="413.864" y="216.0" width="130.0" height="40.0"/>
-  <line fill="none" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x1="530.864" y1="216.0" x2="530.864" y2="256.0"/>
-  <text fill="#000000" x="478.864" y="241.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">hair_type</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x="435.99" y="216.0" width="130.0" height="40.0"/>
+  <line fill="none" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x1="552.99" y1="216.0" x2="552.99" y2="256.0"/>
+  <text fill="#000000" x="500.99" y="241.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">hair_type</text>
 </a>
 </g>
 <g id="type-choice">
 <a href="8">
 <title>choice</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x="473.864" y="0.0" width="130.0" height="40.0"/>
-  <line fill="none" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x1="486.864" y1="0.0" x2="486.864" y2="40.0"/>
-  <text fill="#000000" x="538.864" y="25.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">choice</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x="495.99" y="0.0" width="130.0" height="40.0"/>
+  <line fill="none" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x1="508.99" y1="0.0" x2="508.99" y2="40.0"/>
+  <text fill="#000000" x="560.99" y="25.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">choice</text>
 </a>
 </g>
 <g id="sc-person">
 <a href="9">
 <title>sc_person</title>
-  <ellipse fill="#ffffff" stroke="#000000" stroke-width="1.0" cx="88.864" cy="28.0" rx="75.0" ry="28.0"/>
-  <text fill="#000000" x="88.864" y="33.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">*sc_person</text>
+  <ellipse fill="#ffffff" stroke="#000000" stroke-width="1.0" cx="110.99" cy="28.0" rx="75.0" ry="28.0"/>
+  <text fill="#000000" x="110.99" y="33.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">*sc_person</text>
 </a>
 </g>
 <g id="ref-geometry-curve">
 <a href="10">
 <title>geometry_schema.curve</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="563.864" y="216.0" width="220.0" height="64.0"/>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" rx="20.0" ry="20.0" x="566.864" y="219.0" width="214.0" height="40.0"/>
-  <text fill="#000000" x="673.864" y="244.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">geometry_schema.curve</text>
-  <text fill="#000000" x="673.864" y="273.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">curve AS base_curve</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" x="585.99" y="216.0" width="220.0" height="64.0"/>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" rx="20.0" ry="20.0" x="588.99" y="219.0" width="214.0" height="40.0"/>
+  <text fill="#000000" x="695.99" y="244.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">geometry_schema.curve</text>
+  <text fill="#000000" x="695.99" y="273.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">curve AS base_curve</text>
 </a>
 </g>
 <g id="ref-support-surface">
 <a href="11">
 <title>support_resource_schema.surface</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x="13.864" y="440.0" width="240.0" height="64.0"/>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" rx="20.0" ry="20.0" x="16.864" y="443.0" width="234.0" height="40.0"/>
-  <text fill="#000000" x="133.864" y="468.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">support_resource_schema.surface</text>
-  <text fill="#000000" x="133.864" y="497.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">surface &gt; bounding_surface</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" stroke-dasharray="5.0 5.0" x="35.99" y="440.0" width="240.0" height="64.0"/>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" rx="20.0" ry="20.0" x="38.99" y="443.0" width="234.0" height="40.0"/>
+  <text fill="#000000" x="155.99" y="468.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">support_resource_schema.surface</text>
+  <text fill="#000000" x="155.99" y="497.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">surface &gt; bounding_surface</text>
 </a>
 </g>
 <g id="page-2-ref-4">
 <a href="12">
 <title>page 2, reference 4</title>
-  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" rx="18.0" ry="18.0" x="803.864" y="216.0" width="90.0" height="36.0"/>
-  <text fill="#000000" x="848.864" y="239.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">2, 4</text>
+  <rect fill="#ffffff" stroke="#000000" stroke-width="1.0" rx="18.0" ry="18.0" x="825.99" y="216.0" width="90.0" height="36.0"/>
+  <text fill="#000000" x="870.99" y="239.0" text-anchor="middle" font-family="sans-serif" font-size="14.0" font-weight="bold">2, 4</text>
 </a>
 </g>
 <g id="attr-first_name-labels">
-  <rect fill="#ffffff" stroke="none" x="55.444" y="171.768" width="80.0" height="20.0"/>
-  <text fill="#000000" x="95.444" y="186.768" text-anchor="middle" font-family="sans-serif" font-size="14.0">first_name</text>
-  <rect fill="#ffffff" stroke="none" x="0.0" y="156.63" width="51.2" height="20.0"/>
-  <text fill="#000000" x="25.6" y="171.63" text-anchor="middle" font-family="sans-serif" font-size="14.0">S[1:1]</text>
+  <rect fill="#ffffff" stroke="none" x="54.771" y="173.859" width="80.0" height="20.0"/>
+  <text fill="#000000" x="94.771" y="188.859" text-anchor="middle" font-family="sans-serif" font-size="14.0">first_name</text>
+  <rect fill="#ffffff" stroke="none" x="0.0" y="158.137" width="51.2" height="20.0"/>
+  <text fill="#000000" x="25.6" y="173.137" text-anchor="middle" font-family="sans-serif" font-size="14.0">S[1:1]</text>
 </g>
 <g id="attr-nickname-labels">
-  <rect fill="#ffffff" stroke="none" x="64.522" y="193.199" width="65.6" height="20.0"/>
-  <text fill="#000000" x="97.322" y="208.199" text-anchor="middle" font-family="sans-serif" font-size="14.0">nickname</text>
-  <rect fill="#ffffff" stroke="none" x="139.2" y="156.63" width="51.2" height="20.0"/>
-  <text fill="#000000" x="164.8" y="171.63" text-anchor="middle" font-family="sans-serif" font-size="14.0">S[0:1]</text>
+  <rect fill="#ffffff" stroke="none" x="141.172" y="158.436" width="65.6" height="20.0"/>
+  <text fill="#000000" x="173.972" y="173.436" text-anchor="middle" font-family="sans-serif" font-size="14.0">nickname</text>
+  <rect fill="#ffffff" stroke="none" x="77.325" y="81.996" width="51.2" height="20.0"/>
+  <text fill="#000000" x="102.925" y="96.996" text-anchor="middle" font-family="sans-serif" font-size="14.0">S[0:1]</text>
 </g>
 <g id="attr-age-labels">
-  <rect fill="#ffffff" stroke="none" x="74.221" y="80.45" width="72.8" height="20.0"/>
-  <text fill="#000000" x="110.621" y="95.45" text-anchor="middle" font-family="sans-serif" font-size="14.0">(DER) age</text>
-  <rect fill="#ffffff" stroke="none" x="195.549" y="159.261" width="51.2" height="20.0"/>
-  <text fill="#000000" x="221.149" y="174.261" text-anchor="middle" font-family="sans-serif" font-size="14.0">S[1:1]</text>
+  <rect fill="#ffffff" stroke="none" x="207.891" y="159.43" width="72.8" height="20.0"/>
+  <text fill="#000000" x="244.291" y="174.43" text-anchor="middle" font-family="sans-serif" font-size="14.0">(DER) age</text>
+  <rect fill="#ffffff" stroke="none" x="96.724" y="195.383" width="51.2" height="20.0"/>
+  <text fill="#000000" x="122.324" y="210.383" text-anchor="middle" font-family="sans-serif" font-size="14.0">S[1:1]</text>
 </g>
 <g id="attr-hair-labels">
-  <rect fill="#ffffff" stroke="none" x="154.123" y="177.701" width="36.8" height="20.0"/>
-  <text fill="#000000" x="172.523" y="192.701" text-anchor="middle" font-family="sans-serif" font-size="14.0">hair</text>
-  <rect fill="#ffffff" stroke="none" x="153.962" y="134.765" width="51.2" height="20.0"/>
-  <text fill="#000000" x="179.562" y="149.765" text-anchor="middle" font-family="sans-serif" font-size="14.0">S[1:1]</text>
+  <rect fill="#ffffff" stroke="none" x="135.503" y="94.095" width="36.8" height="20.0"/>
+  <text fill="#000000" x="153.903" y="109.095" text-anchor="middle" font-family="sans-serif" font-size="14.0">hair</text>
+  <rect fill="#ffffff" stroke="none" x="163.002" y="135.484" width="51.2" height="20.0"/>
+  <text fill="#000000" x="188.602" y="150.484" text-anchor="middle" font-family="sans-serif" font-size="14.0">S[1:1]</text>
 </g>
 <g id="repr-date-labels">
-  <rect fill="#ffffff" stroke="none" x="368.022" y="56.477" width="51.2" height="20.0"/>
-  <text fill="#000000" x="393.622" y="71.477" text-anchor="middle" font-family="sans-serif" font-size="14.0">L[1:3]</text>
+  <rect fill="#ffffff" stroke="none" x="394.813" y="51.28" width="51.2" height="20.0"/>
+  <text fill="#000000" x="420.413" y="66.28" text-anchor="middle" font-family="sans-serif" font-size="14.0">L[1:3]</text>
 </g>
 <g id="subtype-female-labels">
-  <rect fill="#ffffff" stroke="none" x="49.864" y="85.0" width="10.0" height="18.0"/>
-  <text fill="#000000" x="54.864" y="98.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">1</text>
+  <rect fill="#ffffff" stroke="none" x="34.99" y="179.0" width="10.0" height="18.0"/>
+  <text fill="#000000" x="39.99" y="192.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">1</text>
 </g>
 <g id="subtype-male-labels">
-  <rect fill="#ffffff" stroke="none" x="39.864" y="193.0" width="10.0" height="18.0"/>
-  <text fill="#000000" x="44.864" y="206.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">1</text>
+  <rect fill="#ffffff" stroke="none" x="21.99" y="193.0" width="10.0" height="18.0"/>
+  <text fill="#000000" x="26.99" y="206.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">1</text>
 </g>
 <g id="attr-spouse-labels">
-  <rect fill="#ffffff" stroke="none" x="48.264" y="266.0" width="51.2" height="20.0"/>
-  <text fill="#000000" x="73.864" y="281.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">spouse</text>
-  <rect fill="#ffffff" stroke="none" x="44.664" y="290.0" width="58.4" height="20.0"/>
-  <text fill="#000000" x="73.864" y="305.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">spouses</text>
+  <rect fill="#ffffff" stroke="none" x="70.39" y="266.0" width="51.2" height="20.0"/>
+  <text fill="#000000" x="95.99" y="281.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">spouse</text>
+  <rect fill="#ffffff" stroke="none" x="66.79" y="290.0" width="58.4" height="20.0"/>
+  <text fill="#000000" x="95.99" y="305.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">spouses</text>
 </g>
 <g id="attr-base-labels">
-  <rect fill="#ffffff" stroke="none" x="138.438" y="110.881" width="36.8" height="20.0"/>
-  <text fill="#000000" x="156.838" y="125.881" text-anchor="middle" font-family="sans-serif" font-size="14.0">base</text>
-  <rect fill="#ffffff" stroke="none" x="162.237" y="82.066" width="51.2" height="20.0"/>
-  <text fill="#000000" x="187.837" y="97.066" text-anchor="middle" font-family="sans-serif" font-size="14.0">S[0:1]</text>
+  <rect fill="#ffffff" stroke="none" x="134.171" y="74.052" width="36.8" height="20.0"/>
+  <text fill="#000000" x="152.571" y="89.052" text-anchor="middle" font-family="sans-serif" font-size="14.0">base</text>
+  <rect fill="#ffffff" stroke="none" x="153.977" y="184.932" width="51.2" height="20.0"/>
+  <text fill="#000000" x="179.577" y="199.932" text-anchor="middle" font-family="sans-serif" font-size="14.0">S[0:1]</text>
 </g>
 <g id="attr-surface-labels">
-  <rect fill="#ffffff" stroke="none" x="42.264" y="410.0" width="123.2" height="20.0"/>
-  <text fill="#000000" x="103.864" y="425.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">optional_surface</text>
+  <rect fill="#ffffff" stroke="none" x="64.39" y="410.0" width="123.2" height="20.0"/>
+  <text fill="#000000" x="125.99" y="425.0" text-anchor="middle" font-family="sans-serif" font-size="14.0">optional_surface</text>
 </g>
 <g id="page-ref-labels">
-  <rect fill="#ffffff" stroke="none" x="247.444" y="154.116" width="58.4" height="20.0"/>
-  <text fill="#000000" x="276.644" y="169.116" text-anchor="middle" font-family="sans-serif" font-size="14.0">address</text>
+  <rect fill="#ffffff" stroke="none" x="158.596" y="114.988" width="58.4" height="20.0"/>
+  <text fill="#000000" x="187.796" y="129.988" text-anchor="middle" font-family="sans-serif" font-size="14.0">address</text>
 </g>
 </svg>
