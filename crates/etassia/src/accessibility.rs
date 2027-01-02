@@ -111,9 +111,19 @@ fn read_statement(
     newline.unwrap_or(len)
 }
 
+fn contains_acc(source: &str) -> bool {
+    source
+        .as_bytes()
+        .windows(3)
+        .any(|window| window.eq_ignore_ascii_case(b"acc"))
+}
+
 /// Extracts `(title, description)` from the Mermaid body of `source`.
 pub fn extract(source: &str) -> (Option<String>, Option<String>) {
-    let body = crate::parse::body(source);
+    if !contains_acc(source) {
+        return (None, None);
+    }
+    let body = crate::parse::body_cow(source);
     let chars: Vec<char> = body.chars().collect();
     let mut title = None;
     let mut description = None;
@@ -140,13 +150,13 @@ pub fn extract(source: &str) -> (Option<String>, Option<String>) {
 
 /// Injects the accessibility attributes and `<title>`/`<desc>` children into
 /// `svg`, matching Ruby `Svg::Document#to_xml` byte for byte.
-pub fn apply(svg: &str, source: &str) -> String {
+pub fn apply_owned(svg: String, source: &str) -> String {
     let (title, description) = extract(source);
     if title.is_none() && description.is_none() {
-        return svg.to_string();
+        return svg;
     }
     let Some(close) = svg.find("\n>\n") else {
-        return svg.to_string();
+        return svg;
     };
     let mut out = String::with_capacity(svg.len() + 96);
     out.push_str(&svg[..close]);
@@ -171,6 +181,11 @@ pub fn apply(svg: &str, source: &str) -> String {
     }
     out.push_str(&svg[close + 3..]);
     out
+}
+
+/// Borrowing form kept for callers that already hold an SVG string.
+pub fn apply(svg: &str, source: &str) -> String {
+    apply_owned(svg.to_string(), source)
 }
 
 #[cfg(test)]

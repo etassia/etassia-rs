@@ -2,16 +2,16 @@
 //! changing the layout positions the renderer produced.
 
 use regex::Regex;
+use std::sync::OnceLock;
 
-pub fn apply(svg: &str, source: &str) -> String {
+pub fn apply_owned(svg: String, source: &str) -> String {
     if !source.contains("@start") || !source.contains("[[") {
-        return svg.to_string();
+        return svg;
     }
-    let text_re = Regex::new(r"(?s)<text([^>]*)>([^<]*)</text>").expect("text pattern");
-    let link_re = Regex::new(r"(?s)\A\[\[\[?([^\s\[\]]+)(?:\s+([^\[\]]+?))?\]?\]\]\z")
-        .expect("link pattern");
+    let text_re = text_re();
+    let link_re = link_re();
     text_re
-        .replace_all(svg, |caps: &regex::Captures| {
+        .replace_all(&svg, |caps: &regex::Captures| {
             let whole = caps.get(0).map(|m| m.as_str()).unwrap_or("");
             let attrs = caps.get(1).map(|m| m.as_str()).unwrap_or("");
             let content = caps.get(2).map(|m| m.as_str()).unwrap_or("");
@@ -33,6 +33,24 @@ pub fn apply(svg: &str, source: &str) -> String {
             }
         })
         .into_owned()
+}
+
+fn text_re() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"(?s)<text([^>]*)>([^<]*)</text>").expect("text pattern"))
+}
+
+fn link_re() -> &'static Regex {
+    static CELL: OnceLock<Regex> = OnceLock::new();
+    CELL.get_or_init(|| {
+        Regex::new(r"(?s)\A\[\[\[?([^\s\[\]]+)(?:\s+([^\[\]]+?))?\]?\]\]\z")
+            .expect("link pattern")
+    })
+}
+
+/// Borrowing form kept for callers that already hold an SVG string.
+pub fn apply(svg: &str, source: &str) -> String {
+    apply_owned(svg.to_string(), source)
 }
 
 fn escape(text: &str) -> String {

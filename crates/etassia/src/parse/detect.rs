@@ -308,7 +308,7 @@ pub fn detect_sequence(source: &str) -> bool {
 /// body opens with a Mermaid `sequenceDiagram` pattern. Checked before
 /// the PlantUML sequence family - a Mermaid source claims itself first.
 pub fn detect_sequence_body(source: &str) -> bool {
-    detect_body(&super::source::body(source)) == Some("sequence")
+    detect_body(&super::source::body_cow(source)) == Some("sequence")
 }
 
 /// The use case lane, tried before component (the Ruby families run

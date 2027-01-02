@@ -2,6 +2,8 @@
 //! directives, `%%` comments) and returns the diagram body. Hand-written
 //! because the Ruby patterns use backreferences and lookahead.
 
+use std::borrow::Cow;
+
 fn is_space(b: u8) -> bool {
     matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c)
 }
@@ -116,10 +118,24 @@ fn bare_comment(s: &[u8], start: usize) -> bool {
     s[i..].starts_with(b"%%") && matches!(s.get(i + 2), None | Some(b'\n'))
 }
 
+/// The diagram body of `source` (CR/CRLF normalised to LF), borrowing the
+/// source when no normalisation or slicing is needed.
+pub fn body_cow(source: &str) -> Cow<'_, str> {
+    if !source.contains('\r') {
+        let pos = body_start(source.as_bytes());
+        return Cow::Borrowed(&source[pos..]);
+    }
+    let text = source.replace("\r\n", "\n").replace('\r', "\n");
+    let pos = body_start(text.as_bytes());
+    Cow::Owned(text[pos..].to_string())
+}
+
 /// The diagram body of `source` (CR/CRLF normalised to LF).
 pub fn body(source: &str) -> String {
-    let text = source.replace("\r\n", "\n").replace('\r', "\n");
-    let s = text.as_bytes();
+    body_cow(source).into_owned()
+}
+
+fn body_start(s: &[u8]) -> usize {
     let mut pos = frontmatter_end(s, 0).unwrap_or(0);
     if s[pos..].starts_with("\u{feff}".as_bytes()) {
         pos += 3;
@@ -148,5 +164,5 @@ pub fn body(source: &str) -> String {
             break;
         }
     }
-    text[pos..].to_string()
+    pos
 }

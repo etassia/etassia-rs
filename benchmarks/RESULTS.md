@@ -7,49 +7,59 @@ change to the golden corpus or either renderer.
 
 | Item | Value |
 |---|---|
-| Generated | 2026-11-04 15:30 PKT |
-| Host | Darwin 25.5.0 arm64 |
-| CPU | Apple M2 |
-| Ruby | ruby 3.4.8 (2025-12-17 revision 995b59f666) +PRISM [arm64-darwin25] |
-| rustc | rustc 1.99.1 (58cf8f9c3 2026-10-13) |
-| cargo | cargo 1.99.1 (5f94df478 2026-08-27) |
-| Ruby etassia checkout | /private/tmp/hk-etassia-benchref (4a491e5a) |
+| Generated | 2027-01-02 12:20 HKT |
+| Host | Darwin 27.2.0 arm64 |
+| CPU | Apple M5 Max |
+| Ruby | ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [arm64-darwin27] |
+| rustc | rustc 1.95.0 (59807616e 2026-04-14) |
+| cargo | cargo 1.95.0 (f2d3ce0bd 2026-03-21) |
+| Ruby etassia checkout | /Users/ronaldtse/src/etassia/etassia (becda02d) |
 | Rust library | target/release/libetassia_ffi (release build, FFI call included) |
-| Corpus | golden/*/*.mmd: 1206 cases in the Rust run, 1206 in the Ruby run |
+| Corpus | golden/*/*.mmd: 1966 cases in the Rust run, 1966 in the Ruby run |
 | Iterations | 5 timed per case after one untimed warm-up |
 
 ## Per-type results
 
-Times are the sum over timed cases of each case's median render time.
-Speedup = Ruby ms / Rust ms.
+Median and p95 columns sum each case's per-case median or p95 render time.
+Speedup = Ruby median ms / Rust median ms.
 
-| Type | Cases timed | Cases skipped | Rust ms | Ruby ms | Speedup |
-|---|---:|---:|---:|---:|---:|
-| architecture | 19 | 0 | 11.8 | 59.5 | 5.0x |
-| block | 6 | 0 | 2.0 | 25.3 | 12.8x |
-| c4 | 28 | 0 | 29.0 | 98.1 | 3.4x |
-| class_diagram | 327 | 0 | 2414.7 | 5195.5 | 2.2x |
-| er_diagram | 15 | 0 | 8.3 | 97.5 | 11.8x |
-| error | 0 | 3 | 0.0 | 0.0 | n/a |
-| flowchart | 219 | 0 | 20.7 | 3218.2 | 155.2x |
-| gantt | 22 | 0 | 42.0 | 419.7 | 10.0x |
-| gitgraph | 130 | 0 | 68.6 | 1518.1 | 22.1x |
-| info | 11 | 0 | 0.3 | 6.2 | 23.3x |
-| kanban | 39 | 0 | 9.1 | 73.7 | 8.1x |
-| mindmap | 45 | 0 | 10.6 | 182.8 | 17.2x |
-| packet | 4 | 0 | 0.2 | 1.9 | 11.9x |
-| pie | 41 | 0 | 6.4 | 64.9 | 10.1x |
-| quadrant | 9 | 0 | 3.7 | 50.9 | 13.6x |
-| radar | 14 | 0 | 3.4 | 45.3 | 13.4x |
-| requirement | 24 | 0 | 2.4 | 11.4 | 4.7x |
-| sequence | 107 | 0 | 95.3 | 679.7 | 7.1x |
-| state_diagram | 52 | 0 | 24.0 | 193.8 | 8.1x |
-| timeline | 16 | 0 | 13.5 | 297.4 | 22.0x |
-| treemap | 9 | 0 | 3.3 | 90.1 | 27.1x |
-| unknown | 17 | 20 | 45.3 | 512.0 | 11.3x |
-| user_journey | 27 | 0 | 9.2 | 314.3 | 34.0x |
-| xychart | 2 | 0 | 1.1 | 97.8 | 92.3x |
-| **Total** | 1183 | 23 | 2825.0 | 13254.1 | 4.7x |
+| Type | Cases timed | Cases skipped | Rust median ms | Ruby median ms | Rust p95 ms | Ruby p95 ms | Speedup |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| activity | 0 | 37 | 0.0 | 0.0 | 0.0 | 0.0 | n/a |
+| architecture | 20 | 0 | 1.1 | 34.7 | 1.3 | 41.5 | 30.7x |
+| block | 6 | 0 | 0.3 | 16.3 | 0.3 | 18.4 | 50.3x |
+| c4 | 42 | 0 | 9.6 | 74.9 | 11.1 | 81.2 | 7.8x |
+| class_diagram | 413 | 0 | 27.1 | 1139.2 | 31.8 | 1214.3 | 42.1x |
+| component | 0 | 10 | 0.0 | 0.0 | 0.0 | 0.0 | n/a |
+| d2 | 6 | 0 | 0.5 | 36.4 | 0.5 | 40.4 | 74.4x |
+| ditaa | 0 | 15 | 0.0 | 0.0 | 0.0 | 0.0 | n/a |
+| dot | 15 | 0 | 4.8 | 104.2 | 4.9 | 110.0 | 21.9x |
+| er_diagram | 132 | 0 | 6.5 | 251.0 | 10.1 | 268.2 | 38.5x |
+| error | 0 | 3 | 0.0 | 0.0 | 0.0 | 0.0 | n/a |
+| flowchart | 289 | 0 | 10.2 | 1261.4 | 11.3 | 1379.4 | 124.1x |
+| gantt | 23 | 16 | 3.7 | 106.5 | 4.2 | 114.6 | 29.1x |
+| git | 0 | 10 | 0.0 | 0.0 | 0.0 | 0.0 | n/a |
+| gitgraph | 146 | 0 | 11.0 | 614.6 | 12.5 | 645.9 | 55.7x |
+| info | 11 | 0 | 0.1 | 4.8 | 0.2 | 4.9 | 33.3x |
+| kanban | 39 | 0 | 1.7 | 57.8 | 1.9 | 62.9 | 33.2x |
+| mindmap | 45 | 4 | 2.8 | 118.8 | 3.1 | 126.1 | 41.9x |
+| packet | 4 | 0 | 0.0 | 1.4 | 0.1 | 1.5 | 31.5x |
+| pie | 44 | 0 | 1.9 | 55.0 | 2.1 | 58.5 | 28.6x |
+| quadrant | 9 | 0 | 0.6 | 34.6 | 0.6 | 36.0 | 58.4x |
+| radar | 14 | 0 | 1.3 | 36.2 | 1.5 | 40.7 | 27.1x |
+| requirement | 25 | 0 | 0.5 | 9.7 | 0.7 | 10.1 | 19.7x |
+| sequence | 122 | 95 | 12.9 | 397.1 | 15.5 | 417.0 | 30.9x |
+| state | 0 | 42 | 0.0 | 0.0 | 0.0 | 0.0 | n/a |
+| state_diagram | 228 | 0 | 20.3 | 991.6 | 23.9 | 1045.2 | 49.0x |
+| structurizr | 5 | 0 | 1.7 | 32.7 | 1.9 | 33.8 | 18.7x |
+| timeline | 16 | 0 | 1.5 | 67.7 | 1.5 | 70.8 | 45.9x |
+| timing | 0 | 3 | 0.0 | 0.0 | 0.0 | 0.0 | n/a |
+| treemap | 9 | 0 | 1.9 | 26.7 | 2.1 | 27.5 | 13.8x |
+| unknown | 22 | 15 | 3.4 | 137.4 | 3.9 | 141.8 | 39.9x |
+| usecase | 0 | 2 | 0.0 | 0.0 | 0.0 | 0.0 | n/a |
+| user_journey | 27 | 0 | 1.7 | 72.3 | 2.3 | 81.8 | 43.1x |
+| xychart | 2 | 0 | 0.2 | 12.0 | 0.2 | 13.1 | 68.6x |
+| **Total** | 1714 | 252 | 127.4 | 5695.2 | 149.5 | 6085.6 | 44.7x |
 
 ## Skipped cases
 
@@ -58,7 +68,8 @@ left to the Ruby fallback and are not timed on either side.
 
 | Reason | Cases |
 |---|---:|
-| rust unported | 23 |
+| ruby error Etassia::Engine::DiagramTypeError | 234 |
+| rust unported | 18 |
 
 ## Notes
 

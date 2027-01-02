@@ -55,6 +55,15 @@ pub fn with_active_font_family<R>(family: Option<&'static str>, f: impl FnOnce()
     result
 }
 
+/// Matches a table key `"section.key"` without allocating the concatenation.
+fn table_key_matches(full: &str, section: &str, key: &str) -> bool {
+    let (full, section, key) = (full.as_bytes(), section.as_bytes(), key.as_bytes());
+    full.len() == section.len() + 1 + key.len()
+        && full.starts_with(section)
+        && full[section.len()] == b'.'
+        && &full[section.len() + 1..] == key
+}
+
 impl Theme {
     /// Looks up a built-in theme (`default`, `light`, `dark`, `high_contrast`).
     pub fn get(name: &str) -> Option<Theme> {
@@ -97,20 +106,29 @@ impl Theme {
                 return Some(family);
             }
         }
-        let full = format!("{section}.{key}");
-        self.0.strings.iter().find(|(k, _)| *k == full).map(|(_, v)| *v)
+        self.0
+            .strings
+            .iter()
+            .find(|(k, _)| table_key_matches(k, section, key))
+            .map(|(_, v)| *v)
     }
 
     /// A numeric value (`typography.font_size_normal`, `spacing.node_margin`, ...).
     pub fn number(&self, section: &str, key: &str) -> Option<f64> {
-        let full = format!("{section}.{key}");
-        self.0.numbers.iter().find(|(k, _)| *k == full).map(|(_, v)| *v)
+        self.0
+            .numbers
+            .iter()
+            .find(|(k, _)| table_key_matches(k, section, key))
+            .map(|(_, v)| *v)
     }
 
     /// A boolean value (`effects.shadow_enabled`, ...).
     pub fn flag(&self, section: &str, key: &str) -> Option<bool> {
-        let full = format!("{section}.{key}");
-        self.0.bools.iter().find(|(k, _)| *k == full).map(|(_, v)| *v)
+        self.0
+            .bools
+            .iter()
+            .find(|(k, _)| table_key_matches(k, section, key))
+            .map(|(_, v)| *v)
     }
 
     /// Colour `index % len` from a categorical palette (`"flow_palette"`, `"pie_palette"`, ...).

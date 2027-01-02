@@ -356,6 +356,21 @@ impl Model {
     }
 }
 
+fn label_guard_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"^(.+?)\s*\[(.+?)\]\s*$").unwrap())
+}
+
+fn concurrent_region_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"\Aconcurrent_region_\d+\z").unwrap())
+}
+
+fn note_br_re() -> &'static Regex {
+    static CELL: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| Regex::new(r"(?i)\s*<br\s*/?\s*>\s*").unwrap())
+}
+
 fn parse_label(label: Option<&Value>) -> Result<(Option<String>, Option<String>), Error> {
     let Some(label) = label else { return Ok((None, None)) };
     let text = strip(&txt(label)).to_string();
@@ -365,8 +380,7 @@ fn parse_label(label: Option<&Value>) -> Result<(Option<String>, Option<String>)
     if text.contains('\n') {
         return Err(unported("multiline transition label"));
     }
-    let re = Regex::new(r"^(.+?)\s*\[(.+?)\]\s*$").unwrap();
-    Ok(match re.captures(&text) {
+    Ok(match label_guard_re().captures(&text) {
         Some(c) => (Some(strip(&c[1]).to_string()), Some(strip(&c[2]).to_string())),
         None => (Some(text), None),
     })
@@ -761,7 +775,7 @@ impl Layout {
         if !self.plain_nested_graph() || !self.edges.is_empty() || top.len() != 1 || !top[0].cluster {
             return;
         }
-        let re = Regex::new(r"\Aconcurrent_region_\d+\z").unwrap();
+        let re = concurrent_region_re();
         let regions = &top[0].children;
         if !(regions.len() > 1
             && regions.iter().all(|r| {
@@ -1037,8 +1051,9 @@ fn render_state(n: &Ln, px: f64, py: f64, lay: &Layout, st: &Style) -> Elem {
 }
 
 pub fn render(source: &str) -> Result<String, Error> {
-    let body = crate::parse::body(source);
-    let preamble = source.rfind(body.as_str()).map_or(source, |i| &source[..i]);
+    let body = crate::parse::body_cow(source);
+    let body = body.as_ref();
+    let preamble = source.rfind(body).map_or(source, |i| &source[..i]);
     if ["layout", "theme", "init", "---", "config"].iter().any(|k| preamble.contains(k)) {
         return Err(unported("preamble directives"));
     }
@@ -1177,6 +1192,9 @@ pub fn render(source: &str) -> Result<String, Error> {
 
 /// `note_lines`: split on `<br>` variants, strip, drop empties.
 fn split_note(text: &str) -> Vec<String> {
-    let re = Regex::new(r"(?i)\s*<br\s*/?\s*>\s*").unwrap();
-    re.split(text).map(|s| strip(s).to_string()).filter(|s| !s.is_empty()).collect()
+    note_br_re()
+        .split(text)
+        .map(|s| strip(s).to_string())
+        .filter(|s| !s.is_empty())
+        .collect()
 }

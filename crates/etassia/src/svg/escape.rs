@@ -4,8 +4,8 @@ fn allowed(c: char) -> bool {
     matches!(c, '\t' | '\n' | '\r' | '\u{20}'..='\u{D7FF}' | '\u{E000}'..='\u{FFFD}' | '\u{10000}'..='\u{10FFFF}')
 }
 
-fn escape(s: &str, attr: bool) -> String {
-    let mut out = String::with_capacity(s.len());
+/// Appends escaped text or attribute content directly to `out`.
+pub fn write_escaped(s: &str, attr: bool, out: &mut String) {
     for c in s.chars().filter(|c| allowed(*c)) {
         match c {
             '&' => out.push_str("&amp;"),
@@ -16,6 +16,11 @@ fn escape(s: &str, attr: bool) -> String {
             _ => out.push(c),
         }
     }
+}
+
+fn escape(s: &str, attr: bool) -> String {
+    let mut out = String::with_capacity(s.len());
+    write_escaped(s, attr, &mut out);
     out
 }
 

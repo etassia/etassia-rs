@@ -8,7 +8,7 @@
 #
 # Env:
 #   ETASSIA_RUBY_ROOT  Ruby etassia checkout whose lib/ is loaded
-#                     (default /private/tmp/hk-etassia-parg)
+#                     (default ../etassia beside this checkout)
 #   BENCH_ITERATIONS  timed renders per case (default 5); one untimed warm-up first
 #   BENCH_OUT         markdown file to write (default benchmarks/RESULTS.md)
 #
@@ -23,7 +23,7 @@ require "tempfile"
 
 ROOT = File.expand_path("..", __dir__)
 GOLDEN = File.join(ROOT, "golden")
-RUBY_ROOT = ENV.fetch("ETASSIA_RUBY_ROOT", "/private/tmp/hk-etassia-parg")
+RUBY_ROOT = ENV.fetch("ETASSIA_RUBY_ROOT", File.expand_path("../etassia", ROOT))
 ITERATIONS = Integer(ENV.fetch("BENCH_ITERATIONS", "5"))
 OUT = ENV.fetch("BENCH_OUT", File.join(__dir__, "RESULTS.md"))
 TODAY = Date.new(2026, 1, 1) # same pin as scripts/golden_generate.rb
@@ -91,6 +91,11 @@ def median(values)
   sorted.size.odd? ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2.0
 end
 
+def percentile(values, fraction)
+  sorted = values.sort
+  sorted[[(fraction * sorted.size).ceil - 1, 0].max]
+end
+
 def describe(side, result)
   case result["status"]
   when "ok" then nil
@@ -100,7 +105,9 @@ def describe(side, result)
 end
 
 def summarize(rust, ruby)
-  per_type = Hash.new { |h, k| h[k] = { timed: 0, skipped: 0, rust_ms: 0.0, ruby_ms: 0.0 } }
+  per_type = Hash.new do |h, k|
+    h[k] = { timed: 0, skipped: 0, rust_ms: 0.0, ruby_ms: 0.0, rust_p95_ms: 0.0, ruby_p95_ms: 0.0 }
+  end
   reasons = Hash.new(0)
   case_paths.each do |rel|
     type = rel.split("/").first
@@ -112,6 +119,8 @@ def summarize(rust, ruby)
       agg[:timed] += 1
       agg[:rust_ms] += median(r["samples_ms"])
       agg[:ruby_ms] += median(b["samples_ms"])
+      agg[:rust_p95_ms] += percentile(r["samples_ms"], 0.95)
+      agg[:ruby_p95_ms] += percentile(b["samples_ms"], 0.95)
     else
       agg[:skipped] += 1
       skip.each { |reason| reasons[reason] += 1 }
@@ -134,12 +143,15 @@ end
 def fmt(ms) = format("%.1f", ms)
 
 def render_markdown(per_type, reasons, rust_count, ruby_count)
-  total = per_type.values.each_with_object({ timed: 0, skipped: 0, rust_ms: 0.0, ruby_ms: 0.0 }) do |agg, sum|
+  total = per_type.values.each_with_object(
+    { timed: 0, skipped: 0, rust_ms: 0.0, ruby_ms: 0.0, rust_p95_ms: 0.0, ruby_p95_ms: 0.0 }
+  ) do |agg, sum|
     agg.each { |key, value| sum[key] += value }
   end
   rows = per_type.map do |type, a|
     speedup = a[:rust_ms].positive? ? format("%.1fx", a[:ruby_ms] / a[:rust_ms]) : "n/a"
-    "| #{type} | #{a[:timed]} | #{a[:skipped]} | #{fmt(a[:rust_ms])} | #{fmt(a[:ruby_ms])} | #{speedup} |"
+    "| #{type} | #{a[:timed]} | #{a[:skipped]} | #{fmt(a[:rust_ms])} | #{fmt(a[:ruby_ms])} | " \
+      "#{fmt(a[:rust_p95_ms])} | #{fmt(a[:ruby_p95_ms])} | #{speedup} |"
   end
   total_speedup = total[:rust_ms].positive? ? format("%.1fx", total[:ruby_ms] / total[:rust_ms]) : "n/a"
   reason_rows = reasons.empty? ? ["| (none) | 0 |"] : reasons.map { |reason, count| "| #{reason} | #{count} |" }
@@ -167,13 +179,13 @@ def render_markdown(per_type, reasons, rust_count, ruby_count)
 
     ## Per-type results
 
-    Times are the sum over timed cases of each case's median render time.
-    Speedup = Ruby ms / Rust ms.
+    Median and p95 columns sum each case's per-case median or p95 render time.
+    Speedup = Ruby median ms / Rust median ms.
 
-    | Type | Cases timed | Cases skipped | Rust ms | Ruby ms | Speedup |
-    |---|---:|---:|---:|---:|---:|
+    | Type | Cases timed | Cases skipped | Rust median ms | Ruby median ms | Rust p95 ms | Ruby p95 ms | Speedup |
+    |---|---:|---:|---:|---:|---:|---:|---:|
     #{rows.join("\n")}
-    | **Total** | #{total[:timed]} | #{total[:skipped]} | #{fmt(total[:rust_ms])} | #{fmt(total[:ruby_ms])} | #{total_speedup} |
+    | **Total** | #{total[:timed]} | #{total[:skipped]} | #{fmt(total[:rust_ms])} | #{fmt(total[:ruby_ms])} | #{fmt(total[:rust_p95_ms])} | #{fmt(total[:ruby_p95_ms])} | #{total_speedup} |
 
     ## Skipped cases
 

@@ -41,8 +41,9 @@ const STALL_LIMIT: usize = 4;
 /// A frontmatter/directive layout choice (e.g. `layout: elk`) selects another
 /// placement engine, which is not ported.
 fn source_layout(source: &str) -> bool {
-    let body = crate::parse::body(source);
-    let preamble = source.rfind(body.as_str()).map_or(source, |i| &source[..i]);
+    let body = crate::parse::body_cow(source);
+    let body = body.as_ref();
+    let preamble = source.rfind(body).map_or(source, |i| &source[..i]);
     preamble.contains("layout")
 }
 
