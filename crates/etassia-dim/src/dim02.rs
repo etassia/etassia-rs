@@ -37,6 +37,22 @@ const SIDE_MARGIN: f64 = 4.0;
 const DEFAULT_LABEL_OFFSET: f64 = 0.0;
 /// The elkrb CENTER lift for the DIM 0.1 `label` member.
 const LEGACY_LABEL_GAP: f64 = 5.0;
+/// A horizontal layered diagram wider than this multiple of its height
+/// wraps its layers into bands stacked top to bottom, the compact
+/// proportion of the legacy EXPRESS-G sheets.
+const WRAP_TRIGGER_ASPECT: f64 = 3.0;
+/// The width/height ratio the wrapped bands aim for.
+const WRAP_TARGET_ASPECT: f64 = 1.6;
+/// Fewer layers than this stay on one row.
+const WRAP_MIN_LAYERS: usize = 4;
+/// The minimum gap between stacked bands.
+const WRAP_BAND_GAP_MIN: f64 = 60.0;
+/// Spacing between parallel vertical tracks in a layer gap.
+const WRAP_TRACK_SPACING: f64 = 6.0;
+/// Inset of the first vertical track from the layer edge.
+const WRAP_TRACK_MARGIN: f64 = 12.0;
+/// Spacing between the left-margin tracks of edges that skip bands.
+const WRAP_GUTTER_SPACING: f64 = 6.0;
 
 // ---- renderer constants (the theme) ----
 
@@ -126,6 +142,7 @@ struct ResolvedEdge {
 pub(crate) fn render(doc: &DimDocument) -> Result<String, DimError> {
     let (mut laid, specs) = to_elk_graph(doc);
     elkr::apply(&mut laid).map_err(|e| DimError::Layout(e.to_string()))?;
+    wrap_wide_layers(doc, &mut laid);
     finish(doc, &mut laid);
     // Labels are placed against every node outline and every earlier
     // label, so no label is painted over by a node or another label.
@@ -575,9 +592,8 @@ fn distribute_edge_channels(
             (source_geom.x * 10.0).round() as i64,
             (target_geom.x * 10.0).round() as i64,
         );
-        let sort_key = (source_geom.y + source_geom.h / 2.0
-            + target_geom.y + target_geom.h / 2.0)
-            / 2.0;
+        let sort_key =
+            (source_geom.y + source_geom.h / 2.0 + target_geom.y + target_geom.h / 2.0) / 2.0;
         groups
             .entry(key)
             .or_default()
@@ -632,6 +648,10 @@ fn adjust_section(
         && section.bend_points[0].x == section.bend_points[1].x
         && section.bend_points[0].y == section.start_point.y
         && section.bend_points[1].y == section.end_point.y;
+    // A wrapped (multi-band) route leaves the source and enters the
+    // target along its first and last horizontal segments; keep those
+    // bends on the shifted anchors.
+    let wrapped = section.bend_points.len() > 2;
     if source_delta != 0.0 {
         match source {
             Some((geometry, _)) => {
@@ -696,7 +716,495 @@ fn adjust_section(
                 y: section.end_point.y,
             },
         ];
+    } else if wrapped {
+        if let Some(first) = section.bend_points.first_mut() {
+            first.y = section.start_point.y;
+        }
+        if let Some(last) = section.bend_points.last_mut() {
+            last.y = section.end_point.y;
+        }
     }
+}
+
+/// Translate every point of a section by the vector.
+fn translate_section(section: &mut EdgeSection, dx: f64, dy: f64) {
+    section.start_point.x += dx;
+    section.start_point.y += dy;
+    section.end_point.x += dx;
+    section.end_point.y += dy;
+    for point in &mut section.bend_points {
+        point.x += dx;
+        point.y += dy;
+    }
+}
+
+/// Wrap the layers of an excessively wide horizontal layered layout into
+/// bands stacked top to bottom (the compact proportion of the legacy
+/// EXPRESS-G sheets). The root children of this crate's layouts are
+/// flat, the layers are the shared node x positions, and each band's
+/// layers keep their left-to-right flow. Intra-band edges move with
+/// their band; edges between bands route orthogonally through the layer
+/// gaps and the band corridors, with edges that skip a band taking a
+/// track along the left margin. Returns true when the layout was wrapped.
+type CorridorKey = (usize, usize);
+type CorridorKeys = (CorridorKey, CorridorKey);
+
+fn wrap_wide_layers(doc: &DimDocument, laid: &mut ElkGraph) -> bool {
+    let options = &doc.graph.layout_options;
+    if !matches!(
+        options.get("elk.algorithm").map(String::as_str),
+        None | Some("layered")
+    ) {
+        return false;
+    }
+    if !matches!(
+        options.get("elk.direction").map(String::as_str),
+        None | Some("RIGHT")
+    ) {
+        return false;
+    }
+    if matches!(
+        options
+            .get("elk.layered.wrapping.strategy")
+            .map(String::as_str),
+        Some("OFF") | Some("off") | Some("NONE") | Some("none")
+    ) {
+        return false;
+    }
+    if laid.children.len() < 2
+        || laid.children.iter().any(|n| !n.children.is_empty())
+        || laid.children.iter().any(|n| n.x.is_none() || n.y.is_none())
+    {
+        return false;
+    }
+    let node_count = laid.children.len();
+    let mut geom: Vec<Geometry> = laid
+        .children
+        .iter()
+        .map(|n| Geometry {
+            x: n.x.unwrap_or(0.0),
+            y: n.y.unwrap_or(0.0),
+            w: n.width.unwrap_or(0.0),
+            h: n.height.unwrap_or(0.0),
+        })
+        .collect();
+
+    // Layers are the columns of shared x positions.
+    let mut columns: BTreeMap<i64, Vec<usize>> = BTreeMap::new();
+    for (i, g) in geom.iter().enumerate() {
+        columns
+            .entry((g.x * 100.0).round() as i64)
+            .or_default()
+            .push(i);
+    }
+    if columns.len() < WRAP_MIN_LAYERS {
+        return false;
+    }
+    let layers: Vec<Vec<usize>> = columns.values().cloned().collect();
+    let layer_count = layers.len();
+    let mut node_layer = vec![0usize; node_count];
+    for (li, members) in layers.iter().enumerate() {
+        for &ni in members {
+            node_layer[ni] = li;
+        }
+    }
+
+    let min_y = geom.iter().map(|g| g.y).fold(f64::INFINITY, f64::min);
+    let max_y = geom
+        .iter()
+        .map(|g| g.y + g.h)
+        .fold(f64::NEG_INFINITY, f64::max);
+    let min_x = geom.iter().map(|g| g.x).fold(f64::INFINITY, f64::min);
+    let width = geom
+        .iter()
+        .map(|g| g.x + g.w)
+        .fold(f64::NEG_INFINITY, f64::max)
+        - min_x;
+    let height = (max_y - min_y).max(1.0);
+    if width <= WRAP_TRIGGER_ASPECT * height {
+        return false;
+    }
+
+    let target_aspect = options
+        .get("elk.layered.wrapping.aspectRatio")
+        .and_then(|v| v.parse::<f64>().ok())
+        .filter(|v| *v > 0.0)
+        .unwrap_or(WRAP_TARGET_ASPECT);
+
+    let mut col_left = vec![0.0f64; layer_count];
+    let mut col_right = vec![0.0f64; layer_count];
+    let mut col_top = vec![0.0f64; layer_count];
+    let mut col_bottom = vec![0.0f64; layer_count];
+    for (li, members) in layers.iter().enumerate() {
+        col_left[li] = members
+            .iter()
+            .map(|&i| geom[i].x)
+            .fold(f64::INFINITY, f64::min);
+        col_right[li] = members
+            .iter()
+            .map(|&i| geom[i].x + geom[i].w)
+            .fold(f64::NEG_INFINITY, f64::max);
+        col_top[li] = members
+            .iter()
+            .map(|&i| geom[i].y)
+            .fold(f64::INFINITY, f64::min);
+        col_bottom[li] = members
+            .iter()
+            .map(|&i| geom[i].y + geom[i].h)
+            .fold(f64::NEG_INFINITY, f64::max);
+    }
+    let layer_gap = (col_left[1] - col_right[0]).max(0.0);
+    let band_gap = layer_gap.max(WRAP_BAND_GAP_MIN);
+
+    // Choose the layers per band whose wrapped bounding box is closest
+    // to the target aspect ratio; the single-row layout is the fallback.
+    let mut best_k = layer_count;
+    let mut best_score = ((width / height) / target_aspect).ln().abs();
+    for k in 1..layer_count {
+        let mut widest = 0.0f64;
+        let mut tallest = 0.0f64;
+        let mut bands = 0usize;
+        let mut start = 0usize;
+        while start < layer_count {
+            let end = (start + k).min(layer_count);
+            let band_width = col_right[end - 1] - col_left[start];
+            let band_height = (start..end)
+                .map(|li| col_bottom[li])
+                .fold(f64::NEG_INFINITY, f64::max)
+                - (start..end)
+                    .map(|li| col_top[li])
+                    .fold(f64::INFINITY, f64::min);
+            widest = widest.max(band_width);
+            tallest += band_height;
+            bands += 1;
+            start = end;
+        }
+        tallest += (bands - 1) as f64 * band_gap;
+        let score = ((widest / tallest.max(1.0)) / target_aspect).ln().abs();
+        if score + 1e-9 < best_score {
+            best_score = score;
+            best_k = k;
+        }
+    }
+    if best_k >= layer_count {
+        return false;
+    }
+
+    let k = best_k;
+    let band_count = layer_count.div_ceil(k);
+    let mut layer_band = vec![0usize; layer_count];
+    for (li, band) in layer_band.iter_mut().enumerate() {
+        *band = li / k;
+    }
+    let mut band_left = vec![0.0f64; band_count];
+    let mut band_height = vec![0.0f64; band_count];
+    let mut band_shift_y = vec![0.0f64; band_count];
+    let mut band_top = vec![0.0f64; band_count];
+    for b in 0..band_count {
+        let start = b * k;
+        let end = (start + k).min(layer_count);
+        band_left[b] = col_left[start];
+        band_height[b] = (start..end)
+            .map(|li| col_bottom[li])
+            .fold(f64::NEG_INFINITY, f64::max)
+            - (start..end)
+                .map(|li| col_top[li])
+                .fold(f64::INFINITY, f64::min);
+        if b > 0 {
+            band_shift_y[b] = band_shift_y[b - 1] + band_height[b - 1] + band_gap;
+        }
+        band_top[b] = min_y + band_shift_y[b];
+    }
+    // Reflow the nodes: band-local x, stacked y.
+    for li in 0..layer_count {
+        let b = layer_band[li];
+        for &ni in &layers[li] {
+            geom[ni].x -= band_left[b];
+            geom[ni].y += band_shift_y[b];
+        }
+    }
+    for (i, child) in laid.children.iter_mut().enumerate() {
+        child.x = Some(geom[i].x);
+        child.y = Some(geom[i].y);
+    }
+    let mut layer_left = vec![0.0f64; layer_count];
+    let mut layer_right = vec![0.0f64; layer_count];
+    for li in 0..layer_count {
+        let b = layer_band[li];
+        layer_left[li] = col_left[li] - band_left[b];
+        layer_right[li] = col_right[li] - band_left[b];
+    }
+
+    // Endpoint resolution against the root nodes and their ports.
+    let index_of: BTreeMap<String, usize> = laid
+        .children
+        .iter()
+        .enumerate()
+        .map(|(i, n)| (n.id.clone(), i))
+        .collect();
+    let mut port_map: BTreeMap<String, (usize, f64, f64)> = BTreeMap::new();
+    for (ni, child) in laid.children.iter().enumerate() {
+        for port in &child.ports {
+            port_map.insert(port.id.clone(), (ni, port.x, port.y));
+        }
+    }
+    let resolve = |endpoint: &str| -> Option<(usize, bool)> {
+        if let Some(&i) = index_of.get(endpoint) {
+            Some((i, false))
+        } else {
+            port_map.get(endpoint).map(|&(ni, _, _)| (ni, true))
+        }
+    };
+
+    // Edge routing plans: intra-band edges translate with their band,
+    // long intra-band edges route over the band top, and cross-band
+    // edges route through the band corridors.
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum RouteKind {
+        Intra,
+        Span,
+        Cross,
+        Skip,
+    }
+    struct EdgePlan {
+        kind: RouteKind,
+        src_node: usize,
+        tgt_node: usize,
+        src_port: bool,
+        tgt_port: bool,
+        src_layer: usize,
+        tgt_layer: usize,
+        src_band: usize,
+        tgt_band: usize,
+    }
+    let mut plans: Vec<Option<EdgePlan>> = Vec::with_capacity(laid.edges.len());
+    for edge in &laid.edges {
+        let plan = (|| {
+            let s = edge.sources.first()?;
+            let t = edge.targets.first()?;
+            let (si, sp) = resolve(s)?;
+            let (ti, tp) = resolve(t)?;
+            let src_layer = node_layer[si];
+            let tgt_layer = node_layer[ti];
+            let src_band = layer_band[src_layer];
+            let tgt_band = layer_band[tgt_layer];
+            let kind = if si == ti || (src_band == tgt_band && src_layer.abs_diff(tgt_layer) <= 1) {
+                RouteKind::Intra
+            } else if src_band == tgt_band {
+                RouteKind::Span
+            } else if src_band.abs_diff(tgt_band) == 1 {
+                RouteKind::Cross
+            } else {
+                RouteKind::Skip
+            };
+            Some(EdgePlan {
+                kind,
+                src_node: si,
+                tgt_node: ti,
+                src_port: sp,
+                tgt_port: tp,
+                src_layer,
+                tgt_layer,
+                src_band,
+                tgt_band,
+            })
+        })();
+        plans.push(plan);
+    }
+
+    // Vertical lane assignment: each routed edge leaves its source layer
+    // in the gap to the right of that layer and enters its target layer
+    // from the gap to the left, on lanes that stay clear of every node.
+    let is_last_in_band = |li: usize| li + 1 == layer_count || (li + 1).is_multiple_of(k);
+    let is_first_in_band = |li: usize| li.is_multiple_of(k);
+    let max_lanes = |last: bool| -> usize {
+        if last {
+            usize::MAX
+        } else {
+            (((layer_gap - 2.0 * WRAP_TRACK_MARGIN) / WRAP_TRACK_SPACING).floor() as usize).max(1)
+        }
+    };
+    let edge_count = laid.edges.len();
+    let mut src_lane_x = vec![0.0f64; edge_count];
+    let mut tgt_lane_x = vec![0.0f64; edge_count];
+    let mut gutter_x = vec![0.0f64; edge_count];
+    let mut src_counts: BTreeMap<usize, usize> = BTreeMap::new();
+    let mut tgt_counts: BTreeMap<usize, usize> = BTreeMap::new();
+    let mut gutter_count = 0usize;
+    for (ei, plan) in plans.iter().enumerate() {
+        let Some(plan) = plan else {
+            continue;
+        };
+        if plan.kind == RouteKind::Intra {
+            continue;
+        }
+        let sc = src_counts.entry(plan.src_layer).or_insert(0);
+        let lane = *sc % max_lanes(is_last_in_band(plan.src_layer));
+        *sc += 1;
+        src_lane_x[ei] =
+            layer_right[plan.src_layer] + WRAP_TRACK_MARGIN + lane as f64 * WRAP_TRACK_SPACING;
+        let tc = tgt_counts.entry(plan.tgt_layer).or_insert(0);
+        let lane = *tc % max_lanes(is_first_in_band(plan.tgt_layer));
+        *tc += 1;
+        tgt_lane_x[ei] =
+            layer_left[plan.tgt_layer] - WRAP_TRACK_MARGIN - lane as f64 * WRAP_TRACK_SPACING;
+        if plan.kind == RouteKind::Skip {
+            gutter_x[ei] = -(WRAP_TRACK_MARGIN + gutter_count as f64 * WRAP_GUTTER_SPACING);
+            gutter_count += 1;
+        }
+    }
+
+    // Corridor keys: kind 0 is the horizontal band above a band, kind 1
+    // is the corridor between two consecutive bands.
+    let mut edge_corr_keys: Vec<Option<CorridorKeys>> = vec![None; edge_count];
+    let mut corridor_users: BTreeMap<(usize, usize), Vec<usize>> = BTreeMap::new();
+    for (ei, plan) in plans.iter().enumerate() {
+        let Some(plan) = plan else {
+            continue;
+        };
+        match plan.kind {
+            RouteKind::Intra => continue,
+            RouteKind::Span => {
+                let key = (0usize, plan.src_band);
+                edge_corr_keys[ei] = Some((key, key));
+                corridor_users.entry(key).or_default().push(ei);
+            }
+            RouteKind::Cross => {
+                let key = (1usize, plan.src_band.min(plan.tgt_band));
+                edge_corr_keys[ei] = Some((key, key));
+                corridor_users.entry(key).or_default().push(ei);
+            }
+            RouteKind::Skip => {
+                let (ks, kt) = if plan.src_band < plan.tgt_band {
+                    ((1usize, plan.src_band), (1usize, plan.tgt_band - 1))
+                } else {
+                    ((1usize, plan.src_band - 1), (1usize, plan.tgt_band))
+                };
+                edge_corr_keys[ei] = Some((ks, kt));
+                corridor_users.entry(ks).or_default().push(ei);
+                corridor_users.entry(kt).or_default().push(ei);
+            }
+        }
+    }
+    let mut corridor_y: BTreeMap<((usize, usize), usize), f64> = BTreeMap::new();
+    for (key, users) in &corridor_users {
+        let count = users.len();
+        if key.0 == 0 {
+            let base = band_top[key.1];
+            for (t, &ei) in users.iter().enumerate() {
+                corridor_y.insert(
+                    (*key, ei),
+                    base - WRAP_TRACK_MARGIN - t as f64 * WRAP_TRACK_SPACING,
+                );
+            }
+        } else {
+            let base = band_top[key.1] + band_height[key.1] + band_gap / 2.0;
+            let step = if count > 1 {
+                WRAP_TRACK_SPACING
+                    .min(((band_gap - 2.0 * WRAP_TRACK_MARGIN) / (count as f64 + 1.0)).max(0.5))
+            } else {
+                0.0
+            };
+            for (t, &ei) in users.iter().enumerate() {
+                corridor_y.insert(
+                    (*key, ei),
+                    base + (t as f64 - (count as f64 - 1.0) / 2.0) * step,
+                );
+            }
+        }
+    }
+
+    // Rewrite the edge sections.
+    for (ei, edge) in laid.edges.iter_mut().enumerate() {
+        let Some(plan) = plans[ei].as_ref() else {
+            continue;
+        };
+        let s = edge.sources.first().cloned().unwrap_or_default();
+        let t = edge.targets.first().cloned().unwrap_or_default();
+        if plan.kind == RouteKind::Intra {
+            let b = layer_band[node_layer[plan.src_node]];
+            let (dx, dy) = (-band_left[b], band_shift_y[b]);
+            for section in &mut edge.sections {
+                translate_section(section, dx, dy);
+            }
+            continue;
+        }
+        let source_port = if plan.src_port {
+            port_map.get(&s).map(|&(_, px, py)| Point {
+                x: geom[plan.src_node].x + px,
+                y: geom[plan.src_node].y + py,
+            })
+        } else {
+            None
+        };
+        let target_port = if plan.tgt_port {
+            port_map.get(&t).map(|&(_, px, py)| Point {
+                x: geom[plan.tgt_node].x + px,
+                y: geom[plan.tgt_node].y + py,
+            })
+        } else {
+            None
+        };
+        let start = source_port.unwrap_or(Point {
+            x: geom[plan.src_node].x + geom[plan.src_node].w,
+            y: geom[plan.src_node].y + geom[plan.src_node].h / 2.0,
+        });
+        let end = target_port.unwrap_or(Point {
+            x: geom[plan.tgt_node].x,
+            y: geom[plan.tgt_node].y + geom[plan.tgt_node].h / 2.0,
+        });
+        let sx_lane = src_lane_x[ei];
+        let tx_lane = tgt_lane_x[ei];
+        let (ks, kt) = edge_corr_keys[ei].expect("routed edge has a corridor key");
+        let mut bends = Vec::with_capacity(6);
+        bends.push(Point {
+            x: sx_lane,
+            y: start.y,
+        });
+        match plan.kind {
+            RouteKind::Span | RouteKind::Cross => {
+                let corr = corridor_y[&(ks, ei)];
+                bends.push(Point {
+                    x: sx_lane,
+                    y: corr,
+                });
+                bends.push(Point {
+                    x: tx_lane,
+                    y: corr,
+                });
+            }
+            RouteKind::Skip => {
+                let corr_s = corridor_y[&(ks, ei)];
+                let corr_t = corridor_y[&(kt, ei)];
+                let gx = gutter_x[ei];
+                bends.push(Point {
+                    x: sx_lane,
+                    y: corr_s,
+                });
+                bends.push(Point { x: gx, y: corr_s });
+                bends.push(Point { x: gx, y: corr_t });
+                bends.push(Point {
+                    x: tx_lane,
+                    y: corr_t,
+                });
+            }
+            RouteKind::Intra => unreachable!(),
+        }
+        bends.push(Point {
+            x: tx_lane,
+            y: end.y,
+        });
+        edge.sections.clear();
+        edge.sections.push(EdgeSection {
+            id: format!("{}_section", edge.id),
+            start_point: start,
+            end_point: end,
+            bend_points: bends,
+            incoming_shape: Some(s),
+            outgoing_shape: Some(t),
+        });
+    }
+    true
 }
 
 fn self_loop_section(
