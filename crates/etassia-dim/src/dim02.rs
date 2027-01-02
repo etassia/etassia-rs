@@ -26,6 +26,10 @@ use std::collections::BTreeMap;
 // ---- layout constants (shared with elkr's passes) ----
 
 const PARALLEL_EDGE_SPACING: f64 = 8.0;
+/// A node side taller than this gives every edge a lane on the full
+/// side and every source label its own row; shorter sides keep the
+/// compact centered stack.
+const SPREAD_ANCHOR_MIN_EXTENT: f64 = 60.0;
 const LOOP_EXTENT: f64 = 24.0;
 const LOOP_SPACING: f64 = 12.0;
 const SIDE_MARGIN: f64 = 4.0;
@@ -305,6 +309,7 @@ fn finish(doc: &DimDocument, laid: &mut ElkGraph) {
     );
     let (source_shifts, target_shifts) =
         distribute_side_anchors(doc, laid, &resolved, &nodes, horizontal_layout);
+    let channels = distribute_edge_channels(doc, &resolved, &nodes, horizontal_layout);
 
     let mut loop_counts: BTreeMap<String, usize> = BTreeMap::new();
     for (i, edge) in doc.graph.edges.iter().enumerate() {
@@ -343,6 +348,7 @@ fn finish(doc: &DimDocument, laid: &mut ElkGraph) {
             section,
             source_shifts[i],
             target_shifts[i],
+            channels[i],
             horizontal_layout,
             source,
             target,
@@ -377,7 +383,14 @@ fn side_anchor_coordinates(origin: f64, extent: f64, count: usize) -> Vec<f64> {
         return vec![center];
     }
     let usable = (extent - 2.0 * SIDE_MARGIN).max(0.0);
-    let spacing = PARALLEL_EDGE_SPACING.min(usable / (count - 1) as f64);
+    // Spread the anchors over the whole side so a tall node gives each
+    // edge its own lane (and each source label its own row); a compact
+    // node keeps the historical tight spacing centered on the side.
+    let spacing = if extent > SPREAD_ANCHOR_MIN_EXTENT {
+        usable / (count - 1) as f64
+    } else {
+        PARALLEL_EDGE_SPACING.min(usable / (count - 1) as f64)
+    };
     let start = center - spacing * (count - 1) as f64 / 2.0;
     (0..count)
         .map(|rank| start + spacing * rank as f64)
@@ -523,6 +536,79 @@ fn distribute_side_anchors(
     (source_shifts, target_shifts)
 }
 
+/// Spread the middle (vertical) segment of orthogonal routes across the
+/// gap between two node layers so parallel edges do not collapse onto
+/// one shared stroke. Only a horizontal (RIGHT/LEFT) layering gets
+/// distinct tracks; every other layout keeps the midpoint.
+fn distribute_edge_channels(
+    doc: &DimDocument,
+    resolved: &[Option<ResolvedEdge>],
+    nodes: &BTreeMap<String, (Geometry, NodeShape)>,
+    horizontal_layout: bool,
+) -> Vec<Option<f64>> {
+    let count = doc.graph.edges.len();
+    let mut channels = vec![None; count];
+    if !horizontal_layout {
+        return channels;
+    }
+    type ChannelEdge = (usize, f64, f64, f64);
+    let mut groups: BTreeMap<(i64, i64), Vec<ChannelEdge>> = BTreeMap::new();
+    for (i, resolved) in resolved.iter().enumerate() {
+        let Some(resolved) = resolved else {
+            continue;
+        };
+        if resolved.source_node == resolved.target_node {
+            continue;
+        }
+        let Some((source_geom, _)) = nodes.get(&resolved.source_node) else {
+            continue;
+        };
+        let Some((target_geom, _)) = nodes.get(&resolved.target_node) else {
+            continue;
+        };
+        let start_x = source_geom.x + source_geom.w;
+        let end_x = target_geom.x;
+        if end_x <= start_x + 8.0 {
+            continue;
+        }
+        let key = (
+            (source_geom.x * 10.0).round() as i64,
+            (target_geom.x * 10.0).round() as i64,
+        );
+        let sort_key = (source_geom.y + source_geom.h / 2.0
+            + target_geom.y + target_geom.h / 2.0)
+            / 2.0;
+        groups
+            .entry(key)
+            .or_default()
+            .push((i, start_x, end_x, sort_key));
+    }
+    for members in groups.values_mut() {
+        if members.len() < 2 {
+            continue;
+        }
+        let max_start = members
+            .iter()
+            .map(|member| member.1)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let min_end = members
+            .iter()
+            .map(|member| member.2)
+            .fold(f64::INFINITY, f64::min);
+        let lane_start = max_start + 12.0;
+        let lane_end = min_end - 12.0;
+        if lane_end <= lane_start {
+            continue;
+        }
+        members.sort_by(|a, b| a.3.total_cmp(&b.3).then(a.0.cmp(&b.0)));
+        let step = (lane_end - lane_start) / (members.len() as f64 + 1.0);
+        for (rank, member) in members.iter().enumerate() {
+            channels[member.0] = Some(lane_start + step * (rank + 1) as f64);
+        }
+    }
+    channels
+}
+
 /// Slide an edge anchor along the node side, clamped inside the side's
 /// corners (the elkr `anchor` clamp).
 fn shift_anchor(value: f64, origin: f64, extent: f64, delta: f64) -> f64 {
@@ -537,6 +623,7 @@ fn adjust_section(
     section: &mut EdgeSection,
     source_delta: f64,
     target_delta: f64,
+    channel: Option<f64>,
     horizontal_layout: bool,
     source: Option<(Geometry, NodeShape)>,
     target: Option<(Geometry, NodeShape)>,
@@ -598,7 +685,7 @@ fn adjust_section(
             clip_to_shape(shape, geometry, section.end_point.x, section.end_point.y);
     }
     if orthogonal {
-        let mid_x = (section.start_point.x + section.end_point.x) / 2.0;
+        let mid_x = channel.unwrap_or((section.start_point.x + section.end_point.x) / 2.0);
         section.bend_points = vec![
             Point {
                 x: mid_x,
@@ -2007,6 +2094,15 @@ mod tests {
         assert_eq!(seven.first().copied(), Some(4.0));
         assert_eq!(seven.last().copied(), Some(36.0));
         assert!((seven[1] - seven[0] - 32.0 / 6.0).abs() < 1e-9);
+        // a tall side (tall node) gives every edge its own label row
+        assert_eq!(
+            side_anchor_coordinates(0.0, 120.0, 3),
+            vec![4.0, 60.0, 116.0]
+        );
+        let five_tall = side_anchor_coordinates(10.0, 120.0, 5);
+        assert_eq!(five_tall.first().copied(), Some(14.0));
+        assert_eq!(five_tall.last().copied(), Some(126.0));
+        assert!((five_tall[1] - five_tall[0] - 28.0).abs() < 1e-9);
     }
 
     #[test]
